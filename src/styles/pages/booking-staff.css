@@ -1,0 +1,114 @@
+/* 予約のスタッフまわりの画面（pages/admin/booking/menus/staff、pages/admin/booking/staff/shifts、src/ui/booking の StaffPerson・MenuStaffForm・WeeklyHoursForm・GoogleCalendarCard）。値は tokens.css の変数だけを使う。 */
+
+/* ─── スタッフの画像と名前 ─────────────────────────────────── */
+
+.lc-bstaff-person {
+  display: inline-flex;
+  gap: var(--lc-space-12);
+  align-items: center;
+  min-inline-size: 10rem;
+}
+
+.lc-bstaff-person__avatar {
+  flex-shrink: 0;
+  inline-size: var(--lc-size-target);
+  block-size: var(--lc-size-target);
+  border-radius: var(--lc-radius-full);
+  object-fit: cover;
+  background: var(--lc-color-bg-muted);
+}
+
+.lc-bstaff-person__avatar--initial {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--lc-color-text-strong);
+  font-weight: var(--lc-font-weight-bold);
+}
+
+.lc-bstaff-person__text {
+  display: flex;
+  flex-direction: column;
+}
+
+.lc-bstaff-person__note {
+  color: var(--lc-color-text-muted);
+  font-size: var(--lc-font-size-sm);
+  font-weight: var(--lc-font-weight-normal);
+}
+
+/* ─── 表の中の入力欄 ───────────────────────────────────────── */
+
+/* 列の見出しが見える名前になるので、欄の見出しは読み上げだけにする（画面には出さない） */
+.lc-bstaff-bare > .lc-field__label {
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  block-size: 1px;
+  inline-size: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+}
+
+.lc-bstaff-bare {
+  min-inline-size: 7rem;
+}
+
+.lc-bstaff-table-check .lc-check__row {
+  padding-block: 0;
+}
+
+/* 提供しない行は、文字を弱めて示す（「提供する」の列の状態でも分かる） */
+.lc-bstaff-row--off .lc-bstaff-person__name {
+  color: var(--lc-color-text-muted);
+}
+
+/* ─── Google カレンダー連携 ────────────────────────────────── */
+
+.lc-bstaff-facts {
+  display: grid;
+  gap: var(--lc-space-8);
+  margin: 0;
+}
+
+.lc-bstaff-facts > div {
+  display: grid;
+  grid-template-columns: minmax(10rem, max-content) 1fr;
+  gap: var(--lc-space-4) var(--lc-space-16);
+}
+
+.lc-bstaff-facts dt {
+  font-weight: var(--lc-font-weight-bold);
+}
+
+.lc-bstaff-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 40rem) {
+  .lc-bstaff-facts > div {
+    grid-template-columns: 1fr;
+  }
+}
+
+.lc-bstaff-today {
+  margin-inline-start: var(--lc-space-4);
+  color: var(--lc-color-text-muted);
+}
+
+.lc-bstaff-back {
+  display: inline-block;
+}
+
+/* ─── フォームと表 ──────────────────────────────────────────── */
+
+/* ActionForm の誤りの欄は、空のときも読み上げのために残す。空の間は高さを持たず、出たときは下に余白を空ける */
+.lc-bstaff-form > .lc-action-form__alert:not(:empty) {
+  margin-block-end: var(--lc-space-16);
+}
+
+/* 入力欄を含む表は、行の中で上下の真ん中にそろえる */
+.lc-bstaff-table .lc-table__cell {
+  vertical-align: middle;
+}

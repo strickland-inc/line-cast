@@ -1,0 +1,210 @@
+/*
+ * Base styles: a small modern reset, typography, links and the focus ring.
+ * Uses only tokens from tokens.css.
+ *
+ * Link and focus rules follow the DADS HTML examples' global.css:
+ * https://github.com/digital-go-jp/design-system-example-components-html/blob/main/src/global.css
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scrollbar-gutter: stable;
+  font-family: var(--lc-font-family);
+}
+
+html:has(:modal) {
+  overflow: clip;
+}
+
+body {
+  min-height: 100dvh;
+  background-color: var(--lc-color-bg);
+  color: var(--lc-color-text);
+  font-family: var(--lc-font-family);
+  font-size: var(--lc-font-size-body);
+  font-weight: var(--lc-font-weight-normal);
+  line-height: var(--lc-line-height-body);
+  letter-spacing: var(--lc-letter-spacing);
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+svg {
+  flex-shrink: 0;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled,
+[aria-disabled='true'] {
+  cursor: default;
+}
+
+textarea {
+  resize: vertical;
+}
+
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  overflow-wrap: anywhere;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: var(--lc-color-text-strong);
+  font-weight: var(--lc-font-weight-bold);
+  line-height: var(--lc-line-height-heading);
+  text-wrap: pretty;
+}
+
+h1 {
+  font-size: var(--lc-font-size-h1);
+  letter-spacing: var(--lc-letter-spacing-heading);
+}
+
+h2 {
+  font-size: var(--lc-font-size-h2);
+}
+
+h3 {
+  font-size: var(--lc-font-size-h3);
+}
+
+h4 {
+  font-size: var(--lc-font-size-h4);
+  line-height: var(--lc-line-height-h4);
+}
+
+h5,
+h6 {
+  font-size: var(--lc-font-size-body);
+  line-height: var(--lc-line-height-body);
+}
+
+ul[role='list'],
+ol[role='list'] {
+  list-style: none;
+  padding: 0;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--lc-font-family-mono);
+  font-size: var(--lc-font-size-body);
+}
+
+small {
+  font-size: var(--lc-font-size-sm);
+}
+
+/* Links */
+:where(a):any-link {
+  color: var(--lc-color-link);
+  text-decoration: underline;
+  text-decoration-thickness: calc(1 / 16 * 1rem);
+  text-underline-offset: calc(3 / 16 * 1rem);
+}
+
+:where(a):visited {
+  color: var(--lc-color-link-visited);
+}
+
+@media (hover: hover) {
+  :where(a):any-link:hover {
+    color: var(--lc-color-link-hover);
+    text-decoration-thickness: calc(3 / 16 * 1rem);
+  }
+}
+
+:where(a):any-link:active {
+  color: var(--lc-color-link-active);
+  text-decoration-thickness: calc(1 / 16 * 1rem);
+}
+
+/*
+ * Focus ring. Never remove it or set `outline: none` on a focus state.
+ * DADS: black 4px outline, 2px offset, Yellow-300 2px ring.
+ */
+:focus-visible {
+  outline: var(--lc-focus-outline-width) solid var(--lc-color-focus-outline);
+  outline-offset: var(--lc-focus-outline-offset);
+  border-radius: var(--lc-focus-radius);
+  box-shadow: 0 0 0 var(--lc-focus-ring-width) var(--lc-color-focus-ring);
+}
+
+::selection {
+  background-color: var(--lc-color-bg-selected);
+  color: var(--lc-color-text-strong);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Reduced motion: stop animations and smooth scrolling. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Windows high contrast and other forced color modes: keep the ring visible
+   with the system highlight color, and keep boundaries drawn. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: Highlight;
+    box-shadow: none;
+  }
+}

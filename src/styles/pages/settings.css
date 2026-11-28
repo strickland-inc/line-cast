@@ -1,0 +1,374 @@
+/* 設定の画面（pages/admin/staff・accounts・pools・users・health・emergency、src/ui/settings）。値は tokens.css の変数だけを使う。
+   画面ごとの節に分けて書く。ほかの画面の節は触らない。 */
+
+/* ─── スタッフ管理 /admin/staff ─────────────────────────────────────────── */
+/* staff・pools・users・health・emergency で共通に使う小さな部品もここに置く */
+
+.lc-settings-mono {
+  font-family: var(--lc-font-family-mono);
+  overflow-wrap: anywhere;
+}
+
+.lc-settings-break {
+  overflow-wrap: anywhere;
+}
+
+/* 表の中の短い値（ロール、伏せたキー）を折り返さない */
+.lc-settings-nowrap {
+  white-space: nowrap;
+}
+
+.lc-settings-strong {
+  font-weight: var(--lc-font-weight-bold);
+}
+
+.lc-settings-section-title {
+  margin: 0;
+  font-size: var(--lc-font-size-h2);
+  line-height: var(--lc-line-height-heading);
+}
+
+/* 開閉のボタン（aria-expanded） */
+.lc-settings-disclosure {
+  display: inline-flex;
+  gap: var(--lc-space-4);
+  align-items: center;
+  min-block-size: var(--lc-size-target);
+  padding: var(--lc-space-4) var(--lc-space-8);
+  border: 0;
+  border-radius: var(--lc-radius-sm);
+  background: transparent;
+  color: var(--lc-color-link);
+  font: inherit;
+  font-weight: var(--lc-font-weight-bold);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.lc-settings-disclosure:hover {
+  background: var(--lc-color-bg-hover);
+  color: var(--lc-color-link-hover);
+}
+
+.lc-settings-detail__title {
+  margin: 0 0 var(--lc-space-8);
+  font-size: var(--lc-font-size-h4);
+  line-height: var(--lc-line-height-h4);
+}
+
+.lc-settings-detail__list {
+  display: grid;
+  gap: var(--lc-space-8);
+  margin: 0;
+  padding-inline-start: var(--lc-space-24);
+}
+
+/* ─── プール管理 /admin/pools ─────────────────────────────────────────── */
+
+.lc-settings-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lc-space-16);
+  margin: 0;
+}
+
+.lc-settings-meta dt {
+  font-weight: var(--lc-font-weight-bold);
+}
+
+.lc-settings-meta dd {
+  margin: 0;
+}
+
+.lc-settings-inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lc-space-8) var(--lc-space-16);
+  align-items: flex-end;
+}
+
+.lc-settings-inline-form > .lc-field {
+  flex: 1 1 16rem;
+}
+
+/* ─── ユーザー一覧 /admin/users ─────────────────────────────────────────── */
+
+.lc-settings-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lc-space-16) var(--lc-space-24);
+  align-items: flex-end;
+}
+
+.lc-settings-filters > .lc-field {
+  flex: 1 1 14rem;
+}
+
+.lc-settings-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lc-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lc-settings-detail-row > td {
+  background: var(--lc-color-bg-subtle);
+}
+
+.lc-settings-detail {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--lc-space-24);
+}
+
+.lc-settings-detail p {
+  margin: 0;
+}
+
+/* ─── BAN 検知 /admin/health ─────────────────────────────────────────── */
+
+.lc-settings-health-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  grid-auto-flow: dense;
+  gap: var(--lc-space-24);
+  align-items: start;
+}
+
+/* 開いたカードは表が入るので、行の幅いっぱいに広げる */
+.lc-settings-health-card--open {
+  grid-column: 1 / -1;
+}
+
+.lc-settings-health-card p {
+  margin: 0;
+}
+
+.lc-settings-migrate {
+  padding-block-start: var(--lc-space-16);
+  border-top: 1px solid var(--lc-color-border);
+}
+
+.lc-settings-progress {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--lc-space-8);
+  align-items: center;
+}
+
+.lc-settings-progress progress {
+  inline-size: 6rem;
+  accent-color: var(--lc-color-key);
+}
+
+/* ─── 緊急コントロール /admin/emergency ─────────────────────────────────────────── */
+
+/* ─── LINE アカウント /admin/accounts ─────────────────────────────────────────── */
+
+.lc-account-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr));
+  gap: var(--lc-space-24);
+  align-items: start;
+}
+
+.lc-account-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-16);
+  min-inline-size: 0;
+  border: 1px solid var(--lc-color-border);
+  border-radius: var(--lc-radius-card);
+  background-color: var(--lc-color-bg);
+  padding: var(--lc-space-24);
+}
+
+/* 操作中は枠を太くし、文字の「操作中」も添える（色だけに頼らない） */
+.lc-account-card--selected {
+  border-color: var(--lc-color-key);
+  box-shadow: inset 0 0 0 1px var(--lc-color-key);
+}
+
+.lc-account-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lc-space-8) var(--lc-space-16);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.lc-account-card__title {
+  margin: 0;
+  font-size: var(--lc-font-size-h2);
+  line-height: var(--line-height-150);
+  overflow-wrap: anywhere;
+}
+
+.lc-account-card__profile {
+  display: flex;
+  gap: var(--lc-space-12);
+  align-items: center;
+}
+
+.lc-account-card__profile p,
+.lc-account-card__section p {
+  margin: 0;
+}
+
+.lc-account-card__avatar {
+  flex: none;
+  inline-size: var(--lc-space-48);
+  block-size: var(--lc-space-48);
+  border-radius: var(--lc-radius-full);
+  object-fit: cover;
+}
+
+.lc-account-card__avatar--initial {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--lc-color-bg-selected);
+  color: var(--lc-color-key-text);
+  font-weight: var(--lc-font-weight-bold);
+}
+
+.lc-account-card__display-name {
+  font-weight: var(--lc-font-weight-bold);
+  overflow-wrap: anywhere;
+}
+
+.lc-account-card__ids {
+  font-family: var(--lc-font-family-mono);
+  font-size: var(--lc-font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.lc-account-card__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--lc-space-8);
+  margin: 0;
+}
+
+.lc-account-card__stats > div {
+  border-radius: var(--lc-radius-sm);
+  background-color: var(--lc-color-bg-subtle);
+  padding: var(--lc-space-8) var(--lc-space-12);
+}
+
+.lc-account-card__stats dt {
+  font-size: var(--lc-font-size-sm);
+  color: var(--lc-color-text-muted);
+}
+
+.lc-account-card__stats dd {
+  margin: 0;
+  font-weight: var(--lc-font-weight-bold);
+}
+
+.lc-account-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lc-space-12) var(--lc-space-16);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.lc-account-card__actions form {
+  margin: 0;
+}
+
+.lc-account-card__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-8);
+  border-block-start: 1px solid var(--lc-color-border);
+  padding-block-start: var(--lc-space-16);
+}
+
+.lc-account-card__heading {
+  margin: 0;
+  font-size: var(--lc-font-size-lead);
+  line-height: var(--line-height-150);
+}
+
+.lc-account-settings__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lc-space-16);
+  align-items: flex-start;
+}
+
+.lc-account-settings__row > * {
+  flex: 1 1 12rem;
+  min-inline-size: 0;
+}
+
+.lc-account-recipients,
+.lc-account-reorder {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lc-account-recipients__item,
+.lc-account-reorder__item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lc-space-8);
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid var(--lc-color-border);
+  border-radius: var(--lc-radius-sm);
+  padding: var(--lc-space-4) var(--lc-space-12);
+  overflow-wrap: anywhere;
+}
+
+.lc-account-import__progress:empty {
+  display: none;
+}
+
+.lc-account-details {
+  border: 1px solid var(--lc-color-border);
+  border-radius: var(--lc-radius-sm);
+  padding: var(--lc-space-12) var(--lc-space-16);
+}
+
+.lc-account-details > summary {
+  cursor: pointer;
+  font-weight: var(--lc-font-weight-bold);
+}
+
+.lc-account-details[open] > summary {
+  margin-block-end: var(--lc-space-12);
+}
+
+.lc-account-setup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-12);
+  border-radius: var(--lc-radius-sm);
+  background-color: var(--lc-color-bg-subtle);
+  padding: var(--lc-space-16);
+}
+
+.lc-account-domain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-8);
+}
+
+@media (max-width: 30rem) {
+  .lc-account-card {
+    padding: var(--lc-space-16);
+  }
+
+  .lc-account-card__stats {
+    grid-template-columns: 1fr;
+  }
+}

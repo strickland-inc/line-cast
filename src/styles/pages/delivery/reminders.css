@@ -1,0 +1,76 @@
+/* reminders の画面だけの見た目。値は tokens.css の変数だけを使う。 */
+
+.lc-reminder-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: calc(44 / 16 * 1rem);
+  min-block-size: calc(44 / 16 * 1rem);
+  padding: 0;
+  border: 1px solid var(--lc-color-border-strong);
+  border-radius: var(--lc-radius-control);
+  background-color: var(--lc-color-bg);
+  color: var(--lc-color-link);
+  cursor: pointer;
+}
+
+.lc-reminder-toggle:hover {
+  background-color: var(--lc-color-bg-hover);
+}
+
+.lc-reminder-name {
+  display: block;
+  font-weight: var(--lc-font-weight-bold);
+  overflow-wrap: anywhere;
+}
+
+.lc-reminder-description {
+  display: block;
+  font-weight: var(--lc-font-weight-normal);
+  color: var(--lc-color-text);
+  overflow-wrap: anywhere;
+}
+
+.lc-reminder-panel > .lc-table__cell {
+  background-color: var(--lc-color-bg-subtle);
+}
+
+.lc-reminder-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-8);
+}
+
+.lc-reminder-step {
+  border: 1px solid var(--lc-color-border);
+  border-radius: var(--lc-radius-card);
+  background-color: var(--lc-color-bg);
+  padding: var(--lc-space-12) var(--lc-space-16);
+  min-width: 0;
+}
+
+.lc-reminder-step__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lc-space-12);
+}
+
+.lc-reminder-step__content {
+  margin: var(--lc-space-8) 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.lc-reminder-offset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lc-space-16);
+}
+
+.lc-reminder-offset__summary {
+  margin: 0;
+}

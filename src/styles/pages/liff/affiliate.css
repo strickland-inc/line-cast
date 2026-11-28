@@ -1,0 +1,285 @@
+/*
+ * `?page=affiliate`（src/ui/liff/affiliate/）。マイルの残高、獲得の機会、紹介リンク、案件。
+ * 共通の枠（lc-liff-*）は src/styles/pages/liff.css。色・文字・余白は tokens.css の変数だけ。
+ */
+
+.lc-aff-muted {
+  color: var(--lc-color-text-muted);
+  font-size: var(--lc-font-size-body);
+}
+
+.lc-aff-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-4);
+}
+
+/* 操作の結果を読み上げるための場所。文が無いときは場所を取らない */
+.lc-aff-flash {
+  position: sticky;
+  inset-block-start: var(--lc-space-8);
+  z-index: var(--lc-z-header);
+  padding: 0;
+  border-radius: var(--lc-radius-control);
+  background-color: var(--lc-color-success-bg);
+  color: var(--lc-color-text-strong);
+  font-weight: var(--lc-font-weight-bold);
+}
+
+.lc-aff-flash:not(:empty) {
+  padding: var(--lc-space-12) var(--lc-space-16);
+  border: 1px solid var(--lc-color-success);
+}
+
+/* マイルの残高 */
+.lc-aff-wallet__balance {
+  display: flex;
+  align-items: baseline;
+  gap: var(--lc-space-4);
+  line-height: var(--lc-line-height-tight);
+}
+
+.lc-aff-wallet__balance strong {
+  font-size: var(--lc-font-size-stat);
+  color: var(--lc-color-text-strong);
+}
+
+/* 数字の並び。幅 375px では 2 列 */
+.lc-aff-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--lc-space-8);
+}
+
+.lc-aff-stats--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.lc-aff-stats > div {
+  padding: var(--lc-space-12);
+  border-radius: var(--lc-radius-control);
+  background-color: var(--lc-color-bg-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-4);
+}
+
+.lc-aff-stats dt {
+  color: var(--lc-color-text-muted);
+  font-size: var(--lc-font-size-body);
+}
+
+.lc-aff-stats dd {
+  font-size: var(--lc-font-size-h3);
+  font-weight: var(--lc-font-weight-bold);
+  color: var(--lc-color-text-strong);
+}
+
+/* 獲得の機会の一覧 */
+.lc-aff-list,
+.lc-aff-links,
+.lc-aff-history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-12);
+}
+
+.lc-aff-item,
+.lc-aff-link,
+.lc-aff-offer {
+  padding: var(--lc-space-16);
+  border: 1px solid var(--lc-color-border);
+  border-radius: var(--lc-radius-card);
+  background-color: var(--lc-color-bg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-12);
+}
+
+.lc-aff-item__top,
+.lc-aff-offer__top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-8);
+  align-items: flex-start;
+}
+
+.lc-aff-item__title,
+.lc-aff-offer__name {
+  font-size: var(--lc-font-size-lead);
+  line-height: var(--lc-line-height-heading);
+  overflow-wrap: anywhere;
+}
+
+.lc-aff-done {
+  display: flex;
+  align-items: center;
+  gap: var(--lc-space-4);
+  color: var(--lc-color-text-strong);
+  font-weight: var(--lc-font-weight-bold);
+}
+
+.lc-aff-done .lc-icon {
+  color: var(--lc-color-success);
+}
+
+/* ウェビナーの視聴の進み具合 */
+.lc-aff-progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-4);
+}
+
+.lc-aff-progress progress {
+  inline-size: 100%;
+  block-size: var(--lc-space-12);
+  accent-color: var(--lc-color-key);
+}
+
+/* 案件の見出しと報酬 */
+.lc-aff-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-12);
+}
+
+.lc-aff-group__title {
+  font-size: var(--lc-font-size-h3);
+  color: var(--lc-color-text-strong);
+}
+
+.lc-aff-offer__rewards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lc-space-8);
+}
+
+.lc-aff-reward {
+  padding: var(--lc-space-4) var(--lc-space-12);
+  border: 1px solid var(--lc-badge-neutral-border);
+  border-radius: var(--lc-radius-full);
+  background-color: var(--lc-badge-neutral-bg);
+  color: var(--lc-badge-neutral-text);
+  font-size: var(--lc-font-size-body);
+  font-weight: var(--lc-font-weight-bold);
+}
+
+/* リンク 1 本 */
+.lc-aff-link {
+  background-color: var(--lc-color-bg-subtle);
+  border-color: var(--lc-color-border);
+}
+
+.lc-aff-link__name {
+  font-weight: var(--lc-font-weight-bold);
+  color: var(--lc-color-text-strong);
+}
+
+.lc-aff-link__url {
+  color: var(--lc-color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.lc-aff-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--lc-space-8);
+}
+
+.lc-aff-copy__status {
+  color: var(--lc-color-text-strong);
+  font-weight: var(--lc-font-weight-bold);
+}
+
+.lc-aff-copy__status:empty {
+  display: none;
+}
+
+.lc-aff-copy > div {
+  inline-size: 100%;
+}
+
+.lc-aff-counts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--lc-space-8) var(--lc-space-16);
+}
+
+.lc-aff-counts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--lc-space-8);
+}
+
+.lc-aff-counts dt {
+  color: var(--lc-color-text-muted);
+}
+
+.lc-aff-counts dd {
+  font-weight: var(--lc-font-weight-bold);
+}
+
+/* リンクを追加するフォーム */
+.lc-aff-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-12);
+}
+
+.lc-aff-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lc-space-8);
+}
+
+/* マイルの履歴 */
+.lc-aff-details > summary {
+  min-block-size: var(--lc-size-target);
+  display: flex;
+  align-items: center;
+  padding-inline: var(--lc-space-12);
+  border: 1px solid var(--lc-color-border-field);
+  border-radius: var(--lc-radius-control);
+  color: var(--lc-color-link);
+  font-weight: var(--lc-font-weight-bold);
+  cursor: pointer;
+}
+
+.lc-aff-details > summary:focus-visible {
+  outline: var(--lc-focus-outline-width) solid var(--lc-color-focus-outline);
+  outline-offset: var(--lc-focus-outline-offset);
+  box-shadow: 0 0 0 calc(var(--lc-focus-outline-width) + var(--lc-focus-ring-width)) var(--lc-color-focus-ring);
+}
+
+.lc-aff-history {
+  margin-block-start: var(--lc-space-12);
+  gap: 0;
+}
+
+.lc-aff-history__row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--lc-space-12);
+  padding-block: var(--lc-space-12);
+  border-block-end: 1px solid var(--lc-color-border);
+}
+
+.lc-aff-history__row--void .lc-aff-history__reason,
+.lc-aff-history__row--void .lc-aff-history__amount {
+  text-decoration: line-through;
+}
+
+.lc-aff-history__reason {
+  font-weight: var(--lc-font-weight-bold);
+  overflow-wrap: anywhere;
+}
+
+.lc-aff-history__amount {
+  flex-shrink: 0;
+  font-weight: var(--lc-font-weight-bold);
+  white-space: nowrap;
+}

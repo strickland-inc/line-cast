@@ -1,0 +1,103 @@
+/* `?page=event` と `?page=event-me`。共通の面と一覧は liff.css の lc-liff-* を使い、ここには足りない分だけ置く */
+
+.lc-event-hero {
+  inline-size: 100%;
+  block-size: auto;
+  max-block-size: 240px;
+  object-fit: cover;
+  border-radius: var(--lc-radius-card);
+  background-color: var(--lc-color-bg-muted);
+}
+
+.lc-event-description {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.lc-event-description--center {
+  text-align: center;
+}
+
+.lc-event-link {
+  overflow-wrap: anywhere;
+  color: var(--lc-color-link);
+}
+
+.lc-event-slots,
+.lc-event-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-8);
+}
+
+.lc-event-slot,
+.lc-event-item {
+  inline-size: 100%;
+  min-block-size: var(--lc-size-target);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lc-space-12);
+  padding: var(--lc-space-12) var(--lc-space-16);
+  border: 1px solid var(--lc-color-key);
+  border-radius: var(--lc-radius-control);
+  background-color: var(--lc-color-bg);
+  color: var(--lc-color-key-text);
+  text-align: start;
+}
+
+.lc-event-slot:not(:disabled):hover,
+.lc-event-item:hover {
+  background-color: var(--lc-color-key-outline-hover-bg);
+}
+
+.lc-event-slot:disabled {
+  border-color: var(--lc-color-border-disabled);
+  background-color: var(--lc-color-fill-disabled);
+  color: var(--lc-color-text-disabled);
+}
+
+.lc-event-slot__when,
+.lc-event-item__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-4);
+  min-inline-size: 0;
+}
+
+.lc-event-slot__date,
+.lc-event-item__meta {
+  font-size: var(--lc-font-size-sm);
+}
+
+.lc-event-slot__time,
+.lc-event-item__name {
+  font-weight: var(--lc-font-weight-bold);
+}
+
+.lc-event-slot__left {
+  flex-shrink: 0;
+  font-weight: var(--lc-font-weight-bold);
+}
+
+.lc-event-item {
+  border-color: var(--lc-color-border);
+  color: var(--lc-color-text);
+}
+
+.lc-event-item__image {
+  inline-size: 72px;
+  block-size: 72px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: var(--lc-radius-control);
+  background-color: var(--lc-color-bg-muted);
+}
+
+.lc-event-item__body {
+  flex: 1;
+}
+
+.lc-event-item__meta {
+  color: var(--lc-color-text-muted);
+}

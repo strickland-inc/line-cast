@@ -1,0 +1,295 @@
+/* 予約とイベントの画面（pages/admin/booking・events、src/ui/booking）。値は tokens.css の変数だけを使う。 */
+
+/* ─── 共通の部品 ─────────────────────────────────────────── */
+
+.lc-copy__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lc-space-8);
+  align-items: center;
+}
+
+.lc-copy__input {
+  flex: 1 1 16rem;
+  width: auto;
+  min-inline-size: 0;
+  font-family: var(--lc-font-family-mono);
+}
+
+.lc-copy__status {
+  min-block-size: calc(var(--lc-font-size-sm) * 1.7);
+  margin: 0;
+  font-size: var(--lc-font-size-sm);
+  color: var(--lc-color-text-muted);
+}
+
+/* ─── 予約管理 /admin/booking ─────────────────────────────────────────── */
+
+/* 数値の欄を横に並べる（狭い画面では折り返す） */
+.lc-booking-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lc-space-16) var(--lc-space-24);
+  align-items: flex-start;
+}
+
+.lc-copy-button {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+/* 空のときも live region は残す（display: none にすると読み上げられない）。高さだけ消す */
+.lc-copy-button .lc-copy__status:empty {
+  min-block-size: 0;
+}
+
+/* 予約管理の絞り込み（期間・状態・並び順）。選択中は文字の太さと塗りで示し、aria-current でも伝える */
+.lc-booking-filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-16);
+}
+
+.lc-booking-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lc-space-8) var(--lc-space-16);
+  align-items: center;
+}
+
+.lc-booking-filter__label {
+  min-inline-size: 4em;
+  font-weight: var(--lc-font-weight-bold);
+}
+
+.lc-booking-filter__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lc-space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lc-booking-filter__link {
+  display: inline-block;
+  padding: var(--lc-space-4) var(--lc-space-16);
+  border: 1px solid var(--lc-color-border-field);
+  border-radius: var(--lc-radius-full);
+  color: var(--lc-color-text);
+  text-decoration: none;
+}
+
+.lc-booking-filter__link:hover {
+  background: var(--lc-color-bg-hover);
+}
+
+.lc-booking-filter__link[aria-current='true'] {
+  border-color: var(--lc-color-key);
+  background: var(--lc-color-key);
+  color: var(--lc-color-text-on-key);
+  font-weight: var(--lc-font-weight-bold);
+}
+
+.lc-booking-result {
+  margin: 0;
+  color: var(--lc-color-text-muted);
+}
+
+.lc-nowrap {
+  white-space: nowrap;
+}
+
+.lc-booking-when {
+  display: flex;
+  flex-direction: column;
+  white-space: nowrap;
+}
+
+.lc-booking-customer {
+  min-inline-size: 8rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lc-space-4) var(--lc-space-8);
+  align-items: center;
+}
+
+.lc-booking-note {
+  display: block;
+  min-inline-size: 14rem;
+  max-inline-size: 20rem;
+}
+
+.lc-booking-note summary {
+  cursor: pointer;
+}
+
+.lc-booking-note__full {
+  margin: var(--lc-space-8) 0 0;
+  white-space: pre-wrap;
+}
+
+.lc-booking-actions {
+  flex-wrap: nowrap;
+}
+
+.lc-booking-past {
+  border: 1px solid var(--lc-color-border);
+  border-radius: var(--lc-radius-card);
+  padding: var(--lc-space-16) var(--lc-space-24);
+  background: var(--lc-color-bg);
+}
+
+.lc-booking-past > summary {
+  cursor: pointer;
+}
+
+.lc-booking-past__title {
+  display: inline;
+  margin: 0;
+  font-size: var(--lc-font-size-h3);
+}
+
+.lc-booking-past[open] > summary {
+  margin-block-end: var(--lc-space-16);
+}
+
+.lc-booking-confirm {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--lc-space-4) var(--lc-space-16);
+  margin: var(--lc-space-16) 0;
+}
+
+.lc-booking-confirm dt {
+  font-weight: var(--lc-font-weight-bold);
+}
+
+.lc-booking-confirm dd {
+  margin: 0;
+}
+
+/* ─── 予約の各画面（bookings・staff・shifts）は上に足す ─── */
+
+/* ─── イベント予約 /admin/events ─────────────────────────────────────────── */
+
+.lc-event-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: var(--lc-space-24);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lc-event-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--lc-color-border);
+  border-radius: var(--lc-radius-card);
+  background: var(--lc-color-bg);
+}
+
+.lc-event-card__image {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: var(--lc-color-bg-subtle);
+}
+
+.lc-event-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-12);
+  padding: var(--lc-space-16);
+}
+
+.lc-event-card__title {
+  margin: 0;
+  font-size: var(--lc-font-size-lead);
+  line-height: var(--line-height-150);
+  overflow-wrap: anywhere;
+}
+
+.lc-event-card__facts {
+  display: grid;
+  gap: var(--lc-space-4);
+  margin: 0;
+}
+
+.lc-event-card__facts > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lc-space-8);
+}
+
+.lc-event-card__facts dt {
+  color: var(--lc-color-text-muted);
+}
+
+.lc-event-card__facts dd {
+  margin: 0;
+}
+
+.lc-event-urls,
+.lc-event-danger {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-16);
+  padding: var(--lc-space-16);
+  border: 1px solid var(--lc-color-border);
+  border-radius: var(--lc-radius-card);
+}
+
+.lc-event-danger {
+  align-items: flex-start;
+}
+
+.lc-event-urls__title {
+  margin: 0;
+  font-size: var(--lc-font-size-lead);
+}
+
+.lc-event-urls__subtitle {
+  margin: 0;
+  font-size: var(--lc-font-size-body);
+}
+
+.lc-event-pattern {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lc-space-8) var(--lc-space-16);
+  align-items: flex-end;
+}
+
+.lc-event-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lc-space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lc-event-filter__link {
+  display: inline-block;
+  padding: var(--lc-space-8) var(--lc-space-16);
+  border: 1px solid var(--lc-color-border-field);
+  border-radius: var(--lc-radius-full);
+  color: var(--lc-color-text);
+  text-decoration: none;
+}
+
+.lc-event-filter__link:hover {
+  background: var(--lc-color-bg-hover);
+}
+
+.lc-event-filter__link[aria-current='page'] {
+  border-color: var(--lc-color-key);
+  background: var(--lc-color-key);
+  color: var(--lc-color-text-on-key);
+  font-weight: var(--lc-font-weight-bold);
+}

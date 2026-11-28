@@ -1,0 +1,174 @@
+/* /admin/notifications（pages/admin/notifications、src/ui/inbox）。値は tokens.css の変数だけを使う。 */
+
+.lc-inbox-fetched {
+  margin: 0;
+  color: var(--lc-color-text-muted);
+  font-size: var(--lc-font-size-sm);
+  white-space: nowrap;
+}
+
+/* サマリー3枚 */
+.lc-inbox-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--lc-space-16);
+  align-items: stretch;
+}
+
+.lc-inbox-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lc-space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 自動更新の一時停止 */
+.lc-inbox-paused {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lc-space-12);
+  border: 1px solid var(--lc-badge-warning-border);
+  border-radius: var(--lc-radius-card);
+  background-color: var(--lc-color-warning-bg);
+  padding: var(--lc-space-12) var(--lc-space-16);
+}
+
+.lc-inbox-paused__icon {
+  color: var(--lc-color-text);
+}
+
+.lc-inbox-paused__text {
+  display: flex;
+  flex: 1 1 16rem;
+  flex-direction: column;
+  margin: 0;
+}
+
+/* 絞り込み */
+.lc-inbox-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--lc-space-16) var(--lc-space-24);
+  align-items: start;
+}
+
+.lc-inbox-filters__check {
+  padding-block-start: var(--lc-space-32);
+}
+
+.lc-inbox-filters__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lc-space-8);
+  align-items: center;
+  padding-block-start: var(--lc-space-32);
+}
+
+/* 一覧 */
+.lc-inbox-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-16);
+}
+
+.lc-inbox-section__title {
+  margin: 0;
+  font-size: var(--lc-font-size-h2);
+  line-height: var(--lc-line-height-heading);
+}
+
+.lc-inbox-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--lc-color-border);
+  border-radius: var(--lc-radius-card);
+  background-color: var(--lc-color-bg);
+  overflow: hidden;
+}
+
+.lc-inbox-list__item + .lc-inbox-list__item {
+  border-block-start: 1px solid var(--lc-color-border);
+}
+
+.lc-inbox-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--lc-space-16);
+  align-items: center;
+  padding: var(--lc-space-16);
+  color: var(--lc-color-text);
+  text-decoration: none;
+}
+
+.lc-inbox-row:hover {
+  background-color: var(--lc-color-bg-hover);
+}
+
+.lc-inbox-row__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-4);
+  min-inline-size: 0;
+}
+
+.lc-inbox-row__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lc-space-8);
+  align-items: center;
+}
+
+.lc-inbox-row__name {
+  font-weight: var(--lc-font-weight-bold);
+  overflow-wrap: anywhere;
+}
+
+.lc-inbox-row__preview {
+  display: block;
+  color: var(--lc-color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.lc-inbox-row__image {
+  display: block;
+  max-inline-size: 8rem;
+  max-block-size: 6rem;
+  border-radius: var(--lc-radius-sm);
+  object-fit: cover;
+}
+
+.lc-inbox-row__wait {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--lc-space-4);
+  align-items: center;
+  justify-content: flex-end;
+  color: var(--lc-color-text);
+  white-space: nowrap;
+}
+
+.lc-inbox-row__wait--long {
+  color: var(--lc-color-error);
+  font-weight: var(--lc-font-weight-bold);
+}
+
+.lc-inbox-row__long {
+  font-size: var(--lc-font-size-sm);
+}
+
+@media (max-width: 40rem) {
+  .lc-inbox-row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .lc-inbox-row__wait {
+    grid-column: 2;
+    justify-content: flex-start;
+  }
+}

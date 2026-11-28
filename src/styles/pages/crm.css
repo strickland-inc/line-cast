@@ -1,0 +1,855 @@
+/*
+ * メインの画面（/admin ホーム、/admin/friends、/admin/tags、/admin/chats）と src/ui/crm の部品の CSS。
+ * 値は tokens.css の変数だけを使う。クラス名は `lc-crm-` で始める。
+ */
+
+/* ------------------------------------------------------------ 共通 */
+
+.lc-crm-more {
+  font-weight: var(--lc-font-weight-bold);
+  white-space: nowrap;
+}
+
+.lc-crm-empty-line {
+  color: var(--lc-color-text-muted);
+}
+
+.lc-crm-subheading {
+  color: var(--lc-color-text-strong);
+  font-size: var(--lc-font-size-body);
+  font-weight: var(--lc-font-weight-bold);
+  line-height: var(--lc-line-height-heading);
+}
+
+.lc-crm-saved {
+  color: var(--lc-color-text-muted);
+  font-size: var(--lc-font-size-sm);
+}
+
+.lc-crm-mono {
+  font-family: var(--lc-font-family-mono);
+  overflow-wrap: anywhere;
+}
+
+.lc-crm-inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--lc-space-8);
+}
+
+.lc-crm-inline-form > .lc-field {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.lc-crm-cell-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-4);
+}
+
+.lc-crm-cell-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lc-space-8);
+}
+
+.lc-crm-clamp {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+/* アイコン（画像か頭文字） */
+.lc-crm-avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--lc-radius-full);
+  background-color: var(--lc-color-bg-muted);
+  object-fit: cover;
+  color: var(--lc-color-text-strong);
+  font-weight: var(--lc-font-weight-bold);
+}
+
+.lc-crm-avatar--sm {
+  inline-size: var(--lc-space-40);
+  block-size: var(--lc-space-40);
+}
+
+.lc-crm-avatar--md {
+  inline-size: var(--lc-space-48);
+  block-size: var(--lc-space-48);
+}
+
+.lc-crm-avatar--lg {
+  inline-size: var(--lc-space-64);
+  block-size: var(--lc-space-64);
+  font-size: var(--lc-font-size-h3);
+}
+
+/* タグ */
+.lc-crm-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lc-space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lc-crm-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lc-space-8);
+  border: 1px solid var(--lc-color-border);
+  border-radius: var(--lc-radius-full);
+  background-color: var(--lc-color-bg);
+  padding: var(--lc-space-4) var(--lc-space-12);
+  color: var(--lc-color-text-strong);
+  font-size: var(--lc-font-size-sm);
+  line-height: var(--lc-line-height-dense);
+}
+
+.lc-crm-tag__swatch {
+  display: inline-block;
+  flex: none;
+  inline-size: var(--lc-space-12);
+  block-size: var(--lc-space-12);
+  border: 1px solid var(--lc-color-border-strong);
+  border-radius: var(--lc-radius-full);
+  background-color: var(--lc-color-neutral);
+}
+
+.lc-crm-tag__remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--lc-size-target);
+  min-block-size: var(--lc-size-target);
+  margin: calc(-1 * var(--lc-space-12)) calc(-1 * var(--lc-space-12)) calc(-1 * var(--lc-space-12)) 0;
+  border: 0;
+  border-radius: var(--lc-radius-full);
+  background: none;
+  color: var(--lc-color-text);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .lc-crm-tag__remove:hover {
+    background-color: var(--lc-color-bg-hover);
+  }
+}
+
+/* 数字と定義のリスト */
+.lc-crm-figure {
+  display: flex;
+  align-items: baseline;
+  gap: var(--lc-space-4);
+  margin-bottom: var(--lc-space-16);
+}
+
+.lc-crm-figure__number {
+  color: var(--lc-color-text-strong);
+  font-size: var(--lc-font-size-stat);
+  font-weight: var(--lc-font-weight-bold);
+  line-height: var(--lc-line-height-tight);
+}
+
+.lc-crm-figure__unit {
+  color: var(--lc-color-text-muted);
+}
+
+.lc-crm-stats {
+  display: grid;
+  gap: var(--lc-space-8);
+  margin: 0 0 var(--lc-space-16);
+}
+
+.lc-crm-stat-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--lc-space-4) var(--lc-space-16);
+  border-bottom: 1px solid var(--lc-color-border-disabled);
+  padding-bottom: var(--lc-space-8);
+}
+
+.lc-crm-stat-row dt {
+  color: var(--lc-color-text-muted);
+}
+
+.lc-crm-stat-row dd {
+  margin: 0;
+  color: var(--lc-color-text-strong);
+  font-weight: var(--lc-font-weight-bold);
+  text-align: end;
+}
+
+.lc-crm-stat-row--note dd {
+  font-weight: var(--lc-font-weight-normal);
+  text-align: start;
+}
+
+.lc-crm-stat-row--alert dd {
+  color: var(--lc-color-error);
+}
+
+.lc-crm-stat-row__sub {
+  font-weight: var(--lc-font-weight-normal);
+}
+
+.lc-crm-stat-row__flag {
+  display: block;
+  font-size: var(--lc-font-size-sm);
+}
+
+.lc-crm-dl {
+  display: grid;
+  gap: var(--lc-space-8);
+  margin: 0;
+}
+
+.lc-crm-dl > div {
+  display: grid;
+  gap: var(--lc-space-4);
+}
+
+.lc-crm-dl dt {
+  color: var(--lc-color-text-muted);
+  font-size: var(--lc-font-size-sm);
+}
+
+.lc-crm-dl dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.lc-crm-dl--inline {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+}
+
+/* リスト（ホームのカード） */
+.lc-crm-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lc-crm-list > li + li {
+  border-top: 1px solid var(--lc-color-border-disabled);
+}
+
+.lc-crm-list__link,
+.lc-crm-list__item {
+  display: flex;
+  align-items: center;
+  gap: var(--lc-space-12);
+  padding: var(--lc-space-12) 0;
+  color: var(--lc-color-text);
+  text-decoration: none;
+}
+
+.lc-crm-list__link:any-link,
+.lc-crm-list__link:visited {
+  color: var(--lc-color-text);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .lc-crm-list__link:hover .lc-crm-list__title {
+    text-decoration: underline;
+  }
+}
+
+.lc-crm-list__main {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.lc-crm-list__title {
+  overflow: hidden;
+  color: var(--lc-color-key-text);
+  font-weight: var(--lc-font-weight-bold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lc-crm-list__item .lc-crm-list__title {
+  color: var(--lc-color-text-strong);
+}
+
+.lc-crm-list__text {
+  overflow: hidden;
+  color: var(--lc-color-text-muted);
+  font-size: var(--lc-font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lc-crm-list__time {
+  flex: none;
+  color: var(--lc-color-text-muted);
+  font-size: var(--lc-font-size-sm);
+}
+
+/* ------------------------------------------------------------ ホーム */
+
+.lc-crm-home {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  align-items: start;
+  gap: var(--lc-space-24);
+}
+
+/* ------------------------------------------------------------ 友だち */
+
+.lc-crm-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--lc-space-16);
+}
+
+.lc-crm-filters__search {
+  flex: 1 1 20rem;
+}
+
+.lc-crm-count {
+  color: var(--lc-color-text-muted);
+}
+
+.lc-crm-person {
+  display: flex;
+  align-items: center;
+  gap: var(--lc-space-12);
+  min-width: 12rem;
+}
+
+.lc-crm-person__text {
+  display: grid;
+  min-width: 0;
+}
+
+.lc-crm-person__name {
+  font-weight: var(--lc-font-weight-bold);
+  overflow-wrap: anywhere;
+}
+
+.lc-crm-person__meta {
+  color: var(--lc-color-text-muted);
+  font-size: var(--lc-font-size-sm);
+}
+
+.lc-crm-blocked {
+  color: var(--lc-color-error);
+}
+
+.lc-crm-friends-table .lc-table__table {
+  min-width: 64rem;
+}
+
+.lc-crm-paging {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--lc-space-16);
+}
+
+/* 友だちの詳細 */
+.lc-crm-panel {
+  display: grid;
+  gap: var(--lc-space-24);
+}
+
+.lc-crm-panel__section {
+  display: grid;
+  gap: var(--lc-space-12);
+  border-top: 1px solid var(--lc-color-border-disabled);
+  padding-top: var(--lc-space-16);
+}
+
+.lc-crm-panel__section:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.lc-crm-panel__title {
+  color: var(--lc-color-text-strong);
+  font-size: var(--lc-font-size-h4);
+  font-weight: var(--lc-font-weight-bold);
+  line-height: var(--lc-line-height-h4);
+}
+
+.lc-crm-profile {
+  display: flex;
+  align-items: center;
+  gap: var(--lc-space-16);
+}
+
+.lc-crm-profile__text {
+  display: grid;
+  gap: var(--lc-space-4);
+  justify-items: start;
+}
+
+.lc-crm-profile__name {
+  color: var(--lc-color-text-strong);
+  font-size: var(--lc-font-size-h4);
+  font-weight: var(--lc-font-weight-bold);
+}
+
+.lc-crm-profile__meta {
+  color: var(--lc-color-text-muted);
+  font-size: var(--lc-font-size-sm);
+}
+
+.lc-crm-notes {
+  white-space: pre-wrap;
+}
+
+.lc-crm-history,
+.lc-crm-submissions {
+  display: grid;
+  gap: var(--lc-space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lc-crm-history li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 var(--lc-space-8);
+}
+
+.lc-crm-history__amount {
+  font-weight: var(--lc-font-weight-bold);
+  text-align: end;
+}
+
+.lc-crm-history__time {
+  grid-column: 1 / -1;
+  color: var(--lc-color-text-muted);
+  font-size: var(--lc-font-size-sm);
+}
+
+.lc-crm-submission {
+  display: grid;
+  gap: var(--lc-space-8);
+  border: 1px solid var(--lc-color-border-disabled);
+  border-radius: var(--lc-radius-control);
+  padding: var(--lc-space-12);
+}
+
+.lc-crm-submission__title {
+  font-weight: var(--lc-font-weight-bold);
+}
+
+/* ------------------------------------------------------------ タグ */
+
+.lc-crm-create {
+  display: grid;
+  gap: var(--lc-space-16);
+  padding: var(--lc-space-24);
+}
+
+.lc-crm-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lc-space-8) var(--lc-space-16);
+}
+
+.lc-crm-color {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lc-space-8);
+  min-block-size: var(--lc-size-target);
+  cursor: pointer;
+}
+
+.lc-crm-color__picker {
+  inline-size: var(--lc-size-target);
+  block-size: var(--lc-size-target);
+  border: 1px solid var(--lc-color-border-field);
+  border-radius: var(--lc-radius-control-sm);
+  background-color: var(--lc-color-bg);
+  padding: var(--lc-space-4);
+  cursor: pointer;
+}
+
+/* ------------------------------------------------------------ 個別チャット */
+
+.lc-crm-polling {
+  color: var(--lc-color-text-muted);
+  font-size: var(--lc-font-size-sm);
+}
+
+.lc-crm-polling--paused {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lc-space-8);
+  border-left: var(--lc-space-4) solid var(--lc-color-warning);
+  background-color: var(--lc-color-warning-bg);
+  padding: var(--lc-space-8) var(--lc-space-12);
+  color: var(--lc-color-text-strong);
+}
+
+.lc-crm-chats {
+  display: grid;
+  grid-template-columns: minmax(16rem, 20rem) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--lc-space-16);
+}
+
+.lc-crm-chats__list,
+.lc-crm-chats__thread,
+.lc-crm-chats__panel {
+  min-width: 0;
+  border: 1px solid var(--lc-color-border);
+  border-radius: var(--lc-radius-card);
+  background-color: var(--lc-color-bg);
+}
+
+.lc-crm-chats__list {
+  display: grid;
+  gap: var(--lc-space-12);
+  align-content: start;
+  max-block-size: calc(100dvh - var(--lc-shell-header-height) - var(--lc-space-64));
+  overflow-y: auto;
+  padding: var(--lc-space-16);
+}
+
+.lc-crm-chats__panel {
+  grid-column: 1 / -1;
+  padding: var(--lc-space-16);
+}
+
+.lc-crm-chats__heading {
+  color: var(--lc-color-text-strong);
+  font-size: var(--lc-font-size-h4);
+  font-weight: var(--lc-font-weight-bold);
+  line-height: var(--lc-line-height-h4);
+}
+
+.lc-crm-chats__panel-toggle > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--lc-space-8);
+  min-block-size: var(--lc-size-target);
+  cursor: pointer;
+}
+
+.lc-crm-chats__panel-toggle[open] > summary {
+  margin-bottom: var(--lc-space-16);
+}
+
+@media (min-width: 90rem) {
+  .lc-crm-chats {
+    grid-template-columns: minmax(16rem, 20rem) minmax(0, 1fr) minmax(16rem, 20rem);
+  }
+
+  .lc-crm-chats__panel {
+    grid-column: auto;
+    max-block-size: calc(100dvh - var(--lc-shell-header-height) - var(--lc-space-64));
+    overflow-y: auto;
+  }
+}
+
+/* 状態の切り替え */
+.lc-crm-segments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lc-space-4);
+}
+
+.lc-crm-segments__item {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--lc-size-target);
+  border: 1px solid var(--lc-color-border-field);
+  border-radius: var(--lc-radius-full);
+  padding: 0 var(--lc-space-12);
+  color: var(--lc-color-text-strong);
+  font-size: var(--lc-font-size-sm);
+  text-decoration: none;
+}
+
+.lc-crm-segments__item:any-link,
+.lc-crm-segments__item:visited {
+  color: var(--lc-color-text-strong);
+  text-decoration: none;
+}
+
+.lc-crm-segments__item--active,
+.lc-crm-segments__item--active:any-link,
+.lc-crm-segments__item--active:visited {
+  border-color: var(--lc-color-key);
+  background-color: var(--lc-color-key);
+  color: var(--lc-color-text-on-key);
+  font-weight: var(--lc-font-weight-bold);
+}
+
+.lc-crm-segments__item--disabled {
+  border-color: var(--lc-color-border-disabled);
+  color: var(--lc-color-text-disabled);
+}
+
+/* 会話の一覧 */
+.lc-crm-chatlist {
+  display: grid;
+  margin: 0 calc(-1 * var(--lc-space-8));
+  padding: 0;
+  list-style: none;
+}
+
+.lc-crm-chatlist__item {
+  display: flex;
+  align-items: center;
+  gap: var(--lc-space-12);
+  border-radius: var(--lc-radius-control);
+  padding: var(--lc-space-8);
+  color: var(--lc-color-text);
+  text-decoration: none;
+}
+
+.lc-crm-chatlist__item:any-link,
+.lc-crm-chatlist__item:visited {
+  color: var(--lc-color-text);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .lc-crm-chatlist__item:hover {
+    background-color: var(--lc-color-bg-hover);
+  }
+}
+
+.lc-crm-chatlist__item--active {
+  box-shadow: inset var(--lc-space-4) 0 0 var(--lc-color-key);
+  background-color: var(--lc-color-bg-selected);
+}
+
+.lc-crm-chatlist__main {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.lc-crm-chatlist__name {
+  display: flex;
+  align-items: center;
+  gap: var(--lc-space-8);
+  overflow: hidden;
+  color: var(--lc-color-text-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lc-crm-chatlist__name--unread {
+  font-weight: var(--lc-font-weight-bold);
+}
+
+.lc-crm-chatlist__unread {
+  flex: none;
+  border-radius: var(--lc-radius-full);
+  background-color: var(--lc-color-count-bg);
+  padding: 0 var(--lc-space-8);
+  color: var(--lc-color-text-on-key);
+  font-size: var(--lc-font-size-sm);
+  font-weight: var(--lc-font-weight-bold);
+}
+
+.lc-crm-chatlist__preview {
+  overflow: hidden;
+  color: var(--lc-color-text-muted);
+  font-size: var(--lc-font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lc-crm-chatlist__mine {
+  font-weight: var(--lc-font-weight-bold);
+}
+
+.lc-crm-chatlist__time {
+  flex: none;
+  align-self: start;
+  color: var(--lc-color-text-muted);
+  font-size: var(--lc-font-size-sm);
+}
+
+/* 会話 */
+.lc-crm-thread {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+
+.lc-crm-thread__header {
+  display: grid;
+  gap: var(--lc-space-12);
+  border-bottom: 1px solid var(--lc-color-border);
+  padding: var(--lc-space-16);
+}
+
+.lc-crm-thread__back {
+  display: none;
+  justify-self: start;
+}
+
+.lc-crm-thread__who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lc-space-12);
+}
+
+.lc-crm-thread__title {
+  color: var(--lc-color-text-strong);
+  font-size: var(--lc-font-size-h3);
+  font-weight: var(--lc-font-weight-bold);
+  line-height: var(--lc-line-height-heading);
+  overflow-wrap: anywhere;
+}
+
+.lc-crm-thread__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lc-space-8);
+}
+
+.lc-crm-thread__messages {
+  min-block-size: 16rem;
+  max-block-size: calc(100dvh - var(--lc-shell-header-height) - 26rem);
+  overflow-y: auto;
+  background-color: var(--lc-color-bg-subtle);
+  padding: var(--lc-space-16);
+}
+
+.lc-crm-thread__empty {
+  padding: var(--lc-space-24) 0;
+  text-align: center;
+}
+
+.lc-crm-thread__list {
+  display: grid;
+  gap: var(--lc-space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lc-crm-thread__date,
+.lc-crm-thread__system {
+  justify-self: center;
+  border-radius: var(--lc-radius-full);
+  background-color: var(--lc-color-bg-muted);
+  padding: var(--lc-space-4) var(--lc-space-12);
+  color: var(--lc-color-text);
+  font-size: var(--lc-font-size-sm);
+}
+
+.lc-crm-thread__row {
+  display: flex;
+}
+
+.lc-crm-thread__row--out {
+  justify-content: flex-end;
+}
+
+.lc-crm-message__text {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.lc-crm-message__kind {
+  font-weight: var(--lc-font-weight-bold);
+}
+
+.lc-crm-message__image {
+  display: block;
+  max-inline-size: 100%;
+  max-block-size: 16rem;
+  border-radius: var(--lc-radius-control);
+}
+
+/* 送信欄 */
+.lc-crm-composer {
+  display: grid;
+  gap: var(--lc-space-12);
+  border-top: 1px solid var(--lc-color-border);
+  padding: var(--lc-space-16);
+}
+
+.lc-crm-composer__text {
+  resize: vertical;
+}
+
+.lc-crm-composer__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: var(--lc-space-12);
+}
+
+.lc-crm-composer__bar > .lc-crm-composer__more {
+  flex: 1 1 14rem;
+}
+
+.lc-crm-composer__more > summary {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--lc-size-target);
+  color: var(--lc-color-key-text);
+  font-weight: var(--lc-font-weight-bold);
+  cursor: pointer;
+}
+
+.lc-crm-composer__more[open] > summary {
+  margin-bottom: var(--lc-space-8);
+}
+
+.lc-crm-file {
+  max-inline-size: 100%;
+  font-size: var(--lc-font-size-body);
+}
+
+/* 幅が狭いときは、一覧と会話を切り替えて出す */
+@media (max-width: 63.99rem) {
+  .lc-crm-chats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lc-crm-chats__list {
+    max-block-size: none;
+  }
+
+  .lc-crm-chats--open .lc-crm-chats__list {
+    display: none;
+  }
+
+  .lc-crm-chats:not(.lc-crm-chats--open) .lc-crm-chats__thread {
+    display: none;
+  }
+
+  .lc-crm-thread__back {
+    display: inline;
+  }
+
+  .lc-crm-thread__messages {
+    max-block-size: 60dvh;
+  }
+}

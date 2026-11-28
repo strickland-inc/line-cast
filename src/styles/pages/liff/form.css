@@ -1,0 +1,197 @@
+/*
+ * `?page=form`（src/ui/liff/form/）。共通の枠と部品は liff.css、components.css。
+ * 色・大きさ・余白は tokens.css の変数だけ。幅 375px を基準にし、押す部品は --lc-size-target 以上。
+ */
+
+.lc-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-16);
+}
+
+.lc-form__header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--lc-space-8);
+  text-align: center;
+}
+
+.lc-form__description {
+  color: var(--lc-color-text-muted);
+}
+
+.lc-form__body {
+  padding: var(--lc-space-16);
+  background-color: var(--lc-color-bg);
+  border: 1px solid var(--lc-color-border);
+  border-radius: var(--lc-radius-card);
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-24);
+}
+
+/* hidden 属性を、flex の指定が打ち消さないようにする（2 ページのフォームの出し分け） */
+.lc-form__body[hidden] {
+  display: none;
+}
+
+.lc-form__step {
+  font-size: var(--lc-font-size-h3);
+}
+
+.lc-form__step:focus-visible {
+  outline-offset: var(--lc-space-4);
+}
+
+/* 個別相談の予約 */
+.lc-consult__time {
+  inline-size: 100%;
+  padding: var(--lc-space-12);
+  border-radius: var(--lc-radius-control);
+  background-color: var(--lc-color-success-bg);
+  color: var(--lc-color-text-strong);
+  font-size: var(--lc-font-size-lead);
+  font-weight: var(--lc-font-weight-bold);
+}
+
+.lc-consult__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--lc-space-8);
+}
+
+/* X のエンゲージメントゲート */
+.lc-xgate {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-12);
+}
+
+.lc-xgate .lc-state {
+  padding-block: var(--lc-space-8);
+}
+
+.lc-xgate__wrap {
+  position: relative;
+}
+
+.lc-xgate__list {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(100% + var(--lc-space-4));
+  z-index: 10;
+  max-block-size: calc(5 * var(--lc-size-input-lg));
+  overflow-y: auto;
+  padding-block: var(--lc-space-4);
+  background-color: var(--lc-color-bg);
+  border: 1px solid var(--lc-color-border-field);
+  border-radius: var(--lc-radius-control);
+  box-shadow: var(--lc-shadow-card);
+}
+
+.lc-xgate__list[hidden] {
+  display: none;
+}
+
+.lc-xgate__option {
+  min-block-size: var(--lc-size-target);
+  display: flex;
+  align-items: center;
+  gap: var(--lc-space-12);
+  padding: var(--lc-space-8) var(--lc-space-12);
+  cursor: pointer;
+}
+
+.lc-xgate__option:hover,
+.lc-xgate__option[aria-selected='true'] {
+  background-color: var(--lc-color-bg-selected);
+}
+
+.lc-xgate__avatar {
+  inline-size: 32px;
+  block-size: 32px;
+  flex-shrink: 0;
+  border-radius: var(--lc-radius-full);
+  object-fit: cover;
+}
+
+.lc-xgate__avatar--blank {
+  display: grid;
+  place-items: center;
+  background-color: var(--lc-color-bg-muted);
+  color: var(--lc-color-text-muted);
+}
+
+.lc-xgate__names {
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.lc-xgate__display,
+.lc-xgate__username {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lc-xgate__display {
+  font-weight: var(--lc-font-weight-bold);
+}
+
+.lc-xgate__username {
+  color: var(--lc-color-text-muted);
+  font-size: var(--lc-font-size-sm);
+}
+
+.lc-xgate__hint {
+  color: var(--lc-color-text-muted);
+}
+
+.lc-xgate__result {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-12);
+}
+
+.lc-xgate__conditions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--lc-color-border);
+  border-radius: var(--lc-radius-control);
+}
+
+.lc-xgate__condition {
+  min-block-size: var(--lc-size-target);
+  display: flex;
+  align-items: center;
+  gap: var(--lc-space-12);
+  padding: var(--lc-space-8) var(--lc-space-12);
+  border-block-end: 1px solid var(--lc-color-border);
+}
+
+.lc-xgate__condition:last-child {
+  border-block-end: 0;
+}
+
+.lc-xgate__condition-label {
+  flex: 1;
+}
+
+.lc-xgate__condition-status {
+  font-weight: var(--lc-font-weight-bold);
+}
+
+.lc-xgate__mark--pass {
+  color: var(--lc-color-success);
+}
+
+.lc-xgate__mark--fail {
+  color: var(--lc-color-error);
+}
+
+.lc-xgate__mark--na {
+  color: var(--lc-color-text-muted);
+}

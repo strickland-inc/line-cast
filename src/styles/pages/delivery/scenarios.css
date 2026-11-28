@@ -1,0 +1,168 @@
+/* scenarios の画面だけの見た目。値は tokens.css の変数だけを使う。 */
+
+.lc-scenario-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: var(--lc-space-16);
+}
+
+.lc-scenario-card {
+  border: 1px solid var(--lc-color-border);
+  border-radius: var(--lc-radius-card);
+  background-color: var(--lc-color-bg);
+  padding: var(--lc-space-16) var(--lc-space-24);
+  min-width: 0;
+}
+
+.lc-scenario-card__title {
+  margin: 0;
+  font-size: var(--lc-font-size-h4);
+  line-height: var(--lc-line-height-h4);
+  overflow-wrap: anywhere;
+}
+
+.lc-scenario-card__description {
+  margin: 0;
+  color: var(--lc-color-text);
+  overflow-wrap: anywhere;
+}
+
+/* 友だち追加時設定 */
+.lc-fas-channel {
+  margin: 0;
+  color: var(--lc-color-text-muted);
+}
+
+.lc-fas-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-block-start: 1px solid var(--lc-color-border);
+}
+
+.lc-fas-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lc-space-12) var(--lc-space-24);
+  align-items: center;
+  justify-content: space-between;
+  padding-block: var(--lc-space-12);
+  border-block-end: 1px solid var(--lc-color-border);
+}
+
+.lc-fas-row__main {
+  flex: 1 1 16rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-4);
+}
+
+.lc-fas-row__name {
+  margin: 0;
+  font-weight: var(--lc-font-weight-bold);
+  overflow-wrap: anywhere;
+}
+
+.lc-fas-row__description,
+.lc-fas-row__meta {
+  margin: 0;
+  color: var(--lc-color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+/* シナリオの詳細 */
+.lc-scenario-section-title {
+  margin: 0;
+  font-size: var(--lc-font-size-h3);
+  line-height: var(--lc-line-height-heading);
+}
+
+.lc-step-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-16);
+}
+
+.lc-step,
+.lc-step-form {
+  border: 1px solid var(--lc-color-border);
+  border-radius: var(--lc-radius-card);
+  padding: var(--lc-space-16);
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-12);
+  min-width: 0;
+}
+
+.lc-step-form {
+  border-color: var(--lc-color-border-strong);
+  background-color: var(--lc-color-bg-subtle);
+}
+
+.lc-step__header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lc-space-8) var(--lc-space-16);
+  align-items: center;
+}
+
+.lc-step__header .lc-cluster {
+  margin: 0;
+}
+
+.lc-step__title,
+.lc-step-form__title {
+  margin: 0;
+  font-size: var(--lc-font-size-h4);
+  line-height: var(--lc-line-height-h4);
+}
+
+.lc-step-form__suffix {
+  margin: 0;
+  align-self: flex-end;
+  padding-block-end: var(--lc-space-12);
+  color: var(--lc-color-text-muted);
+}
+
+.lc-preview-timeline {
+  margin: 0;
+  padding-inline-start: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-8);
+}
+
+.lc-preview-timeline details {
+  border: 1px solid var(--lc-color-border);
+  border-radius: var(--lc-radius-control);
+  padding: var(--lc-space-8) var(--lc-space-12);
+}
+
+.lc-preview-timeline summary {
+  cursor: pointer;
+  font-weight: var(--lc-font-weight-bold);
+  min-height: var(--lc-size-target);
+  display: flex;
+  align-items: center;
+}
+
+.lc-preview-timeline details[open] summary {
+  margin-block-end: var(--lc-space-8);
+}
+
+.lc-fas-status {
+  margin: 0;
+}
+
+.lc-fas-status .lc-badge {
+  white-space: normal;
+  max-width: 100%;
+}

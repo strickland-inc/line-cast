@@ -1,0 +1,129 @@
+/* /admin/webhooks（pages/admin/webhooks、src/ui/automation）。値は tokens.css の変数だけを使う。 */
+
+.lc-wh-mono {
+  font-family: var(--lc-font-family-mono);
+  letter-spacing: var(--lc-letter-spacing-none);
+}
+
+.lc-wh-break {
+  overflow-wrap: anywhere;
+}
+
+.lc-wh-name {
+  display: inline-block;
+  min-inline-size: 9rem;
+  overflow-wrap: anywhere;
+}
+
+.lc-wh-nowrap {
+  white-space: nowrap;
+}
+
+/* 作成フォームとダイアログの中のフォーム */
+.lc-wh-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-24);
+}
+
+.lc-wh-form__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--lc-space-24);
+  align-items: start;
+}
+
+.lc-wh-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--lc-space-16);
+}
+
+.lc-wh-issued-name {
+  margin: 0;
+  font-weight: var(--lc-font-weight-bold);
+  overflow-wrap: anywhere;
+}
+
+/* シークレットの入力欄: 欄と「表示する」「自動生成」を並べ、狭い幅では折り返す */
+.lc-wh-secret__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lc-space-8);
+}
+
+.lc-wh-secret__row .lc-input {
+  flex: 1 1 16rem;
+  min-inline-size: 0;
+}
+
+/* コピーのボタンと結果の文 */
+.lc-wh-copy {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lc-space-4);
+}
+
+.lc-wh-copy__status {
+  color: var(--lc-color-text);
+  font-size: var(--lc-font-size-sm);
+}
+
+.lc-wh-copy__status:empty {
+  display: none;
+}
+
+/* 表のセル */
+.lc-wh-url {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--lc-space-4);
+  min-inline-size: 11rem;
+}
+
+.lc-wh-url code {
+  font-size: var(--lc-font-size-sm);
+}
+
+.lc-wh-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lc-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lc-wh-secret-cell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lc-space-4);
+}
+
+.lc-wh-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--lc-space-4);
+}
+
+.lc-wh-state__reason {
+  color: var(--lc-color-text-muted);
+  font-size: var(--lc-font-size-sm);
+  line-height: var(--lc-line-height-dense);
+}
+
+/* 署名の説明 */
+.lc-wh-notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

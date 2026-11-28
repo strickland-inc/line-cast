@@ -1,0 +1,233 @@
+/* `?page=salon-book`（src/ui/liff/salon/）。共通のクラスは src/styles/pages/liff.css */
+
+.lc-salon-title:focus-visible {
+  outline-offset: var(--lc-space-4);
+}
+
+.lc-salon-back {
+  align-self: flex-start;
+  margin-inline-start: calc(var(--lc-space-12) * -1);
+}
+
+.lc-salon-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-12);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.lc-salon-category {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-8);
+}
+
+.lc-salon-category__title {
+  font-size: var(--lc-font-size-h4);
+  line-height: var(--lc-line-height-h4);
+}
+
+/* メニュー・担当者の 1 件。全体が 1 つのボタン */
+.lc-salon-choice {
+  inline-size: 100%;
+  min-block-size: var(--lc-size-target);
+  display: flex;
+  align-items: center;
+  gap: var(--lc-space-12);
+  padding: var(--lc-space-16);
+  border: 1px solid var(--lc-color-border);
+  border-radius: var(--lc-radius-card);
+  background-color: var(--lc-color-bg);
+  color: var(--lc-color-text);
+  text-align: start;
+}
+
+.lc-salon-choice:hover {
+  background-color: var(--lc-color-bg-hover);
+  border-color: var(--lc-color-key);
+}
+
+.lc-salon-choice__body {
+  flex: 1;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-4);
+}
+
+.lc-salon-choice__name {
+  font-weight: var(--lc-font-weight-bold);
+  overflow-wrap: anywhere;
+}
+
+.lc-salon-choice__text {
+  color: var(--lc-color-text-muted);
+  font-size: var(--lc-font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.lc-salon-choice__price {
+  flex-shrink: 0;
+  color: var(--lc-color-key-text);
+  font-weight: var(--lc-font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.lc-salon-avatar {
+  flex-shrink: 0;
+  inline-size: 48px;
+  block-size: 48px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--lc-radius-full);
+  background-color: var(--lc-color-bg-muted);
+  color: var(--lc-color-text-muted);
+  font-weight: var(--lc-font-weight-bold);
+}
+
+.lc-salon-avatar img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* 週の切り替え */
+.lc-salon-week {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: var(--lc-space-4);
+}
+
+.lc-salon-week__label {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+
+.lc-salon-week .lc-button:last-child {
+  justify-self: end;
+}
+
+.lc-salon-week__label {
+  font-weight: var(--lc-font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* 7 日を 1 行に並べる。375px で 1 つが 44px を切らないよう、すき間は取らず枠線を重ねる */
+.lc-salon-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.lc-salon-days li + li {
+  margin-inline-start: -1px;
+}
+
+.lc-salon-day {
+  inline-size: 100%;
+  min-block-size: calc(var(--lc-size-target) + var(--lc-space-24));
+  display: grid;
+  place-items: center;
+  padding: var(--lc-space-4) 0;
+  border: 1px solid var(--lc-color-border);
+  background-color: var(--lc-color-bg);
+  color: var(--lc-color-text);
+}
+
+.lc-salon-day > span[aria-hidden='true'] {
+  display: grid;
+  justify-items: center;
+}
+
+.lc-salon-days li:first-child .lc-salon-day {
+  border-start-start-radius: var(--lc-radius-control);
+  border-end-start-radius: var(--lc-radius-control);
+}
+
+.lc-salon-days li:last-child .lc-salon-day {
+  border-start-end-radius: var(--lc-radius-control);
+  border-end-end-radius: var(--lc-radius-control);
+}
+
+.lc-salon-day:not(:disabled, [aria-pressed='true']):hover {
+  background-color: var(--lc-color-bg-hover);
+}
+
+.lc-salon-day:disabled {
+  background-color: var(--lc-color-bg-disabled);
+  color: var(--lc-color-text-disabled);
+}
+
+.lc-salon-day[aria-current='date'] .lc-salon-day__num {
+  text-decoration: underline;
+  text-underline-offset: var(--lc-space-4);
+}
+
+.lc-salon-day[aria-pressed='true'] {
+  position: relative;
+  background-color: var(--lc-color-key);
+  border-color: var(--lc-color-key);
+  color: var(--lc-color-text-on-key);
+}
+
+.lc-salon-day__week,
+.lc-salon-day__state {
+  font-size: var(--lc-font-size-sm);
+}
+
+.lc-salon-day__num {
+  font-size: var(--lc-font-size-h4);
+  font-weight: var(--lc-font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 時刻は 3 列 */
+.lc-salon-times {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* 空き状況の確認モード。選んだ時間から予約へ進むボタンを、画面の下に残す */
+.lc-salon-peek {
+  position: sticky;
+  inset-block-end: 0;
+  margin-inline: calc(var(--lc-space-16) * -1);
+  padding: var(--lc-space-12) var(--lc-space-16);
+  border-block-start: 1px solid var(--lc-color-border);
+  background-color: var(--lc-color-bg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-8);
+}
+
+.lc-salon-history {
+  display: flex;
+  align-items: center;
+  gap: var(--lc-space-12);
+  padding: var(--lc-space-12);
+  border: 1px solid var(--lc-color-border);
+  border-radius: var(--lc-radius-card);
+  background-color: var(--lc-color-bg);
+}
+
+.lc-salon-history {
+  flex-wrap: wrap;
+}
+
+.lc-salon-history .lc-salon-choice__body {
+  flex-basis: 12rem;
+}
+
+.lc-salon-history .lc-badge {
+  flex-shrink: 0;
+}

@@ -1,0 +1,214 @@
+/*
+ * 配信グループの画面（友だち追加時設定、シナリオ、一斉配信、テンプレート、リッチメニュー、リマインダ、ウェビナー）。
+ * 各ページは `import '<相対>/src/styles/pages/delivery.css'` で読む。値は tokens.css の変数だけを使う。
+ * ここには src/ui/delivery の共通部品の見た目を書き、画面ごとの見た目は delivery/<画面>.css に書く。
+ */
+@import './delivery/scenarios.css';
+@import './delivery/broadcasts.css';
+@import './delivery/templates.css';
+@import './delivery/rich-menus.css';
+@import './delivery/reminders.css';
+@import './delivery/webinars.css';
+
+/* ─── メッセージのプレビュー（MessagePreview） ─── */
+.lc-message-preview {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-8);
+  min-width: 0;
+}
+
+.lc-message-preview__caption {
+  font-weight: var(--lc-font-weight-bold);
+  color: var(--lc-color-text-strong);
+}
+
+.lc-message-preview__type {
+  font-weight: var(--lc-font-weight-normal);
+  color: var(--lc-color-text-muted);
+}
+
+.lc-message-preview__screen {
+  border: 1px solid var(--lc-color-border);
+  border-radius: var(--lc-radius-card);
+  background-color: var(--lc-color-bg-subtle);
+  padding: var(--lc-space-16);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.lc-message-preview__text {
+  white-space: pre-wrap;
+}
+
+.lc-message-preview__rich {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.lc-message-preview__image {
+  display: block;
+  max-width: min(100%, calc(240 / 16 * 1rem));
+  height: auto;
+  border-radius: var(--lc-radius-card);
+  border: 1px solid var(--lc-color-border);
+}
+
+.lc-message-preview__invalid {
+  margin: 0;
+  color: var(--lc-color-text-muted);
+}
+
+/* Flex の簡易表示 */
+.lc-flex-carousel {
+  display: flex;
+  gap: var(--lc-space-12);
+  overflow-x: auto;
+  max-width: 100%;
+  padding-block-end: var(--lc-space-8);
+}
+
+.lc-flex-bubble {
+  flex: 0 0 auto;
+  width: min(100%, calc(280 / 16 * 1rem));
+  border: 1px solid var(--lc-color-border);
+  border-radius: var(--lc-radius-card);
+  background-color: var(--lc-color-bg);
+  overflow: hidden;
+}
+
+.lc-flex-bubble__header,
+.lc-flex-bubble__body,
+.lc-flex-bubble__footer {
+  padding: var(--lc-space-12) var(--lc-space-16);
+}
+
+.lc-flex-bubble__hero .lc-flex-image {
+  border-radius: 0;
+}
+
+.lc-flex-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-8);
+  min-width: 0;
+}
+
+.lc-flex-box--row {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+.lc-flex-text {
+  margin: 0;
+  white-space: pre-wrap;
+  color: var(--lc-color-text-strong);
+}
+
+.lc-flex-text--bold {
+  font-weight: var(--lc-font-weight-bold);
+}
+
+.lc-flex-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--lc-radius-sm);
+}
+
+.lc-flex-button {
+  display: block;
+  text-align: center;
+  border: 1px solid var(--lc-color-border-strong);
+  border-radius: var(--lc-radius-control);
+  padding: var(--lc-space-8) var(--lc-space-12);
+  color: var(--lc-color-link);
+  font-weight: var(--lc-font-weight-bold);
+}
+
+.lc-flex-separator {
+  border: 0;
+  border-block-start: 1px solid var(--lc-color-border);
+  margin: 0;
+  width: 100%;
+}
+
+/* ─── メッセージの入力（MessageEditor） ─── */
+.lc-message-editor__json .lc-textarea {
+  font-family: var(--lc-font-family-mono);
+}
+
+.lc-upload {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-8);
+}
+
+.lc-upload__label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lc-space-8);
+  font-weight: var(--lc-font-weight-bold);
+  color: var(--lc-color-text-strong);
+}
+
+.lc-upload__input {
+  max-width: 100%;
+  font: inherit;
+}
+
+.lc-upload__input:focus-visible {
+  outline: var(--lc-focus-outline-width) solid var(--lc-color-focus-outline);
+  outline-offset: var(--lc-focus-outline-offset);
+}
+
+.lc-upload__status {
+  margin: 0;
+  color: var(--lc-color-text-muted);
+}
+
+/* ─── 画面の共通の並び ─── */
+.lc-delivery-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--lc-space-24);
+}
+
+@media (min-width: 64em) {
+  .lc-delivery-split {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+  }
+}
+
+.lc-delivery-meta {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--lc-space-8) var(--lc-space-16);
+  margin: 0;
+}
+
+.lc-delivery-meta dt {
+  font-weight: var(--lc-font-weight-bold);
+  color: var(--lc-color-text-strong);
+}
+
+.lc-delivery-meta dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.lc-delivery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lc-space-8);
+  align-items: center;
+}
+
+.lc-account-scope {
+  margin: 0;
+  color: var(--lc-color-text);
+}

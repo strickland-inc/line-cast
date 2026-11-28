@@ -1,0 +1,128 @@
+/* webinars の画面だけの見た目。値は tokens.css の変数だけを使う。 */
+
+.lc-wb-grid-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: var(--lc-space-16);
+}
+
+.lc-wb-card {
+  border: 1px solid var(--lc-color-border);
+  border-radius: var(--lc-radius-card);
+  background-color: var(--lc-color-bg);
+  padding: var(--lc-space-16) var(--lc-space-24);
+  min-width: 0;
+}
+
+.lc-wb-card__title {
+  margin: 0;
+  font-size: var(--lc-font-size-h4);
+  line-height: var(--lc-line-height-h4);
+  overflow-wrap: anywhere;
+}
+
+.lc-wb-summary {
+  margin: 0;
+  padding-inline-start: var(--lc-space-16);
+}
+
+.lc-wb-form__fields {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-24);
+}
+
+.lc-wb-details > summary {
+  cursor: pointer;
+  font-weight: var(--lc-font-weight-bold);
+  padding-block: var(--lc-space-8);
+}
+
+.lc-wb-bulk {
+  align-items: flex-end;
+}
+
+.lc-wb-rules,
+.lc-wb-cta-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-16);
+}
+
+.lc-wb-rule,
+.lc-wb-comment {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--lc-space-16);
+  border: 1px solid var(--lc-color-border);
+  border-radius: var(--lc-radius-card);
+  padding: var(--lc-space-16);
+}
+
+.lc-wb-comment {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.lc-wb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--lc-space-16);
+}
+
+.lc-wb-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+  gap: var(--lc-space-16);
+}
+
+.lc-wb-heading {
+  margin: 0;
+  font-size: var(--lc-font-size-h3);
+  line-height: var(--lc-line-height-heading);
+}
+
+.lc-wb-bar {
+  display: block;
+  inline-size: 8rem;
+  max-inline-size: 100%;
+  block-size: var(--lc-space-8);
+  border: 1px solid var(--lc-color-border);
+  border-radius: var(--lc-radius-full);
+  background-color: var(--lc-color-bg);
+  overflow: hidden;
+}
+
+.lc-wb-bar__fill {
+  display: block;
+  block-size: 100%;
+  background-color: var(--lc-color-key);
+}
+
+.lc-wb-avatar {
+  inline-size: var(--lc-space-32);
+  block-size: var(--lc-space-32);
+  border-radius: var(--lc-radius-full);
+  object-fit: cover;
+  flex: none;
+}
+
+.lc-wb-avatar--initial {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--lc-color-bg-muted);
+  color: var(--lc-color-text-strong);
+  font-weight: var(--lc-font-weight-bold);
+}

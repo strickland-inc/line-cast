@@ -1,0 +1,104 @@
+/* broadcasts の画面だけの見た目。値は tokens.css の変数だけを使う。 */
+.lc-broadcast-tabs__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lc-space-8);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.lc-broadcast-tabs__link {
+  display: inline-block;
+  padding: var(--lc-space-8) var(--lc-space-16);
+  border: 1px solid var(--lc-color-border);
+  border-radius: var(--lc-radius-control);
+}
+
+.lc-broadcast-tabs__link[aria-current='page'] {
+  font-weight: var(--lc-font-weight-bold);
+  border-color: var(--lc-color-border-strong);
+  border-width: 2px;
+  text-decoration: none;
+}
+
+.lc-broadcast-error {
+  color: var(--lc-color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.lc-broadcast-form__preview {
+  min-width: 0;
+}
+
+.lc-broadcast-priority {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-8);
+}
+
+.lc-broadcast-priority__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lc-space-12);
+  padding: var(--lc-space-8) var(--lc-space-12);
+  border: 1px solid var(--lc-color-border);
+  border-radius: var(--lc-radius-control);
+}
+
+.lc-broadcast-priority__name {
+  flex: 1 1 8rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.lc-broadcast-priority__rank {
+  font-weight: var(--lc-font-weight-bold);
+}
+
+.lc-broadcast-dedup__heading {
+  margin: 0;
+  font-size: inherit;
+  font-weight: var(--lc-font-weight-bold);
+}
+
+.lc-broadcast-dedup__hint {
+  margin: 0;
+  color: var(--lc-color-text-muted);
+}
+
+.lc-broadcast-account {
+  display: block;
+}
+
+.lc-broadcast-progress {
+  width: 100%;
+  height: var(--lc-space-16);
+}
+
+.lc-segment__rules {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-16);
+}
+
+.lc-segment__rule {
+  display: grid;
+  gap: var(--lc-space-12);
+  padding: var(--lc-space-12);
+  border: 1px solid var(--lc-color-border);
+  border-radius: var(--lc-radius-card);
+  align-items: end;
+}
+
+.lc-segment__count {
+  margin: 0;
+  font-weight: var(--lc-font-weight-bold);
+}
