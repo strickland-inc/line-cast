@@ -289,7 +289,7 @@ describe('PageHeader, StatCard, SkipLink', () => {
       <PageHeader
         title="友だちリスト"
         description="友だちの検索や、詳細情報の確認ができます。"
-        breadcrumbs={[{ label: 'ホーム', href: '/admin' as Href }, { label: '友だちリスト' }]}
+        breadcrumbs={[{ label: '友だち管理', href: '/admin/friends' as Href }, { label: '友だちリスト' }]}
       />,
     );
     expect(root.querySelectorAll('h1')).toHaveLength(1);

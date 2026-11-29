@@ -15,9 +15,9 @@ const data: AdminShellData = {
 };
 
 describe('navMatch', () => {
-  it('matches home only exactly and other items by path segment', () => {
-    expect(navMatch('/admin', '/admin')).toBe('page');
-    expect(navMatch('/admin', '/admin/friends')).toBeNull();
+  it('matches an item on its own path and marks pages under it as a section', () => {
+    expect(navMatch('/admin/friends', '/admin/friends/abc')).toBe('section');
+    expect(navMatch('/admin/friends', '/admin/friendship')).toBeNull();
     expect(navMatch('/admin/friends', '/admin/friends?page=2')).toBe('page');
     expect(navMatch('/admin/scenarios', '/admin/scenarios/detail?id=1')).toBe('section');
     expect(navMatch('/admin/staff', '/admin/booking/staff')).toBeNull();
@@ -34,7 +34,9 @@ describe('menu contents', () => {
     for (const excluded of ['プラグインマーケット', 'アップデートニュース', 'アップデート履歴']) {
       expect(labels).not.toContain(excluded);
     }
-    expect(labels).toHaveLength(31);
+    expect(labels).toHaveLength(30);
+    expect(labels[0]).toBe('友だち管理');
+    expect(labels).not.toContain('ホーム');
     adminNav.flatMap((g) => g.items).forEach((i) => expect(i.href.startsWith('/admin')).toBe(true));
   });
 
@@ -71,6 +73,7 @@ describe('AdminShell markup', () => {
   it('shows the product name, the staff name and role, and a logout form', () => {
     const header = render('/admin').querySelector('header')!;
     expect(header.textContent).toContain('LINE CAST');
+    expect(header.querySelector('a.lc-shell__brand')!.getAttribute('href')).toBe('/admin/friends');
     expect(header.textContent).toContain('山田 花子');
     expect(header.textContent).toContain('オーナー');
     const form = header.querySelector('form')!;

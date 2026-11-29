@@ -1,4 +1,4 @@
-// メインの画面（ホーム、友だち、タグ、個別チャット）と枠の loader・action を、Hono の文脈で直接呼ぶ道具。
+// メインの画面（友だち、タグ、個別チャット）と枠の loader・action を、Hono の文脈で直接呼ぶ道具。
 // 本番では Void のページの仕組みが呼ぶ。ここでは同じ c（cookie の認証、選択中のアカウントの cookie）を作って呼ぶ。
 // - `withShell: true` なら、本番と同じく middleware/07.admin-shell.ts を先に通す
 // - 戻り値が Response ならその status と Location と Set-Cookie、オブジェクトなら 200 と props

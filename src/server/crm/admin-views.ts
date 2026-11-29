@@ -1,91 +1,12 @@
-// 管理画面のメインの画面（/admin、/admin/friends、/admin/tags、/admin/chats）の loader と action だけが使う読み取り。
+// 管理画面のメインの画面（/admin/friends、/admin/tags、/admin/chats）の loader と action だけが使う読み取り。
 // API の処理（friends-list.ts、chats/ など）は直さず、画面に要る形だけここで足す。
-import { db, sql } from 'void/db';
+import { db } from 'void/db';
 import { listShellAccounts } from '../admin-shell';
-import { getDeliveryHealth, type DeliveryHealthAccount } from '../accounts/stats';
-import { listBroadcasts, serializeBroadcast } from '../broadcasts/repo';
 import { getChatByFriendId } from '../chats/state';
-import { computeUnansweredInbox } from '../chats/unanswered';
 import { getFriendById } from '../friends/friends';
 import { rawSql } from '../mileage/raw';
 import { getFriendRichMenu } from '../richmenus/raw';
 import { getFriendDetail, getFriendMileage } from './friends-detail';
-import { countFriends } from './friends-list';
-
-const JST_OFFSET_MS = 9 * 3600_000;
-
-/** friends.created_at と同じ形（JST、末尾なし）の時刻 */
-function naiveJst(ms: number): string {
-  return new Date(ms + JST_OFFSET_MS).toISOString().slice(0, 23);
-}
-
-/** 今日の 0:00（JST）と、直近7日の起点 */
-export function friendAddWindows(now: Date = new Date()): { todayStart: string; weekStart: string } {
-  const todayStart = `${naiveJst(now.getTime()).slice(0, 10)}T00:00:00.000`;
-  return { todayStart, weekStart: naiveJst(now.getTime() - 7 * 24 * 3600_000) };
-}
-
-// ─── ホーム ─────────────────────────────────────────────────────────────
-
-export interface HomeSummary {
-  unanswered: { total: number; rows: Awaited<ReturnType<typeof computeUnansweredInbox>>['rows'] };
-  friends: { count: number; addedToday: number; addedThisWeek: number };
-  broadcasts: Array<{ id: string; title: string; status: string; scheduledAt: string | null; totalCount: number }>;
-  /** 読めなかったカード（画面は「一部のデータを取得できませんでした」を出す） */
-  failed: Array<'unanswered' | 'friends' | 'broadcasts'>;
-}
-
-async function settle<T>(work: () => Promise<T>, label: string): Promise<T | null> {
-  try {
-    return await work();
-  } catch (error) {
-    console.error(`[admin-home] ${label} failed`, error);
-    return null;
-  }
-}
-
-/**
- * ホームの3枚のカード。友だちの追加数は、新しい順の100件から数える概算にせず SQL で数える。
- * 予約中・送信中の一斉配信は予約日時の昇順で5件。
- */
-export async function loadHomeSummary(accountId: string, now: Date = new Date()): Promise<HomeSummary> {
-  const { todayStart, weekStart } = friendAddWindows(now);
-  const [unanswered, friends, broadcasts] = await Promise.all([
-    settle(() => computeUnansweredInbox({ account: accountId, pageSize: 3 }), 'unanswered'),
-    settle(async () => {
-      const count = await countFriends(accountId);
-      const row = await db.get<{ today: number; week: number }>(sql`
-        SELECT COALESCE(SUM(CASE WHEN created_at >= ${todayStart} THEN 1 ELSE 0 END), 0) AS today,
-               COALESCE(SUM(CASE WHEN created_at >= ${weekStart} THEN 1 ELSE 0 END), 0) AS week
-          FROM friends WHERE line_account_id = ${accountId} AND created_at >= ${weekStart}`);
-      return { count, addedToday: Number(row?.today ?? 0), addedThisWeek: Number(row?.week ?? 0) };
-    }, 'friends'),
-    settle(async () => {
-      const rows = (await listBroadcasts(accountId)).filter((b) => b.status === 'scheduled' || b.status === 'sending');
-      rows.sort((a, b) => (a.scheduledAt ?? '').localeCompare(b.scheduledAt ?? ''));
-      return rows.slice(0, 5).map((row) => {
-        const b = serializeBroadcast(row);
-        return { id: b.id, title: b.title, status: b.status, scheduledAt: b.scheduledAt, totalCount: b.totalCount ?? 0 };
-      });
-    }, 'broadcasts'),
-  ]);
-  const failed: HomeSummary['failed'] = [];
-  if (!unanswered) failed.push('unanswered');
-  if (!friends) failed.push('friends');
-  if (!broadcasts) failed.push('broadcasts');
-  return {
-    unanswered: unanswered ? { total: unanswered.total, rows: unanswered.rows } : { total: 0, rows: [] },
-    friends: friends ?? { count: 0, addedToday: 0, addedThisWeek: 0 },
-    broadcasts: broadcasts ?? [],
-    failed,
-  };
-}
-
-/** 選択中のアカウントの、LINE から読む配信の状態（ブロック数と前日比、プランの残り）。LINE を呼ぶ */
-export async function loadAccountDeliveryHealth(accountId: string): Promise<DeliveryHealthAccount | null> {
-  const health = await getDeliveryHealth();
-  return health.accounts.find((a) => a.lineAccountId === accountId) ?? null;
-}
 
 // ─── 友だちとアカウント ─────────────────────────────────────────────────
 

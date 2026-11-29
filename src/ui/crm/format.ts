@@ -1,4 +1,4 @@
-// メインの画面（ホーム、友だち、タグ、個別チャット）で使う表示の書式。時刻は JST で出す。
+// メインの画面（友だち、タグ、個別チャット）で使う表示の書式。時刻は JST で出す。
 
 const JST = 'Asia/Tokyo';
 
@@ -60,13 +60,6 @@ const countFormat = new Intl.NumberFormat('ja-JP');
 
 export function formatCount(value: number | null | undefined): string {
   return value === null || value === undefined ? '—' : countFormat.format(value);
-}
-
-/** 前日比などの差。「+12」「-3」「±0」 */
-export function formatDelta(value: number | null | undefined): string {
-  if (value === null || value === undefined) return '—';
-  if (value === 0) return '±0';
-  return `${value > 0 ? '+' : '-'}${countFormat.format(Math.abs(value))}`;
 }
 
 export function displayNameOf(name: string | null | undefined): string {
