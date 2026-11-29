@@ -1,6 +1,6 @@
 # 公開のルートと権限
 
-認証を外すルートと、役割の検査の決まり。line-harness-oss v0.24.1 で見つけた穴を、line-cast では直している（一覧は `CREDITS.md`）。直した形を崩さない。
+認証を外すルートと、役割の検査の決まり。line-harness-oss v0.24.1 で見つけた穴を、line-cast では直している（一覧は README の「line-harness-oss との関係」）。直した形を崩さない。
 
 ## 公開のルート
 

@@ -6,7 +6,7 @@
 
 最初の公開版です。
 
-line-harness-oss v0.24.1 と同じ API とデータベースの形のまま、コードを書き直しました。管理画面は 53 画面あり、友だちが LINE の中で開く画面（LIFF）も入っています。line-harness-oss にあった認証の穴と不具合は直してあり、一覧は [CREDITS.md](CREDITS.md) にあります。
+line-harness-oss v0.24.1 と同じ API とデータベースの形のまま、コードを書き直しました。管理画面は 53 画面あり、友だちが LINE の中で開く画面（LIFF）も入っています。line-harness-oss にあった認証の穴と不具合は直してあり、一覧は [README](README.md#line-harness-oss-との関係) の「line-harness-oss との関係」にあります。
 
 ### 更新のときにすること
 

@@ -300,16 +300,32 @@ LINE にも Cloudflare にもつながずに、作り物のデータで管理画
 
 ## 開発する人へ
 
-- 手順と決まりは [CONTRIBUTING.md](CONTRIBUTING.md) にあります。
-- テストは `npm test`、型の検査は `npm run typecheck`、組み立ては `npm run build` です。
-- Claude Code や Codex で開発するときの決まりは、[CLAUDE.md](CLAUDE.md) と [AGENTS.md](AGENTS.md) にあります。
+- 開発の手順と決まりは [CLAUDE.md](CLAUDE.md) と [AGENTS.md](AGENTS.md) にあります。Claude Code や Codex も、同じものを読みます。
+- テストは `npm test`、型の検査は `npm run typecheck`、組み立ては `npm run build` です。CI は無いので、Pull Request を出す前に手元で 3 つとも通してください。
+- 直したいことや作りたいものは、先に Issue で相談してください。小さな修正なら、そのまま Pull Request を出してかまいません。
 
 ## 安全のために
 
 - 脆弱性の報告の仕方と、このアプリが守るものは [SECURITY.md](SECURITY.md) にあります。
 - `API_KEY` を知っている人は、owner としてすべての操作ができます。人に見せないでください。漏れたら、新しい値を `npx void secret put API_KEY` で入れ直します。
 
+## line-harness-oss との関係
+
+line-cast は、[line-harness-oss](https://github.com/Shudesu/line-harness-oss)（MIT、著作権 Shudesu）v0.24.1 の仕様とデータの形を受け継ぎ、コードを 0 から書き直したものです。
+
+- **受け継いだもの。** API（パス、メソッド、リクエストとレスポンスの形、状態コード、エラーの文）、89 のテーブルの形（[0000_baseline.sql](db/migrations/0000_baseline.sql)）、配った URL の形（`/t/:linkId`、`/r/:ref`、`/auth/line`）、ヘッダの名前です。line-harness-oss 向けの MCP サーバーやスクリプトと、line-harness-oss の D1 を、そのまま使えるようにするためです。
+- **受け継がなかったもの。** コードと、管理画面の見た目（デジタル庁デザインシステムに沿って作り直しました）。プラグインマーケット、アップデートのお知らせ、自動更新、`create-line-harness`、`/docs` も入れていません。更新は `git pull` と配備で行います。`POST /api/public/media-inquiries` は、問い合わせの個人情報を外部のフォーム送信サービス経由で第三者のアドレスへ送る口だったので、作っていません。
+- **直したもの。** line-harness-oss v0.24.1 で見つけた認証の穴と不具合を、写さずに直しています。
+  - 認証なしで送信とデータの書き換えができた `POST /api/meet-callback` に、認証を付けた。
+  - 計測リンク `/t/:linkId` は、URL の `?f=`・`?lu=` を信じず、署名か、LINE が検証した ID トークンで友だちを特定する。
+  - LINE、受信、Stripe の Webhook で、署名の確認と再送の防止をそろえた。OAuth の state には、署名と有効期限を付けた。
+  - 画像のパスに `/` や `..` を通さない。`/line-api/*` のプロキシは、許可したメソッドとパスだけを通す。
+  - QR を外部のサービスでなく Worker の中で作る。広告のアクセストークンを応答で伏せる。Google の refresh token を暗号化して保存する。
+  - すべての変更の操作で、サーバーが役割（owner・admin・staff）を検査する。
+  - リマインダとシナリオを二重に送らない。定期実行が 6 時間ごとに 2 回走らないようにした。
+  - 一斉配信のセグメントを保存して送信に使う。返信と一斉配信も、宛先が分かるものは送信の記録に残す。
+  - リマインダとオートメーションは、選んでいるアカウントで作る。緊急停止は、1 つでも失敗したらそう表示する。足りなかった編集と削除の画面を足した。
+
 ## ライセンス
 
-- MIT です。[LICENSE](LICENSE) を見てください。
-- 仕様とデータの形は、[line-harness-oss](https://github.com/Shudesu/line-harness-oss)（MIT）から受け継いでいます。受け継いだものと、直したものは [CREDITS.md](CREDITS.md) にあります。
+- MIT です。[LICENSE](LICENSE) を見てください。line-harness-oss の著作権表示も、LICENSE に残しています。
