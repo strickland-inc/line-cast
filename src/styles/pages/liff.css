@@ -241,7 +241,7 @@ body:has(.lc-liff) {
 
 .lc-book-cal__day[aria-pressed='true'] {
   background-color: var(--lc-color-key);
-  border-color: var(--lc-color-key);
+  border-color: var(--lc-color-key-line);
   color: var(--lc-color-text-on-key);
   font-weight: var(--lc-font-weight-bold);
 }
@@ -261,7 +261,7 @@ body:has(.lc-liff) {
   flex-wrap: wrap;
   gap: var(--lc-space-4);
   padding: var(--lc-space-8);
-  border: 1px solid var(--lc-color-key);
+  border: 1px solid var(--lc-color-key-line);
   border-radius: var(--lc-radius-control);
   background-color: var(--lc-color-bg);
   color: var(--lc-color-key-text);
@@ -270,6 +270,7 @@ body:has(.lc-liff) {
 
 .lc-book-slot:not(:disabled, [aria-pressed='true']):hover {
   background-color: var(--lc-color-key-outline-hover-bg);
+  color: var(--lc-color-key-text-hover);
 }
 
 .lc-book-slot[aria-pressed='true'] {

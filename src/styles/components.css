@@ -93,9 +93,14 @@
 /* ------------------------------------------------------------ button (DADS button) */
 
 .lc-button {
-  --_color: var(--lc-color-key);
-  --_hover: var(--lc-color-key-hover);
-  --_active: var(--lc-color-key-active);
+  /* Solid buttons use the fill colors with --_on-fill text; outline and text buttons use --_color for text and border. */
+  --_fill: var(--lc-color-key);
+  --_fill-hover: var(--lc-color-key-hover);
+  --_fill-active: var(--lc-color-key-active);
+  --_on-fill: var(--lc-color-text-on-key);
+  --_color: var(--lc-color-key-text);
+  --_hover: var(--lc-color-key-text-hover);
+  --_active: var(--lc-color-key-text-active);
   --_outline-hover-bg: var(--lc-color-key-outline-hover-bg);
   --_outline-active-bg: var(--lc-color-key-outline-active-bg);
   position: relative;
@@ -161,17 +166,21 @@
 .lc-button--primary,
 .lc-button--danger {
   border: 4px double transparent;
-  background-color: var(--_color);
-  color: var(--lc-color-text-on-key);
+  background-color: var(--_fill);
+  color: var(--_on-fill);
 }
 
 .lc-button--primary:any-link,
 .lc-button--primary:visited,
 .lc-button--danger:any-link {
-  color: var(--lc-color-text-on-key);
+  color: var(--_on-fill);
 }
 
 .lc-button--danger {
+  --_fill: var(--lc-color-error);
+  --_fill-hover: var(--lc-color-error-hover);
+  --_fill-active: var(--lc-color-error-active);
+  --_on-fill: var(--lc-color-text-inverse);
   --_color: var(--lc-color-error);
   --_hover: var(--lc-color-error-hover);
   --_active: var(--lc-color-error-active);
@@ -180,8 +189,8 @@
 @media (hover: hover) {
   .lc-button--primary:hover:not(:disabled, [aria-disabled='true']),
   .lc-button--danger:hover:not(:disabled, [aria-disabled='true']) {
-    background-color: var(--_hover);
-    color: var(--lc-color-text-on-key);
+    background-color: var(--_fill-hover);
+    color: var(--_on-fill);
     text-decoration: underline;
     text-decoration-thickness: calc(1 / 16 * 1rem);
   }
@@ -189,7 +198,7 @@
 
 .lc-button--primary:active:not(:disabled, [aria-disabled='true']),
 .lc-button--danger:active:not(:disabled, [aria-disabled='true']) {
-  background-color: var(--_active);
+  background-color: var(--_fill-active);
   text-decoration: underline;
 }
 
@@ -519,7 +528,7 @@
 }
 
 .lc-check__input:checked {
-  border-color: var(--lc-color-key);
+  border-color: var(--lc-color-key-line);
   background-color: var(--lc-color-key);
 }
 
@@ -532,7 +541,7 @@
 }
 
 .lc-radio__input:checked {
-  border-color: var(--lc-color-key);
+  border-color: var(--lc-color-key-line);
 }
 
 .lc-radio__input:checked::before {
@@ -540,7 +549,7 @@
   width: calc(12 / 16 * 1rem);
   height: calc(12 / 16 * 1rem);
   border-radius: var(--lc-radius-full);
-  background-color: var(--lc-color-key);
+  background-color: var(--lc-color-key-line);
 }
 
 .lc-check__input[aria-invalid='true'],
@@ -644,7 +653,7 @@
 }
 
 .lc-switch__button[aria-checked='true'] .lc-switch__track {
-  border-color: var(--lc-color-key);
+  border-color: var(--lc-color-key-line);
   background-color: var(--lc-color-key);
 }
 
@@ -888,7 +897,7 @@ th.lc-table__cell {
 }
 
 .lc-tabs__tab[aria-selected='true']::after {
-  background-color: var(--lc-color-key);
+  background-color: var(--lc-color-key-line);
 }
 
 .lc-tabs__badge {
@@ -1689,7 +1698,7 @@ th.lc-table__cell {
   border-radius: var(--lc-radius-full);
   background-color: var(--lc-color-count-bg);
   padding: calc(4 / 16 * 1rem) var(--lc-space-8);
-  color: var(--lc-color-text-on-key);
+  color: var(--lc-color-text-inverse);
   font-size: var(--lc-font-size-sm);
   font-weight: var(--lc-font-weight-bold);
   line-height: var(--lc-line-height-tight);
@@ -1838,7 +1847,7 @@ th.lc-table__cell {
 }
 
 .lc-account__check {
-  color: var(--lc-color-key);
+  color: var(--lc-color-key-text);
 }
 
 .lc-account--empty {

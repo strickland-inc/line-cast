@@ -152,7 +152,7 @@ function PoolCard({
       title={
         <span className="lc-cluster lc-cluster--sm">
           <span>{pool.name}</span>
-          {pool.isMain && <StatusBadge tone="info" icon="check">既定</StatusBadge>}
+          {pool.isMain && <StatusBadge tone="info" icon="dot">既定</StatusBadge>}
           {!pool.isActive && <StatusBadge icon="pause">停止中</StatusBadge>}
         </span>
       }

@@ -170,7 +170,8 @@ small {
 
 /*
  * Focus ring. Never remove it or set `outline: none` on a focus state.
- * DADS: black 4px outline, 2px offset, Yellow-300 2px ring.
+ * Same shape as DADS (4px outline, 2px offset, 2px ring), in LINE green: a dark
+ * green outline and a light green ring (tokens.css).
  */
 :focus-visible {
   outline: var(--lc-focus-outline-width) solid var(--lc-color-focus-outline);

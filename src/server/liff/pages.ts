@@ -16,9 +16,9 @@ h1{font-size:18px;font-weight:700;margin-bottom:24px}
 .hint{font-size:16px;color:#4d4d4d}
 .footer{font-size:14px;color:#595959;margin-top:20px}
 .btn{display:block;width:100%;padding:16px;border-radius:12px;font-size:17px;font-weight:700;text-decoration:none;text-align:center;color:#fff;background:#007a33}
-.btn:focus-visible{outline:3px solid #0017c1;outline-offset:2px}
+.btn:focus-visible{outline:3px solid #004d24;outline-offset:2px}
 .help{font-size:14px;color:#595959;margin-top:18px}
-.help a{color:#0017c1;text-decoration:underline}
+.help a{color:#007336;text-decoration:underline}
 strong{color:#007a33}`;
 
 function page(title: string, body: string, extraStyle = ''): string {
@@ -124,7 +124,7 @@ ${longPress}
 h2{font-size:16px;font-weight:700;margin-bottom:6px}p{font-size:16px;color:#333}.copy{background:#f9f9f9;border-radius:12px;padding:16px;margin-top:8px}
 .url{background:#fff;border:1px solid #767676;border-radius:8px;padding:10px 12px;margin-bottom:10px;font-family:ui-monospace,Menlo,monospace;font-size:14px;word-break:break-all;user-select:all;-webkit-user-select:all}
 .copy-btn{display:block;width:100%;padding:12px;border:none;border-radius:10px;font-size:16px;font-weight:700;color:#fff;background:#007a33;cursor:pointer;margin-bottom:10px;font-family:inherit}
-.copy-btn:focus-visible{outline:3px solid #0017c1;outline-offset:2px}.copy-hint{font-size:14px;color:#595959;margin-bottom:8px}.steps{font-size:16px;padding-left:20px}`,
+.copy-btn:focus-visible{outline:3px solid #004d24;outline-offset:2px}.copy-hint{font-size:14px;color:#595959;margin-bottom:8px}.steps{font-size:16px;padding-left:20px}`,
   );
 }
 

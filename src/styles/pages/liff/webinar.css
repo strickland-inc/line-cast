@@ -27,7 +27,7 @@ body:has(.lc-wb) {
   flex-shrink: 0;
   aspect-ratio: 16 / 9;
   background-color: var(--color-neutral-black);
-  color: var(--lc-color-text-on-key);
+  color: var(--lc-color-text-inverse);
 }
 
 .lc-wb-stage--waiting {
@@ -43,7 +43,7 @@ body:has(.lc-wb) {
 
 .lc-wb-stage__title {
   font-size: var(--lc-font-size-body);
-  color: var(--lc-color-text-on-key);
+  color: var(--lc-color-text-inverse);
 }
 
 .lc-wb-stage__count,
@@ -82,7 +82,7 @@ body:has(.lc-wb) {
   padding: var(--lc-space-16);
   text-align: center;
   background-color: var(--lc-color-backdrop);
-  color: var(--lc-color-text-on-key);
+  color: var(--lc-color-text-inverse);
 }
 
 .lc-wb-bar {
@@ -145,7 +145,7 @@ body:has(.lc-wb) {
   gap: var(--lc-space-8);
   padding: var(--lc-space-16);
   background-color: var(--lc-color-bg);
-  border: 2px solid var(--lc-color-key);
+  border: 2px solid var(--lc-color-key-line);
   border-radius: var(--lc-radius-card);
 }
 

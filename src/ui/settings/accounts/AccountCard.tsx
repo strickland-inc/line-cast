@@ -66,7 +66,7 @@ export function AccountCard({ account, profiles, selected, canDelete, toggling, 
         </h2>
         <div className="lc-cluster lc-cluster--sm">
           {selected && (
-            <StatusBadge tone="info" icon="check">
+            <StatusBadge tone="info" icon="dot">
               操作中
             </StatusBadge>
           )}

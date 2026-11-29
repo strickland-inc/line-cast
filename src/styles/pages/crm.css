@@ -457,7 +457,7 @@
 .lc-crm-segments__item--active,
 .lc-crm-segments__item--active:any-link,
 .lc-crm-segments__item--active:visited {
-  border-color: var(--lc-color-key);
+  border-color: var(--lc-color-key-line);
   background-color: var(--lc-color-key);
   color: var(--lc-color-text-on-key);
   font-weight: var(--lc-font-weight-bold);
@@ -499,7 +499,7 @@
 }
 
 .lc-crm-chatlist__item--active {
-  box-shadow: inset var(--lc-space-4) 0 0 var(--lc-color-key);
+  box-shadow: inset var(--lc-space-4) 0 0 var(--lc-color-key-line);
   background-color: var(--lc-color-bg-selected);
 }
 
@@ -528,7 +528,7 @@
   border-radius: var(--lc-radius-full);
   background-color: var(--lc-color-count-bg);
   padding: 0 var(--lc-space-8);
-  color: var(--lc-color-text-on-key);
+  color: var(--lc-color-text-inverse);
   font-size: var(--lc-font-size-sm);
   font-weight: var(--lc-font-weight-bold);
 }

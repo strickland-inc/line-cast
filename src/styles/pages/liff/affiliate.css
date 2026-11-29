@@ -136,7 +136,7 @@
 .lc-aff-progress progress {
   inline-size: 100%;
   block-size: var(--lc-space-12);
-  accent-color: var(--lc-color-key);
+  accent-color: var(--lc-color-key-line);
 }
 
 /* 案件の見出しと報酬 */

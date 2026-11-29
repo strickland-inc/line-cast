@@ -107,7 +107,7 @@
 .lc-wb-bar__fill {
   display: block;
   block-size: 100%;
-  background-color: var(--lc-color-key);
+  background-color: var(--lc-color-key-line);
 }
 
 .lc-wb-avatar {
