@@ -170,7 +170,7 @@ export function AnalyticsPanel({ analytics, userComments }: AnalyticsPanelProps)
 
       <Card title="CTA から相談完了まで" headingLevel={2}>
         <div className="lc-stack">
-          <p>CTA の表示を 100% として、各段階まで進んだ人の割合を示します。追客の設定を有効にした日より後の動きだけを数えます。</p>
+          <p>追客の設定を有効にした日より後の動きだけを数えます。</p>
           <DataTable
             caption="CTA から相談完了までの人数"
             columns={stageColumns('CTA の表示に対する割合', Math.max(1, ...funnelStages.map((x) => x.value)))}

@@ -66,7 +66,6 @@ describe('loader', () => {
     const one = await callPage<Props>(loader, { accountId: a1.id });
     expect(one.props.overview.summary).toMatchObject({ totalMembers: 1, totalAvailable: 5, totalActions: 1 });
     expect(one.props.overview.members[0]).toMatchObject({ displayName: '見本 一郎', available: 5, messageCount: 1 });
-    expect(one.props.accountName).toBe('本店');
     const two = await callPage<Props>(loader, { accountId: a2.id });
     expect(two.props.overview.summary).toMatchObject({ totalMembers: 1, totalAvailable: 0 });
   });
@@ -184,7 +183,6 @@ describe('画面', () => {
     page: 1,
     pageSize: 50,
     canManage: true,
-    accountName: '本店',
   };
 
   it('h1 は1つ、見出しの順は飛ばない。集計・ルール・ランキングを出す', () => {
@@ -192,7 +190,7 @@ describe('画面', () => {
     const h = headings(root);
     expect(h.h1).toEqual(['マイル']);
     expect(headingOrderOk(h.levels)).toBe(true);
-    expect(root.textContent).toContain('選択中のアカウント「本店」');
+    expect(root.textContent).not.toContain('選択中のアカウント');
     expect(root.querySelector('[role="switch"]')).not.toBeNull();
     expect(root.textContent).toContain('1日3回まで');
     expect(root.querySelector('table')!.textContent).toContain('保留 2');

@@ -249,7 +249,6 @@ function Detail(props: OkProps) {
       <PageHeader
         title={scenario.name}
         breadcrumbs={[...crumbs, { label: scenario.name }]}
-        description="ステップの配信タイミング、本文、条件を編集します。"
         actions={
           <Button variant="secondary" onClick={() => setPreviewOpen(true)} disabled={steps.length === 0}>
             一括プレビュー

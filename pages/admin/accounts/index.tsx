@@ -45,7 +45,6 @@ export default function AccountsPage({
     <div className="lc-stack">
       <PageHeader
         title="LINE アカウント（全アカウント）"
-        description="登録した LINE 公式アカウントを、選択中のアカウントに関係なくすべて表示します。チャネルの情報、テスト送信先、既存友だちの移行を管理します。"
         actions={
           <div className="lc-cluster lc-cluster--sm">
             {accounts.length > 1 && (
@@ -92,17 +91,13 @@ export default function AccountsPage({
         />
       ) : (
         <>
-          <Card title="操作中のアカウント">
-            {selected ? (
-              <p>
-                <strong>{selected.name}</strong>（Channel: {selected.channelId}）を操作しています。ほかの画面は、このアカウントのデータを出します。
-              </p>
-            ) : (
+          {!selected && (
+            <Card title="操作中のアカウント">
               <Notification type="warning" title="操作するアカウントを選んでください" headingLevel={3} announce="none">
                 <p>下の一覧の「このアカウントを操作」か、サイドバーの切り替えで選べます。</p>
               </Notification>
-            )}
-          </Card>
+            </Card>
+          )}
           <div className="lc-account-list">
             {accounts.map((account) => (
               <AccountCard

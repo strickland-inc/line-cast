@@ -12,7 +12,7 @@ import {
 } from '../../../src/server/conversions/admin-views';
 import { CONVERSION_EVENT_TYPES } from '../../../src/ui/analytics/labels';
 
-export const head = defineHead(() => ({ title: 'CV計測' }));
+export const head = defineHead(() => ({ title: 'コンバージョン計測' }));
 
 export type Props = InferProps<typeof loader>;
 

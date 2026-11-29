@@ -9,7 +9,7 @@ import { listFriends } from '../../../src/server/crm/friends-list';
 import { listAdminTags } from '../../../src/server/crm/tag-admin';
 import { FRIENDS_PAGE_SIZE, readFriendFilters } from '../../../src/ui/crm/friendsQuery';
 
-export const head = defineHead(() => ({ title: '友だちリスト' }));
+export const head = defineHead(() => ({ title: '友だち管理' }));
 
 export interface FriendRowView {
   id: string;

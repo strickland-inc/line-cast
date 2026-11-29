@@ -43,7 +43,6 @@ export function CreateReminderDialog({ open, onClose, run, pending, error }: Cre
       open={open}
       onClose={onClose}
       title="新規リマインダー"
-      description="基準時刻（予約日時など）からの相対時刻でメッセージを送ります。"
       actions={
         <>
           <Button variant="secondary" onClick={onClose}>

@@ -183,13 +183,11 @@ function SubmissionDetail({ selected, detail }: { selected: Selected; detail: Su
 function SubmissionsSection({
   selected,
   scope,
-  accountName,
   failed,
   pageSize,
 }: {
   selected: Selected | null;
   scope: string;
-  accountName: string | null;
   failed: boolean;
   pageSize: number;
 }) {
@@ -243,7 +241,7 @@ function SubmissionsSection({
         <EmptyState
           title="回答がありません"
           description={
-            scope === 'all' ? '回答が送信されるとここに表示されます。' : `選択中のアカウント「${accountName ?? ''}」の友だちからの回答はまだありません。`
+            scope === 'all' ? '回答が送信されるとここに表示されます。' : '選択中のアカウントの友だちからの回答はまだありません。'
           }
           headingLevel={3}
         />
@@ -273,21 +271,17 @@ function SubmissionsSection({
 }
 
 export default function FormSubmissionsPage(props: Props) {
-  const { forms, counts, loadFailed, filter, q, scope, selected, selectedMissing, submissionsFailed, nowMs, accountName } = props;
+  const { forms, counts, loadFailed, filter, q, scope, selected, selectedMissing, submissionsFailed, nowMs } = props;
   const router = useRouter();
   const [renaming, setRenaming] = useState<FormView | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const formParam = router.query.get('form');
-  const scopeText = accountName
-    ? `回答の表は、選択中のアカウント「${accountName}」の友だちの回答を出します。フォームの定義と件数は全アカウント共通です。`
-    : 'フォームの定義と件数は全アカウント共通です。';
 
   return (
     <div className="lc-an-page">
       <PageHeader
         title="フォーム回答"
-        description="送信されたフォームを件数・配信アカウント・回答内容まで一覧で確認"
-        meta={scopeText}
+        meta="フォームの定義と件数は全アカウント共通です。"
       />
 
       {notice && <Notification type="success" title={notice} onDismiss={() => setNotice(null)} />}
@@ -352,7 +346,7 @@ export default function FormSubmissionsPage(props: Props) {
               </h2>
               {selected && (
                 <p className="lc-text-muted">
-                  {formatCount(selected.total)}件（{scope === 'all' ? '全アカウント' : `選択中のアカウント「${accountName ?? ''}」`}）
+                  {formatCount(selected.total)}件（{scope === 'all' ? '全アカウント' : '選択中のアカウント'}）
                 </p>
               )}
             </div>
@@ -374,7 +368,7 @@ export default function FormSubmissionsPage(props: Props) {
               </LinkButton>
             </div>
           </div>
-          <SubmissionsSection selected={selected} scope={scope} accountName={accountName} failed={submissionsFailed} pageSize={props.pageSize} />
+          <SubmissionsSection selected={selected} scope={scope} failed={submissionsFailed} pageSize={props.pageSize} />
         </section>
       )}
 

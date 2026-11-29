@@ -121,7 +121,6 @@ export default function WebhooksPage({ incoming, outgoing, loadFailed, tab: init
     <div className="lc-an-page">
       <PageHeader
         title="Webhook"
-        description="外部サービスから受ける受信 Webhook と、外部へ通知する送信 Webhook の管理"
         meta="全アカウント共通の設定です。操作できるのはオーナーと管理者です。"
         actions={
           <>

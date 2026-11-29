@@ -58,8 +58,6 @@ export default function MenuStep({ ctx, onSelect }: MenuStepProps) {
                       )}
                       <span className="lc-salon-choice__text">
                         所要 {menu.duration_minutes}分
-                        {menu.buffer_after_minutes > 0 &&
-                          `（あとに ${menu.buffer_after_minutes}分の余白）`}
                       </span>
                     </span>
                     <span className="lc-salon-choice__price">{formatYen(menu.base_price)}〜</span>

@@ -132,7 +132,7 @@ describe('FormPage', () => {
     const x = root.querySelector<HTMLInputElement>('input[name=x_username]')!;
     // 確認の前に送ると止まる
     type(x, 'sample_taro');
-    click(buttonByText(root, 'X Harness を受け取る'));
+    click(buttonByText(root, '受け取る'));
     await settle();
     expect(calls.some((c) => c.path.endsWith('/submit'))).toBe(false);
     expect(root.textContent).toContain('入力欄の外をタップして確認してください');
@@ -150,7 +150,7 @@ describe('FormPage', () => {
     expect(calls.some((c) => c.path === '/liff-mock-x-harness/api/engagement-gates/gate-mock/verify?username=sample_taro')).toBe(true);
     expect(root.textContent).toContain('条件を達成しています');
 
-    click(buttonByText(root, 'X Harness を受け取る'));
+    click(buttonByText(root, '受け取る'));
     await settle();
     expect(calls.find((c) => c.path.endsWith('/submit'))!.body).toEqual({ data: { name: '試験 太郎', contact: 'LINE', x_username: 'sample_taro' } });
     expect(root.querySelector('h1')!.textContent).toBe('条件を達成しました');
@@ -173,7 +173,7 @@ describe('FormPage', () => {
     });
     vi.useRealTimers();
     await settle();
-    click(buttonByText(root, 'X Harness を受け取る'));
+    click(buttonByText(root, '受け取る'));
     await settle();
     expect(root.querySelector('[role=alert]')!.textContent).toContain('条件を満たしていません。ポストへの反応を確認してください。');
     expect(root.querySelector('h1')!.textContent).toBe('特典の受け取りフォーム');

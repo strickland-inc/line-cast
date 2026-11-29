@@ -165,11 +165,7 @@ export default function FriendsPage({ account, filters, tags, list, failed }: Pr
   const editingRow = editing ? (list?.items.find((f) => f.id === editing.id) ?? editing) : null;
 
   const header = (
-    <PageHeader
-      title="友だちリスト"
-      description="友だちの検索や、詳細情報の確認ができます。"
-      meta={account ? <p>表示中の LINE アカウント：{account.name}</p> : undefined}
-    />
+    <PageHeader title="友だち管理" />
   );
 
   if (!account) {

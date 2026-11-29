@@ -48,7 +48,7 @@ export default function EditRichMenuPage(props: Props) {
   const [title, text] = messages[state];
   return (
     <div className="lc-stack">
-      <PageHeader title="リッチメニューの編集" meta={<AccountScope account={account} />} />
+      <PageHeader title="リッチメニューの編集" meta={account ? undefined : <AccountScope account={null} />} />
       <EmptyState title={title} description={text} icon="warning" action={<LinkButton href={LIST_HREF} variant="secondary">一覧へ戻る</LinkButton>} />
     </div>
   );
@@ -243,7 +243,7 @@ function Editor({ group, account }: { group: GroupDetail; account: Props['accoun
               disabled={busy}
             />
             <Checkbox label="プレビュー（領域を押すと動作を確かめられます）" checked={preview} onChange={(e) => { setPreview(e.target.checked); setPreviewMessage(''); }} />
-            <p className="lc-rm-preview-status" role="status">{preview ? previewMessage || '領域を押すと、ここに動作が出ます。' : ''}</p>
+            <p className="lc-rm-preview-status" role="status">{preview ? previewMessage : ''}</p>
           </div>
           <div className="lc-stack">
             <Card title="ページの設定" headingLevel={3}>
@@ -293,7 +293,7 @@ function Editor({ group, account }: { group: GroupDetail; account: Props['accoun
             {dirty && <StatusBadge tone="warning">未保存の変更あり</StatusBadge>}
           </span>
         }
-        meta={<AccountScope account={account} />}
+        meta={account ? undefined : <AccountScope account={null} />}
       />
 
       <ActionFeedback error={confirm || deleteOpen ? null : error} notice={notice} onDismiss={clear} />

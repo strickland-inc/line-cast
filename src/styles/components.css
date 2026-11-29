@@ -1969,10 +1969,6 @@ th.lc-table__cell {
   font-size: var(--lc-font-size-h2);
 }
 
-.lc-auth__note {
-  color: var(--lc-color-text-muted);
-}
-
 /* ============================================================ component showcase (dev only) */
 
 .lc-showcase__section {

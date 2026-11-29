@@ -157,12 +157,7 @@ export default function StaffShiftsPage(props: Props) {
       <PageHeader
         title="受付時間とカレンダー連携"
         breadcrumbs={[{ label: '予約のスタッフ', href: STAFF }, { label: '受付時間' }]}
-        description={
-          name
-            ? `「${name}」の予約を受け付ける時間と、Google カレンダーとの連携を設定します。`
-            : 'スタッフの予約を受け付ける時間と、Google カレンダーとの連携を設定します。'
-        }
-        meta={props.account ? `対象のアカウント: ${props.account.name}` : undefined}
+        description={name ? `「${name}」の受付時間と、Google カレンダーとの連携です。` : undefined}
       />
       {resultShown && <GoogleResultNotice result={props.googleResult} onDismiss={() => setResultShown(false)} />}
       {props.status === 'ok' ? <Content {...props} onResultDone={() => setResultShown(false)} /> : <StateBody props={props} />}

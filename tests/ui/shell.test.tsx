@@ -40,13 +40,13 @@ describe('menu contents', () => {
     adminNav.flatMap((g) => g.items).forEach((i) => expect(i.href.startsWith('/admin')).toBe(true));
   });
 
-  it('shows スタッフ管理 only to owners and hides LINEアカウント from staff', () => {
+  it('shows スタッフ管理 only to owners and hides LINE アカウント from staff', () => {
     const forRole = (role: 'owner' | 'admin' | 'staff') => visibleNav(role).flatMap((g) => g.items.map((i) => i.label));
-    expect(forRole('owner')).toEqual(expect.arrayContaining(['スタッフ管理', 'LINEアカウント']));
+    expect(forRole('owner')).toEqual(expect.arrayContaining(['スタッフ管理', 'LINE アカウント']));
     expect(forRole('admin')).not.toContain('スタッフ管理');
-    expect(forRole('admin')).toContain('LINEアカウント');
+    expect(forRole('admin')).toContain('LINE アカウント');
     expect(forRole('staff')).not.toContain('スタッフ管理');
-    expect(forRole('staff')).not.toContain('LINEアカウント');
+    expect(forRole('staff')).not.toContain('LINE アカウント');
   });
 });
 
@@ -111,7 +111,7 @@ describe('AdminShell markup', () => {
   it('hides owner-only items from staff', () => {
     const nav = render('/admin', { ...data, staff: { name: '佐藤', role: 'staff' } }).querySelector('aside nav')!;
     expect(nav.textContent).not.toContain('スタッフ管理');
-    expect(nav.textContent).not.toContain('LINEアカウント');
+    expect(nav.textContent).not.toContain('LINE アカウント');
   });
 
   it('renders the quota notice above the page', () => {

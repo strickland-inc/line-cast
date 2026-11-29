@@ -187,7 +187,7 @@ export function WebinarForm({ initial, readOnly, pending, error, submitLabel, on
 
         <Card title="開催スケジュール" headingLevel={2}>
           <div className="lc-stack">
-            <p>時刻は日本時間です。参加画面には直近の候補だけを出します。現在 {rules.length} 枠です。</p>
+            <p>時刻は日本時間です。参加画面には直近の候補だけを出します。</p>
             {summary.length > 0 ? (
               <ul className="lc-wb-summary" aria-label="開催スケジュールの要約">
                 {summary.map((s) => (

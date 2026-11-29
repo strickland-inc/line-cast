@@ -38,9 +38,6 @@ export default function LoginPage({ next }: Props) {
             ログイン
           </Button>
         </form>
-        <p className="lc-auth__note">
-          キーはこのブラウザに保存されません。ログインすると、HttpOnly のセッション Cookie が発行されます。
-        </p>
       </main>
     </div>
   );

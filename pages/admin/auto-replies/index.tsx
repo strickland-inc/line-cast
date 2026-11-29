@@ -29,10 +29,10 @@ type Rule = Props['rules'][number];
 type Effective = Rule['effectiveAccounts'][number];
 
 const RESPONSE_TYPE: Record<string, { label: string; tone: BadgeTone }> = {
-  text: { label: 'テキスト（text）', tone: 'info' },
-  flex: { label: 'Flex（flex）', tone: 'info' },
-  image: { label: '画像（image）', tone: 'info' },
-  silent: { label: '返信なし（silent）', tone: 'warning' },
+  text: { label: 'テキスト', tone: 'info' },
+  flex: { label: 'Flex', tone: 'info' },
+  image: { label: '画像', tone: 'info' },
+  silent: { label: '返信なし', tone: 'warning' },
 };
 
 const EFFECTIVE: Record<Effective['status'], { label: string; tone: BadgeTone; icon: IconName }> = {
@@ -148,10 +148,9 @@ export default function AutoRepliesPage({ rules, templates, loadFailed, canManag
     <div className="lc-an-page">
       <PageHeader
         title="自動返信ルール"
-        description="キーワードの完全一致か部分一致で返信するルールと、そのルールが効くアカウント"
         meta={
           accountName
-            ? `選択中のアカウント「${accountName}」のルールと、全アカウント共通のルールを表示しています。`
+            ? '選択中のアカウントのルールと、全アカウント共通のルールを表示しています。'
             : 'LINE アカウントがありません。全アカウント共通のルールだけを表示しています。'
         }
         actions={newButton}
@@ -175,7 +174,7 @@ export default function AutoRepliesPage({ rules, templates, loadFailed, canManag
             <StatusBadge tone="success" icon="check">返信あり</StatusBadge>：そのアカウントでキーワードに返信します。
           </li>
           <li>
-            <StatusBadge tone="warning" icon="pause">返信なし</StatusBadge>：一致しても返信しません（silent）。
+            <StatusBadge tone="warning" icon="pause">返信なし</StatusBadge>：一致しても返信しません。
           </li>
           <li>
             <StatusBadge tone="neutral" icon="blocked">適用外</StatusBadge>：ほかのアカウント用のルールなので、このアカウントでは動きません。

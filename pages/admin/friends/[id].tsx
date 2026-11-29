@@ -13,7 +13,7 @@ export default function FriendDetailPage({ panel, tags, richMenu }: Props) {
     <div className="lc-stack">
       <PageHeader
         title={`${name}さんの詳細`}
-        breadcrumbs={[{ label: '友だちリスト', href: '/admin/friends' as Href }, { label: name }]}
+        breadcrumbs={[{ label: '友だち管理', href: '/admin/friends' as Href }, { label: name }]}
       />
       <FriendDetailPanel
         panel={panel}

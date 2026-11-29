@@ -86,7 +86,7 @@ function CreateDialog({
       open={open}
       onClose={onClose}
       title="アフィリエイター新規作成"
-      description="LINE の友だちを選んでアフィリエイターにします。コードは自動で作り、初回のリンクを発行します。"
+      description="コードは自動で作り、初回のリンクを発行します。"
       size="lg"
       actions={
         <>
@@ -318,7 +318,7 @@ function AffiliateDetailView({ detail, onDeleteLink }: { detail: Detail; onDelet
       >
         <div className="lc-stack">
           <div className="lc-an-stats">
-            <StatCard label="クリック (ref_tracking)" value={formatCount(report.clicks)} unit="回" />
+            <StatCard label="クリック" value={formatCount(report.clicks)} unit="回" />
             <StatCard label="友だち追加" value={formatCount(report.friendAdds)} unit="人" />
             <StatCard label="CV 件数（却下除く）" value={formatCount(report.conversions)} unit="件" />
             <StatCard

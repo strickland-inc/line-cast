@@ -1,4 +1,4 @@
-// メインの画面: /admin の転送、友だちリストと詳細、タグ管理、個別チャット。
+// メインの画面: /admin の転送、友だち管理と詳細、タグ管理、個別チャット。
 // loader と action（認証、役割、選択中のアカウントでの絞り込み、入力の誤り）と、画面の主要な表示。
 import { chats, friendTags, messagesLog, tags } from '@schema';
 import { describe, expect, it } from 'vite-plus/test';
@@ -98,7 +98,7 @@ describe('/admin/friends', () => {
     }
 
     const root = ssrPage(<FriendsPage {...all.props} />, { path: '/admin/friends' });
-    expect(headingCheck(root).h1).toEqual(['友だちリスト']);
+    expect(headingCheck(root).h1).toEqual(['友だち管理']);
     expect(root.textContent).toContain('23 件');
     expect(root.textContent).toContain('1–20件 / 全23件');
     expect(root.querySelector(`a[href="/admin/chats?friend=${target.id}"]`)).not.toBeNull();

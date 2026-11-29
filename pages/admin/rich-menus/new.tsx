@@ -33,8 +33,8 @@ export default function NewRichMenuPage({ account, accountId }: Props) {
     <div className="lc-stack">
       <PageHeader
         title="リッチメニューの新規作成"
-        description="テンプレートを選んで下書きを作ります。領域の動作や画像は、次の編集画面で決めます。"
-        meta={<AccountScope account={account} />}
+        description="領域の動作や画像は、次の編集画面で決めます。"
+        meta={account ? undefined : <AccountScope account={null} />}
         breadcrumbs={[{ label: 'リッチメニュー', href: '/admin/rich-menus' as Href }, { label: '新規作成' }]}
       />
       <ActionFeedback error={error} notice={null} onDismiss={clear} errorTitle="作成できませんでした" />

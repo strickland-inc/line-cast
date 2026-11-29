@@ -50,7 +50,6 @@ export default function ScenariosPage({ viewer, account, scenarios, tags }: Prop
     <div className="lc-stack">
       <PageHeader
         title="シナリオ配信"
-        description="友だち追加やタグの付与をきっかけに、決めた順と間隔でメッセージを届けます。"
         meta={<AccountScope account={account} note="全アカウント共通のシナリオも表示します。" />}
         actions={
           viewer.canManage ? (

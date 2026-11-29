@@ -96,8 +96,7 @@ export default function DuplicatesPage({ stats, loadFailed, nowMs }: Props) {
     <div className="lc-an-page">
       <PageHeader
         title="重複検出"
-        description="複数アカウントに重複している友だちを把握し、配信コストの無駄を減らす。"
-        meta="全アカウント横断の集計です（サイドバーで選んだアカウントでは絞りません）。フォロー中の友だちを、有効なアカウントだけで数えます。"
+        meta="全アカウント横断の集計です。フォロー中の友だちを、有効なアカウントだけで数えます。"
         actions={
           !loadFailed && (
             <Button variant="secondary" icon="refresh" onClick={() => void onRefresh()} loading={refresh.pending} loadingText="再計算中">

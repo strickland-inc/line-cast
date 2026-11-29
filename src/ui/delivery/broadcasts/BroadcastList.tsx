@@ -40,7 +40,7 @@ export function BroadcastList({ viewer, account, tab, counts, rows, tags, events
     <div className="lc-stack">
       <PageHeader
         title="一斉配信"
-        description="友だちへまとめてメッセージを送ります。作成した配信は詳細の画面で確かめてから送信します。"
+        description="作成した配信は、詳細の画面で確かめてから送信します。"
         meta={<AccountScope account={account} note="複数アカウント重複除外の配信は、選んだアカウントを含むものも表示します。" />}
         actions={
           !creating && (

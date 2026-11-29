@@ -6,7 +6,7 @@ import { requirePageStaff } from '../../../src/server/auth/page';
 import { deleteWebinar, requireWebinar } from '../../../src/server/webinars';
 import { listWebinarViews, runWebinar } from '../../../src/server/webinars/admin-views';
 
-export const head = defineHead(() => ({ title: 'オートウェビナー' }));
+export const head = defineHead(() => ({ title: 'ウェビナー' }));
 
 export type Props = InferProps<typeof loader>;
 

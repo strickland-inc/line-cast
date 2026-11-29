@@ -157,7 +157,7 @@ describe('GET /api/friends/:id/mileage', () => {
     const res = await call('GET', `/api/friends/${friend.id}/mileage?limit=500`, { bearer });
     expect(res.status).toBe(200);
     expect(res.json().data).toEqual({
-      summary: { programId: 'default', programName: 'Harnessマイル', available: 0, pending: 0, lifetimeEarned: 0, spent: 0 },
+      summary: { programId: 'default', programName: 'マイル', available: 0, pending: 0, lifetimeEarned: 0, spent: 0 },
       history: [],
     });
   });

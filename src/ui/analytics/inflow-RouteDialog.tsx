@@ -77,7 +77,6 @@ export function RouteDialog({ open, mode, initial, options, onClose, onSaved }: 
       open={open}
       onClose={close}
       title={TITLES[mode]}
-      description="流入後の送り先と自動処理を設定します。"
       size="lg"
     >
       <form className="lc-an-form" onSubmit={onSubmit} noValidate>

@@ -30,7 +30,7 @@ export default function WebinarsPage({ viewer, webinars }: Props) {
   return (
     <div className="lc-stack">
       <PageHeader
-        title="オートウェビナー"
+        title="ウェビナー"
         description="録画した動画を、決めた日時に生配信のように流します。"
         meta={<AccountScope account={null} allAccounts note="ウェビナーはアカウントで分けず、すべて共通です。" />}
         actions={create}

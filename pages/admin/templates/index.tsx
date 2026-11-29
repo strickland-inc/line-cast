@@ -87,8 +87,7 @@ export default function TemplatesPage({ viewer, filter, totalCount, templates, d
   return (
     <div className="lc-stack">
       <PageHeader
-        title="メッセージテンプレート"
-        description="自動返信、オートメーション、シナリオのステップから参照するメッセージを管理します。"
+        title="テンプレート"
         meta={<AccountScope account={null} allAccounts note="テンプレートは LINE アカウントごとには分かれていません。" />}
         actions={newButton}
       />

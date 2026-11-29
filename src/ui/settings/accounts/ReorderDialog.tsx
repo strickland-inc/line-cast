@@ -53,7 +53,7 @@ export function ReorderDialog({ items, onClose }: { items: ReorderItem[]; onClos
       open
       onClose={onClose}
       title="アカウントを並び替え"
-      description="「上へ」「下へ」で順番を変えて、保存してください。サイドバーの順にも反映されます。"
+      description="サイドバーの順にも反映されます。"
       actions={
         <>
           <Button variant="secondary" onClick={onClose}>

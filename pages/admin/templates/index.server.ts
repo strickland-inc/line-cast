@@ -25,7 +25,7 @@ import {
 import { validateMessageContent } from '../../../src/ui/delivery/messages';
 import { matchesTemplateFilter, parseTemplateFilter, templatesHref } from '../../../src/ui/delivery/templates/filters';
 
-export const head = defineHead(() => ({ title: 'メッセージテンプレート' }));
+export const head = defineHead(() => ({ title: 'テンプレート' }));
 
 export type Props = InferProps<typeof loader>;
 

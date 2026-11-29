@@ -154,7 +154,6 @@ export function FriendDetailPanel({
       <Section title="マイル" level={level}>
         {mileage ? (
           <>
-            <p className="lc-crm-profile__meta">{mileage.programName}</p>
             <dl className="lc-crm-dl lc-crm-dl--inline">
               <div>
                 <dt>利用可能</dt>

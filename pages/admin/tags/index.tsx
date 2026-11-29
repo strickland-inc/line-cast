@@ -227,7 +227,7 @@ export default function TagsPage({ tags, canManage, failed }: Props) {
     <div className="lc-stack">
       <PageHeader
         title="タグ管理"
-        description="本人のタグ獲得マイル、紹介者マイル、今後の行動倍率を管理します。タグはすべての LINE アカウントで共通です。"
+        description="タグはすべての LINE アカウントで共通です。"
         actions={!creating ? newButton : undefined}
       />
       {remove.error && (

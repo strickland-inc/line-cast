@@ -133,7 +133,6 @@ describe('画面', () => {
     submissionsFailed: false,
     pageSize: 20,
     nowMs: Date.parse('2026-11-20T10:30:00+09:00'),
-    accountName: '本店',
   };
 
   it('h1 は1つ、カードに件数・アカウント・最終回答・停止中・同名あり', () => {

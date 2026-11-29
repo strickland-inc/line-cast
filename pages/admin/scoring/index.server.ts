@@ -48,7 +48,6 @@ export const loader = defineHandler(async (c) => {
     page,
     pageSize: SCORING_PAGE_SIZE,
     canManage,
-    accountName: account ? (account.displayName ?? account.name) : null,
   };
 });
 

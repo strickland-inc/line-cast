@@ -1,4 +1,4 @@
-// 画面がどのアカウントで絞っているかを、見出しの下に文で示す。
+// 画面がすべてのアカウントを見ているときと、アカウントが選ばれていないときに、見出しの下に文で示す。
 // アカウントは loader が pageContext() で返す `account` を渡す。
 import type { ReactNode } from 'react';
 
@@ -12,18 +12,19 @@ export interface AccountScopeProps {
 }
 
 export function AccountScope({ account, note, allAccounts }: AccountScopeProps) {
+  // 選択中のアカウント名はサイドバーのアカウント切替に出ているので、ここでは繰り返さない。
+  // 全アカウントを見る画面と、アカウントが選ばれていないときだけ文で示す
+  const scope = allAccounts ? (
+    <>すべての LINE アカウントを表示しています。</>
+  ) : account ? null : (
+    <>LINE アカウントが選ばれていません。サイドバーで選んでください。</>
+  );
+  if (!scope && !note) return null;
   return (
     <p className="lc-account-scope">
-      {allAccounts ? (
-        <>すべての LINE アカウントを表示しています。</>
-      ) : account ? (
-        <>
-          表示中のアカウント：<strong>{account.name}</strong>
-        </>
-      ) : (
-        <>LINE アカウントが選ばれていません。サイドバーで選んでください。</>
-      )}
-      {note && <> {note}</>}
+      {scope}
+      {scope && note && ' '}
+      {note}
     </p>
   );
 }

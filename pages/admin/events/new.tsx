@@ -33,7 +33,7 @@ function CreateForm({ account, accounts }: { account: NonNullable<Props['account
     >
       <PageNoticeBanner notice={page.notice} onDismiss={page.clearNotice} />
       <Notification type="info" title="予約枠と公開設定は、作成のあとに設定します" announce="none">
-        <p>作成すると編集画面に移ります。イベントは「下書き」で作られ、公開するまで友だちには見えません。</p>
+        <p>イベントは「下書き」で作られ、公開するまで友だちには見えません。</p>
       </Notification>
       <EventOverviewFields draft={draft} errors={errors} set={set} accounts={accounts} currentAccountId={account.id} />
       <div className="lc-cluster lc-cluster--sm">
@@ -54,7 +54,6 @@ export default function NewEventPage({ account, accounts }: Props) {
       <PageHeader
         title="新しいイベント"
         breadcrumbs={[{ label: 'イベント予約', href: '/admin/events' }, { label: '新しいイベント' }]}
-        meta={account ? `対象のアカウント: ${account.name}` : undefined}
       />
       {account ? <CreateForm account={account} accounts={accounts} /> : <NoAccountState what="イベント" />}
     </div>

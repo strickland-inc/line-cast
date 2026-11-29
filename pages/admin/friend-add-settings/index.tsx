@@ -23,7 +23,7 @@ function ScenarioRow({ scenario, canManage, pending, onToggle }: { scenario: Sce
           {scenario.lineAccountId === null && (
             <>
               {' '}
-              <StatusBadge tone="warning">全アカ共通</StatusBadge>
+              <StatusBadge tone="warning">全アカウント共通</StatusBadge>
             </>
           )}
         </p>
@@ -64,7 +64,6 @@ export default function FriendAddSettingsPage({ viewer, accounts, orphans }: Pro
     <div className="lc-stack">
       <PageHeader
         title="友だち追加時設定"
-        description="新しく友だちになった人に、どのシナリオが届くかをアカウントごとに確かめます。"
         meta={<AccountScope account={null} allAccounts note="全アカウント共通のシナリオは、すべての枠に出ます。" />}
       />
 

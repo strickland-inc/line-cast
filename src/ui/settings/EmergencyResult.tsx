@@ -6,7 +6,7 @@ export const EMERGENCY_LABELS = {
   scenarios: { label: 'シナリオ', hint: '有効なシナリオ配信を無効にします。' },
   automations: { label: 'オートメーション', hint: '有効なオートメーションを無効にします。' },
   autoReplies: { label: '自動返信', hint: '有効な自動返信ルールを無効にします。' },
-  reminders: { label: 'リマインダ', hint: '有効なリマインダを無効にします。' },
+  reminders: { label: 'リマインダー', hint: '有効なリマインダーを無効にします。' },
 } as const;
 
 export type EmergencyCategoryKey = keyof typeof EMERGENCY_LABELS;

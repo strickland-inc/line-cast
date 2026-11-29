@@ -58,7 +58,7 @@ export default function RemindersPage({ viewer, account, reminders }: Props) {
       <PageHeader
         title="リマインダー"
         description="予約日時などの基準時刻から、前や後の決めた時刻にメッセージを送ります。"
-        meta={<AccountScope account={account} />}
+        meta={account ? undefined : <AccountScope account={null} />}
         actions={newButton}
       />
 

@@ -250,7 +250,6 @@ export default function MenusPage({ account, menus, tags, base, loadError }: Pro
       <PageHeader
         title="メニュー"
         description="予約を受けるメニューの一覧です。所要時間と料金は、スタッフごとに上書きできます。"
-        meta={account ? `対象のアカウント: ${account.name}` : undefined}
         actions={
           account ? (
             <Button icon="plus" onClick={() => setEditing({ mode: 'new' })}>

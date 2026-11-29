@@ -29,7 +29,6 @@ export default function AffiliatesPage(props: Props) {
     <div className="lc-an-page">
       <PageHeader
         title="アフィリエイト"
-        description="アフィリエイター管理・ASP 案件・成果承認"
         meta="アフィリエイター・案件・成果は、すべての LINE アカウントの分を表示しています。"
       />
 

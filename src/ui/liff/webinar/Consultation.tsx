@@ -88,7 +88,7 @@ export function Consultation({ ctx, slug, completionUrl, onClose }: Consultation
     const groups = groupSlotsByDate(availability.slots);
     return (
       <div className="lc-wb-consult">
-        <p>空いている枠だけを表示しています。選ぶと Google Meet まで自動で作られます。</p>
+        <p>選ぶと Google Meet まで自動で作られます。</p>
         {groups.length === 0 ? (
           <p className="lc-wb-consult__empty">現在、選べる枠がありません。</p>
         ) : (

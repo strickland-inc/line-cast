@@ -62,8 +62,7 @@ export default function EventsPage({ account, events, loadError }: Props) {
     <div className="lc-stack">
       <PageHeader
         title="イベント予約"
-        description="日時を決めて参加を受け付けるイベントの一覧です。"
-        meta={account ? `対象のアカウント: ${account.name}（横断のイベントを含む）` : undefined}
+        meta={account ? '複数アカウント横断のイベントを含みます。' : undefined}
         actions={
           account ? (
             <LinkButton variant="primary" icon="plus" href="/admin/events/new">

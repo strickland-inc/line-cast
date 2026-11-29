@@ -165,7 +165,7 @@ export default function AutomationsPage({ automations, loadFailed, canManage, ac
         description="イベントをきっかけに、タグ付与・シナリオ開始・送信などを自動で実行するルール"
         meta={
           accountName
-            ? `選択中のアカウント「${accountName}」のルールと、全アカウント共通のルールを表示しています。`
+            ? '選択中のアカウントのルールと、全アカウント共通のルールを表示しています。'
             : 'LINE アカウントがありません。全アカウント共通のルールだけを表示しています。'
         }
         actions={
@@ -224,7 +224,7 @@ export default function AutomationsPage({ automations, loadFailed, canManage, ac
         ) : (
           <p>
             「{pending?.rule.name}」を{pending?.kind === 'toggle' && pending.next ? '有効' : '無効'}
-            にします。すべてのLINEアカウントに影響します。
+            にします。すべての LINE アカウントに影響します。
           </p>
         )}
       </ConfirmDialog>

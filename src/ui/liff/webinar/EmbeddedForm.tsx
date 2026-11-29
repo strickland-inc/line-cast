@@ -136,7 +136,6 @@ export function EmbeddedForm({ ctx, def, onFunnel, onSubmitted }: EmbeddedFormPr
       <Button type="submit" fullWidth loading={submitting} loadingText="送信中">
         回答を送信して相談日時を選ぶ
       </Button>
-      <p className="lc-wb-form__note">送信後、空いている枠から相談の日時を選べます。</p>
     </form>
   );
 }

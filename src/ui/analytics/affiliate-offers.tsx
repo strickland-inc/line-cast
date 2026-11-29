@@ -175,7 +175,7 @@ export function OffersTab({ offers, options }: Pick<Props, 'offers' | 'options'>
     { key: 'description', header: '説明', cell: (o) => <span className="lc-an-aff-desc">{o.description || '—'}</span> },
     { key: 'rewardAmount', header: '報酬額', align: 'end', cell: (o) => <span className="lc-an-num">{formatYen(o.rewardAmount)}</span> },
     { key: 'rewardMiles', header: '付与マイル', align: 'end', cell: (o) => <span className="lc-an-num">{`${formatCount(o.rewardMiles)} mile`}</span> },
-    { key: 'account', header: 'LINEアカウント', cell: (o) => name(options.accounts, o.lineAccountId) },
+    { key: 'account', header: 'LINE アカウント', cell: (o) => name(options.accounts, o.lineAccountId) },
     { key: 'tag', header: 'タグ', cell: (o) => name(options.tags, o.tagId) },
     { key: 'scenario', header: 'シナリオ', cell: (o) => name(options.scenarios, o.scenarioId) },
     {

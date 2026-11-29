@@ -36,7 +36,6 @@ export default function EditAutomationPage({ id, values, accountName, logs, logs
       <PageHeader
         title="オートメーションの編集"
         breadcrumbs={[{ label: 'オートメーション', href: '/admin/automations' as Href }, { label: values.name }]}
-        description={values.name}
       />
       {saved && <Notification type="success" title="オートメーションを保存しました。" onDismiss={() => setSaved(false)} />}
       <AutomationForm

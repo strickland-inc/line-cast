@@ -11,7 +11,7 @@ export default function NewWebinarPage() {
     <div className="lc-stack">
       <PageHeader
         title="新しいウェビナー"
-        breadcrumbs={[{ label: 'オートウェビナー', href: '/admin/webinars' as Href }, { label: '新しいウェビナー' }]}
+        breadcrumbs={[{ label: 'ウェビナー', href: '/admin/webinars' as Href }, { label: '新しいウェビナー' }]}
         description="作成したあと、編集画面で動画のアップロードと CTA を設定します。"
       />
       <WebinarForm
