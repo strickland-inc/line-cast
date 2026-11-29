@@ -46,7 +46,7 @@
 
 .lc-salon-choice:hover {
   background-color: var(--lc-color-bg-hover);
-  border-color: var(--lc-color-key);
+  border-color: var(--lc-color-key-line);
 }
 
 .lc-salon-choice__body {
@@ -174,7 +174,7 @@
 .lc-salon-day[aria-pressed='true'] {
   position: relative;
   background-color: var(--lc-color-key);
-  border-color: var(--lc-color-key);
+  border-color: var(--lc-color-key-line);
   color: var(--lc-color-text-on-key);
 }
 

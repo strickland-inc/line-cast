@@ -83,7 +83,7 @@
 
 .lc-rm-template-preview__area {
   fill: var(--lc-color-bg-selected);
-  stroke: var(--lc-color-key);
+  stroke: var(--lc-color-key-line);
   stroke-width: 20;
 }
 
@@ -154,7 +154,7 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  border: 2px solid var(--lc-color-key);
+  border: 2px solid var(--lc-color-key-line);
   background-color: color-mix(in srgb, var(--lc-color-key) 15%, transparent);
   color: var(--lc-color-text-strong);
   font: inherit;

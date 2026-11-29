@@ -186,7 +186,7 @@ export default function RichMenusPage({ viewer, account, accountId, groups, grou
                       </h3>
                       <p className="lc-cluster lc-cluster--sm">
                         <StatusBadge tone={g.status === 'published' ? 'success' : 'neutral'}>{g.status === 'published' ? 'LINE 登録済み' : '下書き'}</StatusBadge>
-                        {g.isDefaultForAll && <StatusBadge tone="info" icon="check">全員のデフォルト</StatusBadge>}
+                        {g.isDefaultForAll && <StatusBadge tone="info" icon="dot">全員のデフォルト</StatusBadge>}
                       </p>
                       <dl className="lc-delivery-meta">
                         <dt>トーク表示</dt>

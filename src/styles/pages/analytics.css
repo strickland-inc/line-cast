@@ -197,7 +197,7 @@
 .lc-an-filter__link--current,
 .lc-an-filter__link--current:any-link,
 .lc-an-filter__link--current:visited {
-  border-color: var(--lc-color-key);
+  border-color: var(--lc-color-key-line);
   background-color: var(--lc-color-key);
   color: var(--lc-color-text-on-key);
   font-weight: var(--lc-font-weight-bold);
@@ -288,7 +288,7 @@
 }
 
 .lc-an-chart__bar {
-  fill: var(--lc-color-key);
+  fill: var(--lc-color-key-line);
 }
 
 .lc-an-chart__value {
@@ -594,8 +594,8 @@
 }
 
 .lc-an-form-card--selected {
-  border-color: var(--lc-color-key);
-  box-shadow: inset 0 0 0 1px var(--lc-color-key);
+  border-color: var(--lc-color-key-line);
+  box-shadow: inset 0 0 0 1px var(--lc-color-key-line);
   background-color: var(--lc-color-bg-hover);
 }
 
@@ -771,7 +771,7 @@
 .lc-an-aff-tabs__link--current,
 .lc-an-aff-tabs__link--current:any-link,
 .lc-an-aff-tabs__link--current:visited {
-  border-bottom-color: var(--lc-color-key);
+  border-bottom-color: var(--lc-color-key-line);
   color: var(--lc-color-key-text);
   font-weight: var(--lc-font-weight-bold);
 }

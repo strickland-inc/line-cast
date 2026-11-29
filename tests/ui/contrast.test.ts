@@ -1,5 +1,6 @@
 // src/styles/tokens.css の色の組み合わせのコントラスト比を数えて確かめる（WCAG 2.x の相対輝度）。
 // 文字は 4.5:1 以上、部品の境界と意味を持つアイコンは 3:1 以上（デジタル庁デザインシステムの色の規則）。
+// 強調色は LINE の緑。面の緑（key）には墨の文字を載せ、白地の文字と線には濃い緑（key-text、key-line）を使う。
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vite-plus/test';
@@ -54,15 +55,19 @@ export const pairs: Pair[] = [
   ['--lc-color-link-hover', '--lc-color-bg', TEXT, 'リンク（ホバー）'],
   ['--lc-color-text-on-key', '--lc-color-key', TEXT, '主ボタン'],
   ['--lc-color-text-on-key', '--lc-color-key-hover', TEXT, '主ボタン（ホバー）'],
-  ['--lc-color-key', '--lc-color-bg', TEXT, '副ボタン・テキストボタン'],
-  ['--lc-color-key-hover', '--lc-color-key-outline-hover-bg', TEXT, '副ボタン（ホバー）'],
-  ['--lc-color-text-on-key', '--lc-color-error', TEXT, '危険ボタン'],
-  ['--lc-color-text-on-key', '--lc-color-error-hover', TEXT, '危険ボタン（ホバー）'],
+  ['--lc-color-text-on-key', '--lc-color-key-active', TEXT, '主ボタン（押下）'],
+  ['--lc-color-key-text', '--lc-color-bg', TEXT, '副ボタン・テキストボタン'],
+  ['--lc-color-key-text-hover', '--lc-color-key-outline-hover-bg', TEXT, '副ボタン（ホバー）'],
+  ['--lc-color-key-text-active', '--lc-color-key-outline-active-bg', TEXT, '副ボタン（押下）'],
+  ['--lc-color-key-text-hover', '--lc-color-key-text-hover-bg', TEXT, 'テキストボタン（ホバー）'],
+  ['--lc-color-text-muted', '--lc-color-bg-hover', TEXT, 'LIFF のイベント枠（ホバー）の補足'],
+  ['--lc-color-text-inverse', '--lc-color-error', TEXT, '危険ボタン'],
+  ['--lc-color-text-inverse', '--lc-color-error-hover', TEXT, '危険ボタン（ホバー）'],
   ['--lc-color-key-text', '--lc-color-bg-selected', TEXT, 'メニューの選択中'],
   ['--lc-color-key-text', '--lc-color-bg-hover', TEXT, 'メニューの選択中（ホバー）'],
   ['--lc-color-danger-nav-text', '--lc-color-bg', TEXT, '緊急コントロール'],
   ['--lc-color-danger-nav-text', '--lc-color-danger-nav-bg', TEXT, '緊急コントロール（選択中）'],
-  ['--lc-color-text-on-key', '--lc-color-count-bg', TEXT, '未対応の件数'],
+  ['--lc-color-text-inverse', '--lc-color-count-bg', TEXT, '未対応の件数'],
   ['--lc-color-error', '--lc-color-bg', TEXT, 'エラー文・必須'],
   ['--lc-color-text', '--lc-color-error-bg', TEXT, '失敗の枠の本文'],
   ['--lc-color-success', '--lc-color-bg', TEXT, '成功の文字'],
@@ -76,13 +81,18 @@ export const pairs: Pair[] = [
   ['--lc-color-text-strong', '--lc-color-chat-in-bg', TEXT, '受信の吹き出し'],
   ['--lc-color-text-strong', '--lc-color-chat-out-bg', TEXT, '送信の吹き出し'],
   ['--lc-color-text-strong', '--lc-color-focus-ring', TEXT, 'フォーカス中のテキストボタン'],
-  ['--lc-color-key', '--lc-color-focus-ring', TEXT, 'フォーカス中のテキストボタン（キー色）'],
+  ['--lc-color-key-text', '--lc-color-focus-ring', TEXT, 'フォーカス中のテキストボタン（キー色）'],
+  ['--lc-color-link', '--lc-color-focus-ring', TEXT, 'フォーカス中のリンク'],
+  ['--lc-color-link-visited', '--lc-color-focus-ring', TEXT, 'フォーカス中の訪問済みリンク'],
+  ['--lc-color-link-active', '--lc-color-focus-ring', TEXT, 'フォーカス中の押下中リンク'],
+  ['--lc-color-link-active', '--lc-color-bg', TEXT, '押下中のリンク'],
   // boundaries and meaningful icons
   ['--lc-color-border-field', '--lc-color-bg', UI, '入力欄・チェックボックスの枠'],
   ['--lc-color-border-field', '--lc-color-bg-subtle', UI, '入力欄の枠（薄い背景）'],
   ['--lc-color-border', '--lc-color-bg', UI, '区切り線・カードの枠・タブの線'],
   ['--lc-color-border-table', '--lc-color-bg', UI, '表の行の線'],
-  ['--lc-color-key', '--lc-color-bg', UI, 'チェック済み・選択中のタブの線'],
+  ['--lc-color-key-line', '--lc-color-bg', UI, 'チェック済みの枠・選択中のタブの線・グラフ'],
+  ['--lc-color-text-on-key', '--lc-color-key', UI, 'チェック済みの印'],
   ['--lc-color-error', '--lc-color-bg', UI, 'エラーの枠'],
   ['--lc-color-success', '--lc-color-bg', UI, '成功の枠とアイコン'],
   ['--lc-color-warning', '--lc-color-bg', UI, '注意の枠とアイコン'],
@@ -93,6 +103,7 @@ export const pairs: Pair[] = [
   ['--lc-badge-danger-border', '--lc-badge-danger-bg', UI, 'バッジの枠（要確認）'],
   ['--lc-color-focus-outline', '--lc-color-bg', UI, 'フォーカスの外枠'],
   ['--lc-color-focus-outline', '--lc-color-focus-ring', UI, 'フォーカスの2層'],
+  ['--lc-color-focus-outline', '--lc-color-key', UI, 'フォーカスの外枠（主ボタンの隣）'],
 ];
 
 describe('token contrast', () => {

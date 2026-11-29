@@ -39,16 +39,17 @@
   justify-content: space-between;
   gap: var(--lc-space-12);
   padding: var(--lc-space-12) var(--lc-space-16);
-  border: 1px solid var(--lc-color-key);
+  border: 1px solid var(--lc-color-key-line);
   border-radius: var(--lc-radius-control);
   background-color: var(--lc-color-bg);
   color: var(--lc-color-key-text);
   text-align: start;
 }
 
+/* 薄い面にして、緑の文字（5.51:1）と補足の灰色の文字を 4.5:1 以上に保つ */
 .lc-event-slot:not(:disabled):hover,
 .lc-event-item:hover {
-  background-color: var(--lc-color-key-outline-hover-bg);
+  background-color: var(--lc-color-bg-hover);
 }
 
 .lc-event-slot:disabled {
