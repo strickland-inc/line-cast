@@ -1,5 +1,5 @@
 // /admin/login。API キーで管理画面の cookie セッションを張る（`POST /api/auth/login` と同じ意味）。
-// 成功: lh_admin_session（HttpOnly）と lh_csrf を出し、`next`（/admin の下だけ）か /admin へ 303。
+// 成功: lh_admin_session（HttpOnly）と lh_csrf を出し、`next`（/admin の下だけ）か友だち管理（/admin/friends）へ 303。
 // 失敗: キーが空か違えば欄の誤り、cookie が届かない設定なら 500 でその文。ログイン中に開いたら転送する。
 import { HTTPException } from 'hono/http-exception';
 import { defineHead, type InferProps } from 'void';
