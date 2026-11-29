@@ -151,7 +151,7 @@ export function AdminShell({ data, currentPath, onSelectAccount, children }: Adm
         </button>
         <Link href={ADMIN_HOME as Href} className="lc-shell__brand">
           LINE CAST
-          <VisuallyHidden> 管理画面ホーム</VisuallyHidden>
+          <VisuallyHidden> 友だち管理へ</VisuallyHidden>
         </Link>
         <div className="lc-shell__header-end">
           <div className="lc-shell__header-staff">

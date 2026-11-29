@@ -177,7 +177,7 @@ export default function ComponentsShowcase() {
       <PageHeader
         title="部品の見本"
         description="src/ui の共通部品と、その状態の一覧。開発サーバーだけで開ける。"
-        breadcrumbs={[{ label: 'ホーム', href: '/admin' as Href }, { label: '部品の見本' }]}
+        breadcrumbs={[{ label: '友だち管理', href: '/admin/friends' as Href }, { label: '部品の見本' }]}
         actions={
           <>
             <Button variant="secondary" icon="refresh">

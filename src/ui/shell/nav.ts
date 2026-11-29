@@ -23,14 +23,14 @@ export interface NavGroup {
   items: NavItem[];
 }
 
-export const ADMIN_HOME = '/admin';
+/** ロゴのリンク先。いちばん上の「友だち管理」と同じ */
+export const ADMIN_HOME = '/admin/friends';
 
 export const adminNav: NavGroup[] = [
   {
     a11yLabel: 'メイン',
     items: [
-      { label: 'ホーム', href: ADMIN_HOME },
-      { label: '友だち管理', href: '/admin/friends' },
+      { label: '友だち管理', href: ADMIN_HOME },
       { label: 'タグ管理', href: '/admin/tags' },
       { label: '個別チャット', href: '/admin/chats' },
     ],
@@ -104,12 +104,10 @@ export function normalizePath(path: string): string {
  * How a menu item relates to the current path:
  * `page` on the item's own URL, `section` on a page under it
  * (e.g. /admin/scenarios/detail under シナリオ配信), else null.
- * Home matches only itself.
  */
 export function navMatch(href: string, currentPath: string): 'page' | 'section' | null {
   const path = normalizePath(currentPath);
   if (path === href) return 'page';
-  if (href === ADMIN_HOME) return null;
   return path.startsWith(`${href}/`) ? 'section' : null;
 }
 

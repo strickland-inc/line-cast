@@ -11,11 +11,11 @@ import { logMessage } from '../../inbound/crm-fixtures';
 import { callPage } from './harness';
 
 describe('転送先と対象のパス', () => {
-  it('/admin の下だけを通し、外への転送とログイン画面への転送を既定に戻す', () => {
+  it('/admin の下だけを通し、外への転送とログイン画面への転送を既定（友だち管理）に戻す', () => {
     expect(safeAdminReturnTo('/admin/friends?page=2')).toBe('/admin/friends?page=2');
     expect(safeAdminReturnTo('/admin')).toBe('/admin');
     for (const bad of ['https://evil.example/admin', '//evil.example/admin', '/\\evil', '/api/friends', '/admin/login', '/adminx', '', null, 'javascript:alert(1)']) {
-      expect(safeAdminReturnTo(bad)).toBe('/admin');
+      expect(safeAdminReturnTo(bad)).toBe('/admin/friends');
     }
   });
 
@@ -120,7 +120,7 @@ describe('/admin/login', () => {
 
     const env = await callPage(login.action, { method: 'POST', staff: 'none', form: { apiKey: FAKE_ENV_KEY, next: 'https://evil.example' } });
     expect(env.status).toBe(303);
-    expect(env.location).toBe('/admin');
+    expect(env.location).toBe('/admin/friends');
   });
 
   it('ログイン中に開くと next へ転送する', async () => {
@@ -160,7 +160,7 @@ describe('/admin/select-account', () => {
     }
     const a = await createLineAccount();
     const ext = await callPage(selectAccount.action, { method: 'POST', form: { accountId: a.id, returnTo: '//evil.example' } });
-    expect(ext.location).toBe('/admin');
+    expect(ext.location).toBe('/admin/friends');
     const anon = await callPage(selectAccount.action, { method: 'POST', staff: 'none', form: { accountId: a.id } });
     expect(anon.status).toBe(303);
     expect(anon.location).toBe('/admin/login');

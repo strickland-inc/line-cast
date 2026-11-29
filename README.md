@@ -7,8 +7,6 @@
 - 自分の Cloudflare アカウントで動かします。友だちのデータは、あなたの Cloudflare の中にだけ保存されます。
 - 無料で使えて、ライセンスは MIT です。
 
-![ホームの画面](.github/screenshots/home.png)
-
 ## できること
 
 | まとまり | できること |
@@ -20,7 +18,7 @@
 | 予約 | メニューと担当者ごとの予約、イベントの予約、Google カレンダーとの連携 |
 | 運用 | 複数の LINE 公式アカウントの切り替え、担当者と役割（owner・admin・staff）、BAN の検知、緊急停止 |
 
-- 管理画面は 53 画面です。
+- 管理画面にログインすると、友だち管理が開きます。
 - 友だちが LINE の中で開く画面（LIFF）も入っています。フォーム、予約、マイルの確認などです。
 - API は [line-harness-oss](https://github.com/Shudesu/line-harness-oss) v0.24.1 と同じ形です。line-harness-oss 向けの MCP サーバーや外部のスクリプトから、そのまま呼べます。
 

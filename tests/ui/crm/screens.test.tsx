@@ -1,4 +1,4 @@
-// メインの画面: ホーム、友だちリストと詳細、タグ管理、個別チャット。
+// メインの画面: /admin の転送、友だちリストと詳細、タグ管理、個別チャット。
 // loader と action（認証、役割、選択中のアカウントでの絞り込み、入力の誤り）と、画面の主要な表示。
 import { chats, friendTags, messagesLog, tags } from '@schema';
 import { describe, expect, it } from 'vite-plus/test';
@@ -9,8 +9,7 @@ import FriendDetailPage from '../../../pages/admin/friends/[id]';
 import * as friendServer from '../../../pages/admin/friends/[id].server';
 import FriendsPage from '../../../pages/admin/friends/index';
 import * as friendsServer from '../../../pages/admin/friends/index.server';
-import HomePage from '../../../pages/admin/index';
-import * as homeServer from '../../../pages/admin/index.server';
+import * as indexServer from '../../../pages/admin/index.server';
 import TagsPage from '../../../pages/admin/tags/index';
 import * as tagsServer from '../../../pages/admin/tags/index.server';
 import { threadItems } from '../../../src/ui/crm/ChatThread';
@@ -61,46 +60,13 @@ describe('書式と URL', () => {
   });
 });
 
-// ─── ホーム ──────────────────────────────────────────────────────────
+// ─── /admin ──────────────────────────────────────────────────────────
 
-describe('/admin（ホーム）', () => {
-  it('未ログインはログインへ', async () => {
-    const res = await callPage(homeServer.loader, { staff: 'none' });
+describe('/admin', () => {
+  it('友だち管理へ転送する', async () => {
+    const res = await callPage(indexServer.loader, { path: '/admin' });
     expect(res.status).toBe(302);
-    expect(res.location).toBe('/admin/login');
-  });
-
-  it('選択中のアカウントの未対応・友だちの追加数・予約中の配信を出す。LINE は呼ばない', async () => {
-    const { a, b } = await twoAccounts();
-    const f1 = await createFriend({ lineAccountId: a.id, createdAt: jstAgo(10), displayName: '見本 一郎' });
-    await createFriend({ lineAccountId: a.id, createdAt: jstAgo(60 * 24 * 3) });
-    await createFriend({ lineAccountId: a.id, createdAt: jstAgo(60 * 24 * 30) });
-    await createFriend({ lineAccountId: b.id, createdAt: jstAgo(5) });
-    await logMessage({ friendId: f1.id, content: '資料をください', createdAt: jstAgo(5) });
-
-    const res = await callPage<homeServer.Props>(homeServer.loader, { accountId: a.id, path: '/admin' });
-    expect(res.status).toBe(200);
-    const { summary, account } = res.props;
-    expect(account?.name).toBe('見本の本店');
-    expect(summary?.friends).toEqual({ count: 3, addedToday: expect.any(Number), addedThisWeek: 2 });
-    expect(summary?.unanswered.total).toBe(1);
-    expect(summary?.unanswered.rows[0]?.lastIncomingContent).toBe('資料をください');
-    expect(summary?.failed).toEqual([]);
-    expect(res.props.line).toBeNull();
-    expect(lineApi.calls()).toHaveLength(0);
-
-    const root = ssrPage(<HomePage {...res.props} />);
-    expect(headingCheck(root)).toEqual({ h1: ['ホーム'], ordered: true });
-    expect(root.textContent).toContain('見本の本店 の今日の状態');
-    expect(root.querySelector('a[href^="/admin/chats?friend="]')?.textContent).toContain('見本 一郎');
-    expect(root.textContent).toContain('予約中・送信中の配信はありません。');
-  });
-
-  it('アカウントが無ければ登録へ案内する', async () => {
-    const res = await callPage<homeServer.Props>(homeServer.loader, { path: '/admin' });
-    expect(res.props.account).toBeNull();
-    const root = ssrPage(<HomePage {...res.props} />);
-    expect(root.textContent).toContain('LINE アカウントがありません');
+    expect(res.location).toBe('/admin/friends');
   });
 });
 

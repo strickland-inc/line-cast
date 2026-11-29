@@ -1,5 +1,5 @@
 /*
- * メインの画面（/admin ホーム、/admin/friends、/admin/tags、/admin/chats）と src/ui/crm の部品の CSS。
+ * メインの画面（/admin/friends、/admin/tags、/admin/chats）と src/ui/crm の部品の CSS。
  * 値は tokens.css の変数だけを使う。クラス名は `lc-crm-` で始める。
  */
 
@@ -147,69 +147,7 @@
   }
 }
 
-/* 数字と定義のリスト */
-.lc-crm-figure {
-  display: flex;
-  align-items: baseline;
-  gap: var(--lc-space-4);
-  margin-bottom: var(--lc-space-16);
-}
-
-.lc-crm-figure__number {
-  color: var(--lc-color-text-strong);
-  font-size: var(--lc-font-size-stat);
-  font-weight: var(--lc-font-weight-bold);
-  line-height: var(--lc-line-height-tight);
-}
-
-.lc-crm-figure__unit {
-  color: var(--lc-color-text-muted);
-}
-
-.lc-crm-stats {
-  display: grid;
-  gap: var(--lc-space-8);
-  margin: 0 0 var(--lc-space-16);
-}
-
-.lc-crm-stat-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--lc-space-4) var(--lc-space-16);
-  border-bottom: 1px solid var(--lc-color-border-disabled);
-  padding-bottom: var(--lc-space-8);
-}
-
-.lc-crm-stat-row dt {
-  color: var(--lc-color-text-muted);
-}
-
-.lc-crm-stat-row dd {
-  margin: 0;
-  color: var(--lc-color-text-strong);
-  font-weight: var(--lc-font-weight-bold);
-  text-align: end;
-}
-
-.lc-crm-stat-row--note dd {
-  font-weight: var(--lc-font-weight-normal);
-  text-align: start;
-}
-
-.lc-crm-stat-row--alert dd {
-  color: var(--lc-color-error);
-}
-
-.lc-crm-stat-row__sub {
-  font-weight: var(--lc-font-weight-normal);
-}
-
-.lc-crm-stat-row__flag {
-  display: block;
-  font-size: var(--lc-font-size-sm);
-}
-
+/* 定義のリスト */
 .lc-crm-dl {
   display: grid;
   gap: var(--lc-space-8);
@@ -233,81 +171,6 @@
 
 .lc-crm-dl--inline {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
-}
-
-/* リスト（ホームのカード） */
-.lc-crm-list {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.lc-crm-list > li + li {
-  border-top: 1px solid var(--lc-color-border-disabled);
-}
-
-.lc-crm-list__link,
-.lc-crm-list__item {
-  display: flex;
-  align-items: center;
-  gap: var(--lc-space-12);
-  padding: var(--lc-space-12) 0;
-  color: var(--lc-color-text);
-  text-decoration: none;
-}
-
-.lc-crm-list__link:any-link,
-.lc-crm-list__link:visited {
-  color: var(--lc-color-text);
-  text-decoration: none;
-}
-
-@media (hover: hover) {
-  .lc-crm-list__link:hover .lc-crm-list__title {
-    text-decoration: underline;
-  }
-}
-
-.lc-crm-list__main {
-  display: grid;
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.lc-crm-list__title {
-  overflow: hidden;
-  color: var(--lc-color-key-text);
-  font-weight: var(--lc-font-weight-bold);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.lc-crm-list__item .lc-crm-list__title {
-  color: var(--lc-color-text-strong);
-}
-
-.lc-crm-list__text {
-  overflow: hidden;
-  color: var(--lc-color-text-muted);
-  font-size: var(--lc-font-size-sm);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.lc-crm-list__time {
-  flex: none;
-  color: var(--lc-color-text-muted);
-  font-size: var(--lc-font-size-sm);
-}
-
-/* ------------------------------------------------------------ ホーム */
-
-.lc-crm-home {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-  align-items: start;
-  gap: var(--lc-space-24);
 }
 
 /* ------------------------------------------------------------ 友だち */

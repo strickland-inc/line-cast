@@ -25,7 +25,8 @@ declare module 'void' {
 export const SELECTED_ACCOUNT_COOKIE = 'lc_account';
 const SELECTED_ACCOUNT_MAX_AGE = 60 * 60 * 24 * 365;
 
-export const ADMIN_HOME_PATH = '/admin';
+/** ログインやアカウント選択のあとに開く画面。/admin もここへ転送する */
+export const ADMIN_HOME_PATH = '/admin/friends';
 export const ADMIN_LOGIN_PATH = '/admin/login';
 
 /** 枠も認証の転送も付けない /admin のパス（ログイン、SSO の入口、開発用の見本、ログアウト、JSON の更新確認） */
