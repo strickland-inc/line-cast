@@ -122,7 +122,7 @@ describe('GET /t/:linkId', () => {
     const scenario = await createScenario();
     const link = await createLink({ tagId: tag.id, scenarioId: scenario.id });
     const friend = await createFriend();
-    const fs = await signTrackedLinkFriend(friend.id);
+    const fs = await signTrackedLinkFriend(link.shortCode, friend.id);
     const res = await call('GET', `/t/${link.shortCode}?f=${friend.id}&fs=${fs}`, { headers: { 'user-agent': browser } });
     expect(res.status).toBe(302);
     expect(res.headers.get('location')).toBe('https://example.com/lp');
@@ -197,6 +197,26 @@ describe('GET /t/:linkId', () => {
       const back = await call('GET', `/t/${link.shortCode}${query}`, { headers: { 'user-agent': ua } });
       expect(back.headers.get('location')).toBe('https://example.com/lp');
     }
+  });
+
+  it('LINE の中のブラウザでは、署名の無い f・合わない fs も LIFF で本人を確かめ直す。合う fs はそのまま転送する', async () => {
+    setEnv({ WORKER_URL: 'https://worker.test' });
+    const account = await createLineAccount({ liffId: '1234-abcd' });
+    const link = await createLink({ lineAccountId: account.id });
+    const other = await createLink({ lineAccountId: account.id, shortCode: 'Other99' });
+    const friend = await createFriend();
+    const ua = 'Mozilla/5.0 (iPhone) Line/14.0.0';
+    const liff = `https://liff.line.me/1234-abcd?redirect=${encodeURIComponent(`https://worker.test/t/${link.shortCode}`)}`;
+    const otherLinkSig = await signTrackedLinkFriend(other.shortCode, friend.id);
+    for (const query of [`?f=${friend.id}`, `?f=${friend.id}&fs=AAAAAAAAAAAAAAAAAAAAAA`, `?f=${friend.id}&fs=${otherLinkSig}`]) {
+      const res = await call('GET', `/t/${link.shortCode}${query}`, { headers: { 'user-agent': ua } });
+      expect(res.headers.get('location')).toBe(liff);
+    }
+    const fs = await signTrackedLinkFriend(link.shortCode, friend.id);
+    const ok = await call('GET', `/t/${link.shortCode}?f=${friend.id}&fs=${fs}`, { headers: { 'user-agent': ua } });
+    expect(ok.headers.get('location')).toBe('https://example.com/lp');
+    await flushWaitUntil();
+    expect((await clicksOf(link.id)).map((c) => c.friendId)).toEqual([friend.id]);
   });
 
   it('アプリのドメインは JS で移動する HTML（Android の intent つき）', async () => {

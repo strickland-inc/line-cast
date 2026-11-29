@@ -238,8 +238,13 @@ export async function processLinkClick(link: TrackedLinkRow, friendId: string | 
  * - `lt`: LIFF の ID トークンを LINE の verify API が受け付け、その userId の友だちが居る
  * `lu`（名乗っただけの userId）は信じない。どちらも通らなければ null（記録と転送だけ）
  */
-export async function identifyClickFriend(f: string | undefined, fs: string | undefined, lt?: string): Promise<string | null> {
-  if (f && fs && (await verifyTrackedLinkFriend(f, fs))) {
+export async function identifyClickFriend(
+  linkCode: string,
+  f: string | undefined,
+  fs: string | undefined,
+  lt?: string,
+): Promise<string | null> {
+  if (f && fs && (await verifyTrackedLinkFriend(linkCode, f, fs))) {
     const friend = await getFriendById(f);
     if (friend) return friend.id;
   }
@@ -343,16 +348,19 @@ export async function resolveTrackedLinkClick(req: TrackedLinkRequest): Promise<
   }
 
   const useAppRedirect = isAppLinkDomain(link.originalUrl);
-  // LINE の中のブラウザで印が無ければ、リンクのアカウントの LIFF を一度通す（LIFF は `lt`＝ID トークンを付けて戻す）。
+  // `f`＋`fs` は LIFF を通す前に確かめる。署名が無いか合わない `f` は、LINE の中のブラウザなら
+  // 署名の無い URL と同じく LIFF で本人を確かめ直す（API_KEY を作り直す前に配った URL、署名を付ける前に配った URL）
+  const signedFriendId = req.f && req.fs ? await identifyClickFriend(req.linkId, req.f, req.fs) : null;
+  // LINE の中のブラウザで本人が分からなければ、リンクのアカウントの LIFF を一度通す（LIFF は `lt`＝ID トークンを付けて戻す）。
   // `lu` は名乗りだけなので友だちの特定には使わない（配った古い URL のために、LIFF を通った印としてだけ読む。
   // `lt` が通らなかったときも、LIFF へ戻し続けないよう、あれば転送する）
-  if (!useAppRedirect && !req.lt && !req.lu && !req.f && /\bLine\b/i.test(req.userAgent)) {
+  if (!useAppRedirect && !signedFriendId && !req.lt && !req.lu && /\bLine\b/i.test(req.userAgent)) {
     const account = await resolveLinkAccount(link);
     const liffBase = account?.liffId ? `https://liff.line.me/${account.liffId}` : env.LIFF_URL || null;
     if (liffBase) return { kind: 'redirect', location: `${liffBase}?redirect=${encodeURIComponent(selfUrl)}` };
   }
 
-  const friendId = await identifyClickFriend(req.f, req.fs, req.lt);
+  const friendId = signedFriendId ?? (await identifyClickFriend(req.linkId, undefined, undefined, req.lt));
   if (useAppRedirect) return { kind: 'app_redirect', html: buildAppRedirectHtml(link.originalUrl), link, friendId };
   return { kind: 'destination', location: link.originalUrl, link, friendId };
 }

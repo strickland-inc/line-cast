@@ -1,7 +1,7 @@
 // 本文の URL を計測リンク（`/t/<code>`）に包む。
 //
 // 1人宛ての本文に入れる友だちの印は `f=<friendId>` に加えて署名 `fs=<HMAC>` を付ける。
-// `/t` は verifyTrackedLinkFriend() が通ったときだけ友だちを特定する。署名の無い古い URL は記録と転送だけ。
+// `/t` は verifyTrackedLinkFriend() が通ったときだけ友だちを特定する。署名の無い URL は、LINE の外では記録と転送だけ、LINE の中では LIFF で確かめる。
 import { accountSettings, lineAccounts, trackedLinks } from '@schema';
 import { and, db, eq } from 'void/db';
 import { env } from 'void/env';
@@ -243,14 +243,11 @@ export async function autoTrackContent(
 
 // ─── 友だちの印の署名 ─────────────────────────────────────────────────────────
 
-const FRIEND_SIGNATURE_LABEL = 'linecast:tracked-link-friend:';
-
-async function hmacKey(): Promise<CryptoKey> {
-  return crypto.subtle.importKey('raw', new TextEncoder().encode(env.LINE_CHANNEL_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, [
-    'sign',
-    'verify',
-  ]);
-}
+// 配った URL の `fs` が版を替えても通るように、鍵、文字列、長さを変えない。
+// 文字列にリンクの code（URL に出ている形。短縮コードか ID）を入れるので、
+// 転送された本文の `f`＋`fs` を別のリンクに使い回せない。鍵は env の API_KEY（作り直すと配った `fs` は合わなくなり、
+// LINE アプリの中では LIFF で本人を確かめ直す）
+const FRIEND_SIGNATURE_LABEL = 'line-cast:tracked-link-friend:v1';
 
 function base64Url(bytes: Uint8Array): string {
   let binary = '';
@@ -258,20 +255,35 @@ function base64Url(bytes: Uint8Array): string {
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-/** `fs` に入れる署名（HMAC-SHA256 の先頭 16 バイトを base64url。鍵は env の LINE_CHANNEL_SECRET） */
-export async function signTrackedLinkFriend(friendId: string): Promise<string> {
-  const mac = await crypto.subtle.sign('HMAC', await hmacKey(), new TextEncoder().encode(FRIEND_SIGNATURE_LABEL + friendId));
-  return base64Url(new Uint8Array(mac).slice(0, 16));
+async function friendMac(linkCode: string, friendId: string): Promise<Uint8Array> {
+  if (!env.API_KEY) throw new Error('tracked_link_signing_secret_missing');
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.API_KEY), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const mac = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${FRIEND_SIGNATURE_LABEL}\n${linkCode}\n${friendId}`));
+  return new Uint8Array(mac).slice(0, 16);
 }
 
-/** `/t` で `f` と `fs` を確かめる（長さが同じなら時間一定で比べる） */
-export async function verifyTrackedLinkFriend(friendId: string | null | undefined, signature: string | null | undefined): Promise<boolean> {
-  if (!friendId || !signature) return false;
-  const expected = await signTrackedLinkFriend(friendId);
+/** `fs` に入れる署名（HMAC-SHA256(API_KEY, ラベル\nリンクの code\n友だち ID) の先頭 16 バイトを base64url） */
+export async function signTrackedLinkFriend(linkCode: string, friendId: string): Promise<string> {
+  return base64Url(await friendMac(linkCode, friendId));
+}
+
+/** `/t/:linkCode` で `f` と `fs` を確かめる（時間一定で比べる） */
+export async function verifyTrackedLinkFriend(
+  linkCode: string | null | undefined,
+  friendId: string | null | undefined,
+  signature: string | null | undefined,
+): Promise<boolean> {
+  if (!linkCode || !friendId || !signature || !env.API_KEY) return false;
+  const expected = base64Url(await friendMac(linkCode, friendId));
   if (expected.length !== signature.length) return false;
   let diff = 0;
   for (let i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ signature.charCodeAt(i);
   return diff === 0;
+}
+
+/** `https://…/t/<code>?…` の `<code>`（URL に出ている形のまま） */
+function trackedLinkCode(url: string, base: string): string {
+  return url.slice(`${base}/t/`.length).split(/[?#/]/)[0] ?? '';
 }
 
 /**
@@ -283,17 +295,26 @@ export async function appendFriendToTrackedLinks(content: string, workerUrl: str
   const workerBase = workerUrl.replace(/\/$/, '');
   const linkBase = await resolveTrackedLinkBaseUrl(workerUrl);
   const bases = [...new Set([workerBase, linkBase])];
-  const signature = await signTrackedLinkFriend(friendId);
-  return content.replace(URL_REGEX, (match) => {
+  // 置き換えは同期で行うので、署名を先に作っておく
+  const targets: { match: string; url: string; trailing: string; code: string }[] = [];
+  for (const match of content.match(URL_REGEX) ?? []) {
     // URL は ASCII だけ。続く日本語や文末の記号は URL の外に出す
     const ascii = match.match(/^[\x21-\x7E]+/)?.[0] ?? '';
     const punct = ascii.match(/[.,;:!?)]+$/)?.[0] ?? '';
     const url = punct ? ascii.slice(0, -punct.length) : ascii;
-    const trailing = match.slice(url.length);
-    if (!bases.some((b) => url.startsWith(`${b}/t/`))) return match;
-    if (/[?&]f=/.test(url)) return match;
-    const sep = url.includes('?') ? '&' : '?';
-    return `${url}${sep}f=${encodeURIComponent(friendId)}&fs=${signature}${trailing}`;
+    const base = bases.find((b) => url.startsWith(`${b}/t/`));
+    if (!base || /[?&]f=/.test(url)) continue;
+    const code = trackedLinkCode(url, base);
+    if (code) targets.push({ match, url, trailing: match.slice(url.length), code });
+  }
+  const signatures = new Map<string, string>();
+  for (const t of targets) if (!signatures.has(t.code)) signatures.set(t.code, await signTrackedLinkFriend(t.code, friendId));
+  const byMatch = new Map(targets.map((t) => [t.match, t]));
+  return content.replace(URL_REGEX, (match) => {
+    const t = byMatch.get(match);
+    if (!t) return match;
+    const sep = t.url.includes('?') ? '&' : '?';
+    return `${t.url}${sep}f=${encodeURIComponent(friendId)}&fs=${signatures.get(t.code)}${t.trailing}`;
   });
 }
 

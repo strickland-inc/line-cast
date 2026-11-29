@@ -27,6 +27,7 @@ import {
   verifyTrackedLinkFriend,
 } from '../../src/server/messages';
 import { createLineAccount, testDb } from '../helpers';
+import { FAKE_ENV_KEY } from '../helpers/env';
 import { createTemplate } from './fixtures';
 
 const friend = { id: 'f-1', displayName: '山田', userId: 'u-1', refCode: 'ref-a', metadata: { plan: 'gold', hobbies: ['a', 'b'] } };
@@ -214,12 +215,30 @@ describe('計測リンク', () => {
   });
 
   it('1人宛ての /t/ には f と署名 fs を付け、署名は確かめられる（直したもの）', async () => {
-    const out = await appendFriendToTrackedLinks('見て https://w.test/t/Abc1234。ほか https://other.test/t/x', 'https://w.test', 'friend-1');
-    const sig = await signTrackedLinkFriend('friend-1');
-    expect(out).toBe(`見て https://w.test/t/Abc1234?f=friend-1&fs=${sig}。ほか https://other.test/t/x`);
-    expect(await verifyTrackedLinkFriend('friend-1', sig)).toBe(true);
-    expect(await verifyTrackedLinkFriend('friend-2', sig)).toBe(false);
-    expect(await verifyTrackedLinkFriend('friend-1', null)).toBe(false);
+    const out = await appendFriendToTrackedLinks(
+      '見て https://w.test/t/Abc1234。次 https://w.test/t/Xyz9876?utm=1 ほか https://other.test/t/x',
+      'https://w.test',
+      'friend-1',
+    );
+    const sig = await signTrackedLinkFriend('Abc1234', 'friend-1');
+    const sig2 = await signTrackedLinkFriend('Xyz9876', 'friend-1');
+    expect(out).toBe(
+      `見て https://w.test/t/Abc1234?f=friend-1&fs=${sig}。次 https://w.test/t/Xyz9876?utm=1&f=friend-1&fs=${sig2} ほか https://other.test/t/x`,
+    );
+    expect(await verifyTrackedLinkFriend('Abc1234', 'friend-1', sig)).toBe(true);
+    expect(await verifyTrackedLinkFriend('Abc1234', 'friend-2', sig)).toBe(false);
+    expect(await verifyTrackedLinkFriend('Abc1234', 'friend-1', null)).toBe(false);
+    // リンクの code を署名に含めるので、転送された本文の f＋fs を別のリンクに使い回せない
+    expect(await verifyTrackedLinkFriend('Xyz9876', 'friend-1', sig)).toBe(false);
+  });
+
+  it('fs は決まった作り方の値になり、版を替える前に配った URL が通る', async () => {
+    // 作り方: HMAC-SHA256(API_KEY, "line-cast:tracked-link-friend:v1\n<code>\n<friendId>") の先頭 16 バイトを base64url
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(FAKE_ENV_KEY), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode('line-cast:tracked-link-friend:v1\nAbc1234\nfriend-1'))).slice(0, 16);
+    const legacy = btoa(String.fromCharCode(...mac)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    expect(await signTrackedLinkFriend('Abc1234', 'friend-1')).toBe(legacy);
+    expect(await verifyTrackedLinkFriend('Abc1234', 'friend-1', legacy)).toBe(true);
   });
 
   it('decorateForFriendPush は {{liff_id}} をアカウントの LIFF にし、workerUrl が無ければ包まない', async () => {

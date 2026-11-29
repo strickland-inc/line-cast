@@ -7,7 +7,7 @@
 | ルート | 守ること |
 | --- | --- |
 | `POST /webhook` | 署名が不正なら 401。アカウントは本文の `destination` で決め、そのアカウントのシークレットで検証する。`webhookEventId` を `line_webhook_events` に 7 日覚えて重複を除く |
-| `GET /t/:linkId` | `?f=`・`?lu=` を信じて書き込まない。友だちの特定は、署名付きの `f`＋`fs`（HMAC、`verifyTrackedLinkFriend`）と、LINE の verify API が通した ID トークン `lt` だけ。LIFF は、この Worker の `/t/` へ戻すときだけ `lt` を付ける。署名も `lt` も無い URL は、クリックの記録と転送だけ |
+| `GET /t/:linkId` | `?f=`・`?lu=` を信じて書き込まない。友だちの特定は、署名付きの `f`＋`fs`（HMAC、`verifyTrackedLinkFriend`）と、LINE の verify API が通した ID トークン `lt` だけ。`fs` は鍵が `API_KEY`、文字列が `line-cast:tracked-link-friend:v1\n<URL のリンクの code>\n<friendId>`、先頭 16 バイトの base64url。配った URL が通り続けるように、形を変えない。リンクの code を含むので、別のリンクには使い回せない。LINE の中のブラウザで本人が分からなければ（`fs` が無いか合わない `f` も含む）LIFF を一度通す。LIFF は、この Worker の `/t/` へ戻すときだけ `lt` を付ける。署名も `lt` も無い URL を LINE の外で開いたときは、クリックの記録と転送だけ |
 | `POST /api/integrations/stripe/webhook` | `STRIPE_WEBHOOK_SECRET` が無ければ 401。署名の時刻が 5 分を過ぎたら拒む |
 | `/api/webhooks/incoming/:id/receive` | `X-Webhook-Timestamp` があれば `<timestamp>.<本文>` の署名を確かめ、前後 5 分を過ぎたら拒む。時刻の無い古い形（HMAC(secret, 本文)）は、署名を `incoming_webhook_replays` に 24 時間覚え、同じ署名は処理せず 200（`duplicate: true`）で返す |
 | `POST /api/meet-callback` | 認証必須。外から呼ぶときは `MEET_CALLBACK_SECRET` をヘッダで照合する（時間一定の比較） |
