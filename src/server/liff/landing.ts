@@ -72,5 +72,5 @@ export async function openLiffPage(input: { url: URL; userAgent: string | undefi
   const liffTarget = `https://liff.line.me/${liffId}?${params.toString()}`;
   const device = detectDevice(input.userAgent);
   if (device.isMobile) return html(openInLinePage({ liffTarget, device, message: 'LINE で開く' }));
-  return html(qrPage(liffTarget, { footer: false }));
+  return html(qrPage(liffTarget));
 }

@@ -177,7 +177,7 @@ export default function StaffPage({ staff, meId }: Props) {
         <DataTable caption="スタッフ" hideCaption columns={columns} rows={staff} rowKey={(s) => s.id} />
       )}
       <p className="lc-text-muted">
-        API キーは先頭と末尾の4字だけを表示します。キーを無くしたときは「キーを再生成」で作り直してください。無効にしたスタッフはログインできません。
+        キーを無くしたときは「キーを再生成」で作り直してください。無効にしたスタッフはログインできません。
       </p>
       {editing && <StaffDialog key={editing.mode === 'edit' ? editing.staff.id : 'new'} editing={editing} onClose={() => setEditing(null)} />}
       <ConfirmDialog

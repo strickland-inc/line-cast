@@ -229,8 +229,7 @@ export default function BookingsPage({ account, filters, view, formUrl, loadErro
     <div className="lc-stack">
       <PageHeader
         title="予約管理"
-        description="サロン予約の申込を確認して、承認・拒否・完了などを付けます。日時は日本時間です。"
-        meta={account ? `対象のアカウント: ${account.name}` : undefined}
+        description="サロン予約の申込です。日時は日本時間です。"
       />
       <PageNoticeBanner notice={page.notice} onDismiss={page.clearNotice} />
       {!account ? (
@@ -357,7 +356,6 @@ export default function BookingsPage({ account, filters, view, formUrl, loadErro
       >
         {pending && (
           <>
-            <p>予約の状態を変更します。内容を確認して実行してください。</p>
             <dl className="lc-booking-confirm">
               <dt>お客様</dt>
               <dd>{customerName(pending.row)}</dd>

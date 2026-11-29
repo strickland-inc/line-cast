@@ -49,7 +49,7 @@ export function LinkDomainSettings({ linkBaseUrl, trackedLinkBaseUrl }: { linkBa
         </h2>
       </div>
       <div className="lc-card__body lc-stack lc-stack--sm">
-        <p className="lc-text-muted">全アカウントに共通の設定です。空にすると、この Worker の URL を使います。</p>
+        <p className="lc-text-muted">空にすると、この Worker の URL を使います。</p>
         <DomainField
           label="アフィリリンクドメイン（全アカウント共通）"
           hint="アフィリエイトのリンク（/r/…）に使うドメイン。例: https://go.example.com"

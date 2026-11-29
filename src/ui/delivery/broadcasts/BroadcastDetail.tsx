@@ -184,7 +184,7 @@ export function BroadcastDetail({ viewer, account, broadcast, tags, targetTagNam
         <Card title="送信の進み具合">
           <progress className="lc-broadcast-progress" max={Math.max(broadcast.totalCount, 1)} value={broadcast.successCount} aria-label="送信の進み具合" />
           <p role="status">
-            送信中… {formatNumber(broadcast.successCount)} / {formatNumber(broadcast.totalCount)} 人（{percent}%）。この画面は自動で更新されます。
+            送信中… {formatNumber(broadcast.successCount)} / {formatNumber(broadcast.totalCount)} 人（{percent}%）
           </p>
         </Card>
       )}
@@ -214,7 +214,7 @@ export function BroadcastDetail({ viewer, account, broadcast, tags, targetTagNam
               <dd>{formatDateTime(insight.fetchedAt)}</dd>
             </dl>
           ) : (
-            <p>集計はまだありません。LINE 側の反映に時間がかかります。「インサイト取得」で取り直せます。</p>
+            <p>集計はまだありません。LINE 側の反映に時間がかかります。</p>
           )}
         </Card>
       )}

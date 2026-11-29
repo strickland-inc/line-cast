@@ -191,7 +191,7 @@ function SlotsPanel({ slots, page }: { slots: SlotRow[]; page: ReturnType<typeof
           setDeleting(null);
         }}
       >
-        <p>{deleting ? formatJstDateTime(deleting.starts_at) : ''}の枠を削除します。この操作は取り消せません。予約がある枠は削除できません。</p>
+        <p>{deleting ? formatJstDateTime(deleting.starts_at) : ''}の枠を削除します。この操作は取り消せません。</p>
       </ConfirmDialog>
     </div>
   );

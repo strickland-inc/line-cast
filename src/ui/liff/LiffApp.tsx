@@ -41,7 +41,7 @@ export function LiffApp({ defaultLiffId, calendarConnectionId, devMock }: LiffAp
           installLiffMock(devMock, params);
         }
         const liffId = detectLiffId(params, defaultLiffId);
-        if (!liffId) throw new Error('LIFF ID が見つかりません。LIFF のエンドポイント URL に ?liffId= を付けるか、VITE_LIFF_ID を設定してください。');
+        if (!liffId) throw new Error('LIFF ID が見つかりません。');
         const result = await bootLiff({
           liff: getLiff(),
           liffId,
@@ -121,7 +121,7 @@ function PageSwitch({ session }: { session: LiffSession }) {
             eventId ? (
               <EventBooking ctx={ctx} initial={{ kind: 'detail', eventId }} />
             ) : (
-              <LiffErrorView message="イベントが指定されていません。案内のリンクから開き直してください（?page=event&id=<eventId>）。" />
+              <LiffErrorView message="イベントが指定されていません。案内のリンクから開き直してください。" />
             )
           }
         </FriendGate>
@@ -137,7 +137,7 @@ function PageSwitch({ session }: { session: LiffSession }) {
             slug ? (
               <WebinarPage ctx={ctx} slug={slug} />
             ) : (
-              <LiffErrorView message="ウェビナーが指定されていません。案内のリンクから開き直してください（?page=webinar&slug=<slug>）。" />
+              <LiffErrorView message="ウェビナーが指定されていません。案内のリンクから開き直してください。" />
             )
           }
         </FriendGate>

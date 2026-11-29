@@ -32,7 +32,7 @@ export default function NotificationsPage(props: Props) {
       <PageHeader
         title="未対応"
         description="最新の受信メッセージに、人がまだ返事をしていない友だち。自動返信は返事に数えません。"
-        meta="全アカウントをまとめて表示します。サイドバーで選んだアカウントでは絞りません。"
+        meta="全アカウントをまとめて表示します。"
         actions={view.fetchedAt ? <p className="lc-inbox-fetched">最終更新 <time>{view.fetchedAt}</time></p> : undefined}
       />
 

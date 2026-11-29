@@ -11,7 +11,6 @@ export default function NewAutomationPage({ accountName }: Props) {
       <PageHeader
         title="オートメーションの作成"
         breadcrumbs={[{ label: 'オートメーション', href: '/admin/automations' as Href }, { label: '作成' }]}
-        description="イベントをきっかけに実行するアクションを決める。"
       />
       <AutomationForm
         mode="create"

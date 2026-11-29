@@ -96,7 +96,7 @@ describe('loadInbox', () => {
     expect((await loadInbox({ q: '', longWaitOnly: false, account: '', page: 9 }, NOW)).filters.page).toBe(2);
   });
 
-  it('機械の返信が最後の受信より後にあれば「auto返答済」。人の返事があれば出ない。解決済みも出ない', async () => {
+  it('機械の返信が最後の受信より後にあれば「自動返信済み」。人の返事があれば出ない。解決済みも出ない', async () => {
     const { a1, f1, f2 } = await seed();
     await testDb().insert(messagesLog).values({
       id: 'auto-1', friendId: f1.id, direction: 'outgoing', messageType: 'text', content: '自動返信', source: 'auto_reply', deliveryType: 'push', lineAccountId: a1.id, createdAt: ago(3),
@@ -177,7 +177,7 @@ describe('画面', () => {
     const links = [...root.querySelectorAll('a.lc-inbox-row')].map((a) => a.getAttribute('href'));
     expect(links).toEqual(['/admin/chats?friend=f1&unanswered=1', '/admin/chats?friend=f2&unanswered=1', '/admin/chats?friend=f3&unanswered=1']);
     expect(text).toContain('(名前なし)');
-    expect(text).toContain('auto返答済');
+    expect(text).toContain('自動返信済み');
     expect(text).toContain('1時間以上');
     expect(text).toContain('たった今');
     expect(text).toContain('[スタンプ]');

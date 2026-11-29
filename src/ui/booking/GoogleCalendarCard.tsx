@@ -124,7 +124,7 @@ export function GoogleCalendarCard({ staffId, staffName, google, onDisconnect }:
         {canOAuth ? (
           <div className="lc-stack lc-stack--sm">
             {!connection && (
-              <p>Google アカウント本人の許可で接続します。サービスアカウントのキーやカレンダーの共有は要りません。</p>
+              <p>Google アカウント本人の許可で接続します。</p>
             )}
             <OAuthConnectForm staffId={staffId} label={connection ? 'Google アカウントで接続し直す' : 'Google アカウントで接続'} />
           </div>

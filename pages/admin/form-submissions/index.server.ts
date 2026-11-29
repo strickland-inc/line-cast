@@ -156,7 +156,6 @@ export const loader = defineHandler(async (c) => {
     submissionsFailed,
     pageSize: PAGE_SIZE,
     nowMs: Date.now(),
-    accountName: account ? (account.displayName ?? account.name) : null,
   };
 });
 

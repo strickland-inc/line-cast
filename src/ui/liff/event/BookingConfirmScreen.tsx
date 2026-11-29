@@ -43,7 +43,6 @@ export function BookingConfirmScreen({ ctx, event, slot, onBack, onDone }: Booki
       </Button>
       <header className="lc-liff-header">
         <ScreenTitle focus>予約内容の確認</ScreenTitle>
-        <p className="lc-liff-header__lead">最後にご確認ください</p>
       </header>
 
       <section className="lc-liff-section" aria-label="予約内容">

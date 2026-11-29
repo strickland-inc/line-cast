@@ -136,9 +136,7 @@ export function MenuStaffForm({ menu, rows }: MenuStaffFormProps) {
         rowClassName={({ row }) => (row.is_offered ? undefined : 'lc-bstaff-row--off')}
       />
       {form.wasSuccessful && !form.hasChanges && (
-        <Notification type="success" title="保存しました" headingLevel={2}>
-          <p>スタッフごとの提供と上書きを保存しました。</p>
-        </Notification>
+        <Notification type="success" title="保存しました" headingLevel={2} />
       )}
       <div className="lc-cluster">
         <Button type="submit" loading={form.pending} disabled={lines.length === 0}>

@@ -306,13 +306,13 @@ function FormView({ session, form, profile }: FormViewProps) {
             </form>
             <form className="lc-form__body" noValidate hidden={stage !== 'x'} onSubmit={submit}>
               <h2 className="lc-form__step" ref={xHeadingRef} tabIndex={-1}>
-                X-Link で受け取り
+                X で受け取り
               </h2>
               {xField && renderField(xField)}
               {errorSummary}
               {submitErrorNotice}
               <Button type="submit" size="lg" fullWidth loading={busy !== null} loadingText={submitLabel}>
-                X Harness を受け取る
+                受け取る
               </Button>
               <Button type="button" variant="tertiary" size="lg" fullWidth icon="chevron-left" disabled={busy !== null} onClick={() => setStage('survey')}>
                 アンケートに戻る

@@ -95,7 +95,7 @@ export function WeeklyHoursForm({ staffId, weekly }: WeeklyHoursFormProps) {
   return (
     <ActionForm form={form} className="lc-bstaff-form" noValidate renderError={renderFormError()}>
       <div className="lc-stack lc-stack--sm">
-      <p className="lc-text-muted">一度保存すると、これから先の日付すべてに自動で適用されます。週数や終了日はありません。</p>
+      <p className="lc-text-muted">一度保存すると、これから先の日付すべてに自動で適用されます。</p>
       <DataTable caption="曜日ごとの受付時間" hideCaption columns={columns} rows={lines} rowKey={({ day }) => String(day.weekday)} className="lc-bstaff-table" />
       {form.wasSuccessful && !form.hasChanges && (
         <Notification type="success" title="受付時間を保存しました" headingLevel={3}>

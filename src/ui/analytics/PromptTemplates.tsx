@@ -19,12 +19,12 @@ export function PromptTemplates({ prompts }: PromptTemplatesProps) {
   return (
     <>
       <Button variant="tertiary" onClick={() => setOpen(true)}>
-        CC に依頼
+        Claude Code に依頼
       </Button>
       <Dialog
         open={open}
         onClose={() => setOpen(false)}
-        title="CC プロンプトテンプレート"
+        title="Claude Code のプロンプトテンプレート"
         description="Claude Code にプロンプトを貼り付けて使用してください。"
         size="lg"
         actions={

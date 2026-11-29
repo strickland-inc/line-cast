@@ -153,13 +153,13 @@ export function EventPublishFields({ draft, errors, set }: FieldsProps) {
         error={errors.cancel_deadline_hours_before}
       />
       <Checkbox
-        label="前日にリマインダを送る"
+        label="前日にリマインダーを送る"
         hint="前日の 18:00（日本時間）に LINE で知らせます。"
         checked={draft.reminder_day_before_enabled}
         onChange={(e) => set('reminder_day_before_enabled', e.target.checked)}
       />
       <Select
-        label="開始前のリマインダ"
+        label="開始前のリマインダー"
         options={REMINDER_HOURS_OPTIONS}
         value={draft.reminder_hours_before}
         onChange={(e) => set('reminder_hours_before', e.target.value)}
@@ -176,7 +176,7 @@ export function EventPublishFields({ draft, errors, set }: FieldsProps) {
       <Textarea
         label="リマインドメッセージへの追記"
         rows={3}
-        hint={`リマインダの末尾に足します。${count(draft.reminder_message_extra, MESSAGE_EXTRA_MAX)}`}
+        hint={`リマインダーの末尾に足します。${count(draft.reminder_message_extra, MESSAGE_EXTRA_MAX)}`}
         value={draft.reminder_message_extra}
         onChange={(e) => set('reminder_message_extra', e.target.value)}
         error={errors.reminder_message_extra}

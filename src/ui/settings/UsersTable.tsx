@@ -25,9 +25,9 @@ export interface UnifiedUser {
 }
 
 const KIND_LABEL: Record<UnifiedUser['identityKeyKind'], string> = {
-  url_token: 'url_token（LINE の画像 URL のトークン）',
-  uid: 'uid（ユーザーとして結び付け済み）',
-  solo: 'solo（1アカウントだけ）',
+  url_token: 'LINE の画像 URL のトークン',
+  uid: 'ユーザーとして結び付け済み',
+  solo: '1アカウントだけ',
 };
 
 function shortKey(key: string): string {

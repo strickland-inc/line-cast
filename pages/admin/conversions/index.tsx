@@ -35,7 +35,7 @@ const PERIOD_OPTIONS = [
 
 const PROMPTS = [
   {
-    title: 'CV計測ポイント設定',
+    title: 'コンバージョン計測ポイント設定',
     prompt:
       'LINE CAST のコンバージョン計測ポイントを設定したい。\n1. イベントタイプ（友だち追加、URLクリック、購入完了など）がそれぞれ何を数えるかを説明する\n2. 各 CV ポイントに付ける金額の目安を示す\n3. 友だち追加から購入までのファネル全体の計測の組み方を示す\n手順の形で答えてください。',
   },
@@ -153,10 +153,9 @@ export default function ConversionsPage({ points, report, period, accountName, l
     <div className="lc-an-page">
       <PageHeader
         title="コンバージョン計測"
-        description="CVポイント定義 & レポート"
         meta={
           accountName
-            ? `集計は選択中のアカウント「${accountName}」の友だちの CV です。CV ポイントの定義は全アカウント共通です。`
+            ? 'CV ポイントの定義は全アカウント共通です。'
             : 'LINE アカウントがありません。CV ポイントの定義は全アカウント共通です。'
         }
         actions={

@@ -21,7 +21,7 @@ export default function InflowLinkDetailPage({ state, route, funnel, publicUrl }
   if (state !== 'ok' || !route) {
     const message =
       state === 'missing'
-        ? { title: 'リンクが指定されていません', description: 'id クエリパラメータが必要です。一覧から開き直してください。' }
+        ? { title: 'リンクが指定されていません', description: '一覧から開き直してください。' }
         : state === 'notFound'
           ? { title: 'リンクが見つかりません', description: '削除されたか、URL が間違っています。' }
           : null;

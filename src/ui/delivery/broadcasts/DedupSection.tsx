@@ -98,7 +98,7 @@ export function DedupSection({
       {ranked.length >= 2 && (
         <div className="lc-stack lc-stack--sm">
           <h3 className="lc-broadcast-dedup__heading">送信元の優先順</h3>
-          <p className="lc-broadcast-dedup__hint">上にあるアカウントほど優先します。「上へ」「下へ」で順を変えます。</p>
+          <p className="lc-broadcast-dedup__hint">上にあるアカウントほど優先します。</p>
           <ol className="lc-broadcast-priority" aria-label="送信元の優先順">
             {ranked.map((id, index) => (
               <li key={id} className="lc-broadcast-priority__item">

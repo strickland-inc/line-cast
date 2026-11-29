@@ -128,7 +128,7 @@ export function BulkSlotDialog({ open, onClose, onSubmit, pending }: SlotDialogP
       onClose={onClose}
       size="lg"
       title="予約枠を一括で追加"
-      description="期間・曜日・時刻の組み合わせから枠を作ります。日時は日本時間です。"
+      description="日時は日本時間です。"
       actions={
         <>
           <Button variant="secondary" onClick={onClose}>

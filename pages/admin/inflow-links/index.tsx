@@ -210,8 +210,7 @@ export default function InflowLinksPage({
     <div className="lc-an-page">
       <PageHeader
         title="リファラルリンク"
-        description="流入経路ごとの URL を発行し、Pool・起動シナリオ・即時 push を設定します。"
-        meta="集計と一覧は、サイドバーで選択中のアカウントに従います。"
+        description="流入経路ごとの URL を発行します。"
         actions={
           <Button icon="plus" onClick={() => setEditing({ mode: 'create', draft: emptyDraft(pools) })}>
             新規リンク
@@ -234,7 +233,7 @@ export default function InflowLinksPage({
       <NavigationBusy />
 
       {loadFailed ? (
-        <LoadFailure title="リンクを読み込めませんでした" description="リファラルリンクの取得に失敗しました。しばらくしてから、もう一度お試しください。" />
+        <LoadFailure title="リンクを読み込めませんでした" description="しばらくしてから、もう一度お試しください。" />
       ) : (
         <>
           <div className="lc-an-stats">
@@ -285,13 +284,13 @@ export default function InflowLinksPage({
                     <dt>
                       <StatusBadge tone="success">Tracked Link</StatusBadge>
                     </dt>
-                    <dd>計測リンク（tracked_links）として登録済み。クリックの計測とシナリオの起動が動きます。Pool の振り分けは持たず、モードは常に並走です。編集は MCP か API で行います。</dd>
+                    <dd>計測リンクとして登録済み。クリックの計測とシナリオの起動が動きます。Pool の振り分けは持たず、モードは常に並走です。編集は MCP か API で行います。</dd>
                     <dt>
                       <StatusBadge tone="warning">未登録</StatusBadge>
                     </dt>
                     <dd>流入経路にも計測リンクにも無い ref（X Harness など外部が発行したもの）。流入の実績だけを数えます。「登録」で流入経路にでき、実績は引き継がれます。</dd>
                     <dt>Pool「未設定」</dt>
-                    <dd>DB に Pool が無い経路。実行時は URL の ?pool= か、既定の Pool（slug が main）で振り分けられます。</dd>
+                    <dd>Pool を設定していない経路。実行時は URL の ?pool= か、既定の Pool（slug が main）で振り分けられます。</dd>
                     <dt>モード</dt>
                     <dd>並走はアカウント標準の友だち追加時設定も動かします。上書きはこのリンクの設定だけを動かします。</dd>
                   </dl>

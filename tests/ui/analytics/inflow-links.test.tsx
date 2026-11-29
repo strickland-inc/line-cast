@@ -257,7 +257,7 @@ describe('画面', () => {
     expect(noFunnel.querySelector('#funnel-title')).toBeNull();
     expect(noFunnel.textContent).toContain('公開 URL');
     const missing = ssrPage(<DetailPage state="missing" route={null} funnel={null} publicUrl={null} />, { path: '/admin/inflow-links/detail' }).root;
-    expect(missing.textContent).toContain('id クエリパラメータが必要です');
+    expect(missing.textContent).toContain('リンクが指定されていません');
     const nf = ssrPage(<DetailPage state="notFound" route={null} funnel={null} publicUrl={null} />, { path: '/admin/inflow-links/detail' }).root;
     expect(nf.textContent).toContain('リンクが見つかりません');
     expect(nf.querySelector('a[href="/admin/inflow-links"]')).not.toBeNull();

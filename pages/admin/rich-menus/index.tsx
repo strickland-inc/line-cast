@@ -101,8 +101,7 @@ export default function RichMenusPage({ viewer, account, accountId, groups, grou
     <div className="lc-stack">
       <PageHeader
         title="リッチメニュー"
-        description="トーク画面の下に出るメニューを作り、LINE に登録して友だちに表示します。"
-        meta={<AccountScope account={account} />}
+        meta={account ? undefined : <AccountScope account={null} />}
         actions={accountId ? newButton : undefined}
       />
 

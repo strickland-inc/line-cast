@@ -31,7 +31,7 @@ export async function ensureDefaultMileageProgram(): Promise<void> {
   const now = jstNow();
   await db.run(sql`
     INSERT OR IGNORE INTO mileage_programs (id, code, name, status, created_at, updated_at)
-    VALUES (${DEFAULT_MILEAGE_PROGRAM_ID}, ${DEFAULT_MILEAGE_PROGRAM_ID}, 'Harnessマイル', 'active', ${now}, ${now})`);
+    VALUES (${DEFAULT_MILEAGE_PROGRAM_ID}, ${DEFAULT_MILEAGE_PROGRAM_ID}, 'マイル', 'active', ${now}, ${now})`);
 }
 
 export async function ensureBuiltInProgram(programId: string): Promise<void> {

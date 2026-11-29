@@ -175,7 +175,6 @@ function AffiliateBody({ token }: { token: string }) {
     <LiffMain>
       <header className="lc-liff-header">
         <h1>マイルと紹介</h1>
-        <p className="lc-liff-header__lead">あなたの活動と紹介の成果をまとめて確認できます。</p>
       </header>
       {/* 常に置く。あとから文が入ると読み上げられる */}
       <p role="status" className="lc-aff-flash">

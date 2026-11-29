@@ -201,7 +201,6 @@ export default function BookingStaffPage({ account, staff, loadError }: Props) {
       <PageHeader
         title="予約のスタッフ"
         description="予約を受けるスタッフと「指名なし」の枠です。受付時間は「シフト」で決めます。管理画面にログインする担当者は「スタッフ管理」で扱います。"
-        meta={account ? `対象のアカウント: ${account.name}` : undefined}
         actions={
           account ? (
             <Button icon="plus" onClick={() => setEditing({ mode: 'new' })}>

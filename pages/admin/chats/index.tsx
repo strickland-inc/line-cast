@@ -31,9 +31,8 @@ const statusTabs: Array<{ value: ChatStatusFilter; label: string }> = [
 ];
 
 function PollingNotice({ state, onResume }: { state: ReturnType<typeof useChatPolling>['state']; onResume: () => void }) {
-  if (state === 'running') {
-    return <p className="lc-crm-polling">新着は自動で表示します（5秒ごとに確認）。</p>;
-  }
+  // 動いているあいだは何も出さない。止まったときだけ、理由と再開のボタンを出す
+  if (state === 'running') return null;
   const reason =
     state === 'hidden'
       ? '画面が非表示のため、自動更新を一時停止中です。'
@@ -149,7 +148,7 @@ export default function ChatsPage({ account, filters, list, hasMore, thread, ver
 
   return (
     <div className="lc-stack lc-stack--sm">
-      <PageHeader title="個別チャット" meta={<p>表示中の LINE アカウント：{account.name}</p>} />
+      <PageHeader title="個別チャット" />
       <PollingNotice state={polling.state} onResume={polling.resume} />
       <div className={hasThread ? 'lc-crm-chats lc-crm-chats--open' : 'lc-crm-chats'}>
         <section className="lc-crm-chats__list" aria-labelledby="chat-list-title">

@@ -17,7 +17,7 @@ import { createTag, jobContext } from './fixtures';
 async function seedRule(values: Partial<typeof mileageRules.$inferInsert> & { id: string; eventType: string; amount: number }) {
   await testDb()
     .insert(mileagePrograms)
-    .values({ id: 'default', code: 'default', name: 'Harnessマイル', createdAt: 'x', updatedAt: 'x' })
+    .values({ id: 'default', code: 'default', name: 'マイル', createdAt: 'x', updatedAt: 'x' })
     .onConflictDoNothing();
   await testDb()
     .insert(mileageRules)

@@ -8,7 +8,7 @@ export function InboxSummary({ view }: { view: Pick<InboxView, 'total' | 'oldest
   const oldest = view.oldestWaitMinutes;
   return (
     <div className="lc-inbox-summary">
-      <StatCard label="未対応" value={view.total} unit="人" note={view.total === 0 ? '返事待ちの友だちはいません' : '最後の受信に、まだ人が返していません'} />
+      <StatCard label="未対応" value={view.total} unit="人" />
       <StatCard label="最も長い待ち時間" value={oldest === null ? '—' : formatWait(oldest)} alert={oldest !== null && oldest >= 60} note={oldest === null ? undefined : '最も古い受信からの時間'} />
       <Card title="アカウント別" headingLevel={2} className="lc-inbox-summary__accounts">
         {view.byAccount.length === 0 ? (

@@ -64,11 +64,11 @@ export default function EmergencyPage({ selectedAccount, canExecute }: Props) {
     <div className="lc-stack">
       <PageHeader
         title="緊急コントロール"
-        description="誤配信や BAN の兆候があるときに、自動で送る仕組みをまとめて止めます。対象は既定で全アカウントです。"
+        description="誤配信や BAN の兆候があるときに、自動で送る仕組みをまとめて止めます。"
       />
       <Notification type="warning" announce="none" title="この操作はすぐに実行されます">
         <p>
-          止めたものは自動では再開しません。再開するときは、一斉配信・シナリオ配信・オートメーション・自動返信ルール・リマインダの各画面で、1件ずつ有効にし直してください。
+          止めたものは自動では再開しません。再開するときは、一斉配信・シナリオ配信・オートメーション・自動返信ルール・リマインダーの各画面で、1件ずつ有効にし直してください。
         </p>
       </Notification>
       <PageNoticeBanner notice={page.notice} onDismiss={page.clearNotice} />

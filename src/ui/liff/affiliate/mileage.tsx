@@ -94,7 +94,6 @@ export function MileageOpportunities({ items }: { items: MileageOpportunity[] })
             <h2 id="aff-accounts" className="lc-liff-section__title">
               LINE アカウント登録マイル
             </h2>
-            <p className="lc-aff-muted">アカウントごとの登録状況と、マイルの反映状況</p>
             <p>
               <StatusBadge tone={registered === accountItems.length ? 'success' : 'info'}>
                 {registered}/{accountItems.length} 登録済み

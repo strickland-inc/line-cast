@@ -38,7 +38,7 @@ ${body}
 }
 
 /** PC 向け。LIFF の URL の QR を `/api/qr`（Worker の中で作る）で出す */
-export function qrPage(liffTarget: string, options: { footer?: boolean } = {}): string {
+export function qrPage(liffTarget: string): string {
   return page(
     'LINE で開く',
     `<main class="card">
@@ -46,7 +46,6 @@ export function qrPage(liffTarget: string, options: { footer?: boolean } = {}): 
 <h1>スマートフォンで QR コードを読み取ってください</h1>
 <div class="qr"><img src="/api/qr?size=240x240&amp;data=${escapeHtml(encodeURIComponent(liffTarget))}" alt="LINE を開く QR コード" width="240" height="240"></div>
 <p class="hint">LINE アプリのカメラまたは<br>スマートフォンのカメラで読み取れます</p>
-${options.footer === false ? '' : '<p class="footer">友だち追加で全機能を無料体験できます</p>'}
 </main>`,
   );
 }

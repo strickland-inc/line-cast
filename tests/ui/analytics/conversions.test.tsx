@@ -98,7 +98,7 @@ describe('画面', () => {
     const h = headings(root);
     expect(h.h1).toEqual(['コンバージョン計測']);
     expect(headingOrderOk(h.levels)).toBe(true);
-    expect(root.textContent).toContain('本店');
+    expect(root.textContent).not.toContain('本店');
     expect(root.querySelector('table')!.textContent).toContain('¥3,000');
     expect(root.textContent).toContain('¥6,000');
     expect(root.querySelector('button[aria-label="「購入」を削除"]')).not.toBeNull();

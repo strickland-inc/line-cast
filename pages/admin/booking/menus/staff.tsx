@@ -57,21 +57,14 @@ export default function MenuStaffPage(props: Props) {
       <PageHeader
         title="スタッフ割当"
         breadcrumbs={[{ label: 'メニュー', href: MENUS }, { label: 'スタッフ割当' }]}
-        description={
-          menu
-            ? `「${menu.name}」を提供するスタッフと、スタッフごとの所要時間・料金の上書きを、まとめて編集します。`
-            : 'メニューを提供するスタッフと、スタッフごとの所要時間・料金の上書きを、まとめて編集します。'
-        }
+        description={menu ? `「${menu.name}」を提供するスタッフと、スタッフごとの所要時間・料金の上書きです。` : undefined}
         meta={
           menu ? (
             <>
               基本の設定: {menu.duration_minutes}分
               {menu.buffer_after_minutes > 0 ? `（後バッファ ${menu.buffer_after_minutes}分）` : ''}、{formatYen(menu.base_price) || '0円'}
               {menu.is_active === 1 ? '' : '。このメニューは無効です（お客様の予約画面には出ません）'}
-              {props.account ? `　対象のアカウント: ${props.account.name}` : ''}
             </>
-          ) : props.account ? (
-            `対象のアカウント: ${props.account.name}`
           ) : undefined
         }
       />

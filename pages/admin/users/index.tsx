@@ -44,8 +44,8 @@ export default function UsersPage({ filters, accounts, stats, total, page, pageS
     <div className="lc-stack">
       <PageHeader
         title="ユーザー一覧"
-        description="全アカウントの友だちを、同じ人ごとに1行にまとめて表示します。サイドバーで選んだアカウントでは絞りません。"
-        meta={computedAt ? `集計日時: ${formatJstDateTime(computedAt)}（5分間は同じ集計を使います）` : undefined}
+        description="全アカウントの友だちを、同じ人ごとに1行にまとめて表示します。"
+        meta={computedAt ? `集計日時: ${formatJstDateTime(computedAt)}` : undefined}
         actions={
           <Button
             variant="secondary"

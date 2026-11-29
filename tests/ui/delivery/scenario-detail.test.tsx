@@ -196,7 +196,7 @@ describe('/admin/friend-add-settings', () => {
     const root = ssr(<FasPage {...props} />);
     expect(root.querySelectorAll('h1')).toHaveLength(1);
     expect(root.textContent).toContain('有効 0 件・新しい友だちに何も届きません');
-    expect(root.textContent).toContain('全アカ共通');
+    expect(root.textContent).toContain('全アカウント共通');
     expect(root.textContent).toContain('元のアカウント ID：deleted-account');
     void a2;
   });

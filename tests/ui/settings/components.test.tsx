@@ -29,10 +29,10 @@ describe('EmergencyResult', () => {
     );
     expect(root.querySelector('[role="alert"]')!.textContent).toContain('止められなかったものがあります');
     expect(root.textContent).not.toContain('すべて止めました');
-    expect(root.textContent).toContain('リマインダ');
+    expect(root.textContent).toContain('リマインダー');
     expect(root.textContent).toContain('r1: locked');
     const rows = [...root.querySelectorAll('tbody tr')].map((tr) => tr.querySelector('th')!.textContent);
-    expect(rows).toEqual(['シナリオ', 'リマインダ']);
+    expect(rows).toEqual(['シナリオ', 'リマインダー']);
   });
 
   it('全部止まれば成功と件数', () => {

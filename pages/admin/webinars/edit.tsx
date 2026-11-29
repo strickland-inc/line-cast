@@ -57,7 +57,7 @@ export default function EditWebinarPage(props: Props) {
     <div className="lc-stack">
       <PageHeader
         title={webinar.title}
-        breadcrumbs={[{ label: 'オートウェビナー', href: '/admin/webinars' as Href }, { label: webinar.title }]}
+        breadcrumbs={[{ label: 'ウェビナー', href: '/admin/webinars' as Href }, { label: webinar.title }]}
         meta={
           <dl className="lc-delivery-meta">
             <dt>状態</dt>

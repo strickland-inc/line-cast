@@ -35,7 +35,7 @@ export function InboxRow({ row }: { row: InboxRowView }) {
             </StatusBadge>
             {row.autoReplied && (
               <StatusBadge tone="info" icon="refresh">
-                auto返答済
+                自動返信済み
               </StatusBadge>
             )}
           </span>

@@ -67,13 +67,12 @@ function Breakdown({ m }: { m: Member }) {
   );
 }
 
-export default function ScoringPage({ overview, rules, loadFailed, q, page, pageSize, canManage, accountName }: Props) {
+export default function ScoringPage({ overview, rules, loadFailed, q, page, pageSize, canManage }: Props) {
   const router = useRouter();
   const [notice, setNotice] = useState<string | null>(null);
   const { summary, members, pagination } = overview;
   const totalPages = Math.max(1, Math.ceil(pagination.total / pageSize));
   const offset = (page - 1) * pageSize;
-  const scope = accountName ? `選択中のアカウント「${accountName}」` : 'LINE アカウント（未登録）';
 
   const columns: DataTableColumn<Member>[] = [
     { key: 'rank', header: '順位', align: 'center', cell: (m) => <span className="lc-an-num">{offset + members.indexOf(m) + 1}</span> },
@@ -134,8 +133,6 @@ export default function ScoringPage({ overview, rules, loadFailed, q, page, page
     <div className="lc-an-page">
       <PageHeader
         title="マイル"
-        description="行動が、そのまま顧客との資産になる。マイルの付与ルールを調整し、ユーザーごとの保有マイルと行動量を見る。"
-        meta={`${scope}の友だちで、同じユーザーを1人にまとめてマイルと行動量を表示しています。対象のアカウントはサイドバーで切り替えます。`}
         actions={
           <Button variant="secondary" icon="refresh" onClick={() => void router.refresh()}>
             再読み込み
