@@ -1,7 +1,7 @@
 import { friendReminderDeliveries, friendReminders, messagesLog, reminderSteps, reminders } from '@schema';
 import { eq } from 'drizzle-orm';
 import { describe, expect, it } from 'vite-plus/test';
-import { createJobContext } from '../../src/server/jobs';
+import { createJobContext } from '../../src/server/jobs/context';
 import { processReminderDeliveries, reminderStepRetryKey } from '../../src/server/reminders';
 import { call, createFriend, createLineAccount, createStaff, lineApi, monthlyLimitReply, testDb } from '../helpers';
 import { FAKE_ENV_KEY } from '../helpers/env';

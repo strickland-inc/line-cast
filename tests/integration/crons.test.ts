@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vite-plus/test';
 import tick, { cron as tickCron } from '../../crons/tick';
 import sixHourly, { cron as sixHourlyCron } from '../../crons/six-hourly';
 import { resetInsightThrottle } from '../../src/server/broadcasts';
-import { createJobContext, type JobContext } from '../../src/server/jobs';
+import { createJobContext, type JobContext } from '../../src/server/jobs/context';
 import {
   defaultSixHourlyJobs,
   defaultTickJobs,

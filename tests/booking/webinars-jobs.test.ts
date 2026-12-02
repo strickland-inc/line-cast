@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
-import { createJobContext } from '../../src/server/jobs';
+import { createJobContext } from '../../src/server/jobs/context';
 import { processWebinarFollowups, processWebinarReminders } from '../../src/server/webinars';
 import { call, createFriend, createLineAccount, lineApi, setEnv, testDb } from '../helpers';
 import { mockGoogle } from './helpers';
