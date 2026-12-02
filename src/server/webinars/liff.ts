@@ -1,6 +1,3 @@
-// LIFF の視聴画面の API（/api/liff/webinars/:slug*）。応答は封筒で包まない素の JSON。
-// 本人確認は `Authorization: Bearer <ID トークン>`（verifyLiffCaller の narrow）。401 を存在の確認より先に返す。
-// 友だちはウェビナーのアカウントの行を使う（同じプロバイダーの別アカウントの行に吸われないように）。
 import type { Context } from 'hono';
 import { env } from 'void/env';
 import { friendInAccount, verifyLiffCaller, type FriendRow } from '../booking/liff-auth';
@@ -31,9 +28,7 @@ import { signWebinarToken } from './token';
 
 const SESSION_COMMENT_LIMIT = 60;
 const TOKEN_GRACE_SECONDS = 3600;
-/** 開始からこの秒数までは、今の回も予約して途中から入れる（未予約の人に再生トークンは出さない） */
 const CURRENT_SESSION_JOIN_GRACE_SECONDS = 5 * 60;
-/** 開始前の待機ルームを開く秒数 */
 const WAITING_ROOM_SECONDS = 600;
 const UPCOMING_LIMIT = 48;
 const FUNNEL_EVENT_TYPES = new Set(['cta_impression', 'form_open', 'form_start', 'field_complete', 'submit_attempt', 'submit_success', 'submit_error']);
@@ -47,14 +42,12 @@ export interface LiffRequest {
   caller: WebinarCaller;
   body: Record<string, unknown>;
   query: (name: string) => string | undefined;
-  /** waitUntil に渡す（応答を待たせない後処理） */
   defer: (task: Promise<unknown>) => void;
 }
 
 type Result = { status: number; body: unknown };
 const reply = (body: unknown, status = 200): Result => ({ status, body });
 
-/** 本人確認 → active なウェビナー → そのアカウントの友だち。失敗は応答の形で返す */
 export async function resolveWebinarCaller(authHeader: string | undefined, slug: string): Promise<WebinarCaller | Result> {
   const lineUserId = await verifyLiffCaller(authHeader, 'narrow');
   if (!lineUserId) return reply({ error: 'unauthorized' }, 401);
@@ -65,10 +58,6 @@ export async function resolveWebinarCaller(authHeader: string | undefined, slug:
   return { webinar, friend };
 }
 
-/**
- * ルートの共通の入口。本人確認、本文の読み取り、例外の 500 `{error:'internal_error'}`。
- * consultation の2本は失敗の形が `{ok:false,error}` なので `okEnvelope` を渡す。
- */
 export async function handleLiff(
   c: Context,
   handler: (req: LiffRequest) => Promise<Result>,
@@ -105,7 +94,6 @@ export async function handleLiff(
 
 function tagInBackground(req: LiffRequest, tagId: string | null): void {
   if (!tagId) return;
-  // push の文脈は渡さない（その場では送らない）
   req.defer(attachTagAndFireSideEffects(req.caller.friend.id, tagId));
 }
 
@@ -121,20 +109,17 @@ async function playbackPayload(webinar: WebinarRow, sessionStartAt: number, exp:
   };
 }
 
-/** GET /api/liff/webinars/:slug。見逃し再生・待機ルーム・予約メニュー・ライブの4つの形 */
 export async function getViewerState(req: LiffRequest): Promise<Result> {
   const { webinar, friend } = req.caller;
   const now = nowEpoch();
   const rules = parseScheduleRules(webinar.schedule_json);
   const session = resolveSession(rules, webinar.duration_seconds, now);
 
-  // 予約のあとに送る専用リンクは sessionStartAt を持つ。その回の本人の予約があるときだけ使う
   const raw = req.query('sessionStartAt');
   const requested = raw === undefined ? null : Number(raw);
   const admission =
     requested !== null && Number.isInteger(requested) && requested > 0 ? await getRegistration(webinar.id, friend.id, requested) : null;
 
-  // (a) 見逃し再生: 予約済みの回が終わっていれば、先頭から再生する
   if (admission && requested !== null && now >= requested + webinar.duration_seconds) {
     await upsertViewer(webinar.id, friend.id, requested);
     tagInBackground(req, webinar.tag_on_attend);
@@ -159,7 +144,6 @@ export async function getViewerState(req: LiffRequest): Promise<Result> {
   if (!session.live) {
     const reg = await getUpcomingRegistration(webinar.id, friend.id, now);
     const next = session.nextSessionAt;
-    // (b) 待機ルーム: 次の回を予約していて、開始 10 分前を過ぎた
     if (next !== null && next - now <= WAITING_ROOM_SECONDS && reg?.session_start_at === next) {
       const comments = await listComments(webinar.id);
       return reply({
@@ -171,7 +155,6 @@ export async function getViewerState(req: LiffRequest): Promise<Result> {
         comments: comments.map((cm) => serializeComment(cm, false)),
       });
     }
-    // (c) 予約メニュー
     const upcoming = upcomingSessions(rules, webinar.duration_seconds, now, UPCOMING_LIMIT);
     if (!reg && upcoming.length > 0) await recordPickerOpen(webinar.id, friend.id);
     return reply({ live: false, title: webinar.title, nextSessionAt: next, upcoming, registeredSessionAt: reg?.session_start_at ?? null });
@@ -184,7 +167,6 @@ export async function getViewerState(req: LiffRequest): Promise<Result> {
   const withinGrace = (session.offsetSeconds ?? Infinity) <= CURRENT_SESSION_JOIN_GRACE_SECONDS;
   const liveUpcoming = upcomingSessions(rules, webinar.duration_seconds, now, UPCOMING_LIMIT);
 
-  // (d) ライブ中で今の回を予約していない: 再生トークンを出さず、予約メニュー（開始 5 分以内なら今の回も）
   if (!currentReg) {
     const bookable = withinGrace ? [session.sessionStartAt!, ...liveUpcoming].slice(0, UPCOMING_LIMIT) : liveUpcoming;
     if (!liveReg && bookable.length > 0) await recordPickerOpen(webinar.id, friend.id);
@@ -197,7 +179,6 @@ export async function getViewerState(req: LiffRequest): Promise<Result> {
     });
   }
 
-  // (e) ライブ
   await upsertViewer(webinar.id, friend.id, session.sessionStartAt!);
   tagInBackground(req, webinar.tag_on_attend);
   const playback = await playbackPayload(
@@ -221,7 +202,6 @@ export async function getViewerState(req: LiffRequest): Promise<Result> {
   });
 }
 
-/** POST …/heartbeat。sessionStartAt が本当の回かは確かめない */
 export async function heartbeat(req: LiffRequest): Promise<Result> {
   const { webinar, friend } = req.caller;
   const sessionStartAt = Number(req.body.sessionStartAt);
@@ -242,7 +222,6 @@ export async function heartbeat(req: LiffRequest): Promise<Result> {
   return reply({ ok: true });
 }
 
-/** POST …/comments。今の回（ライブ中）か、待機ルームの次の回にだけ。1人1回 60 件まで */
 export async function postComment(req: LiffRequest): Promise<Result> {
   const { webinar, friend } = req.caller;
   const sessionStartAt = Number(req.body.sessionStartAt);
@@ -251,7 +230,6 @@ export async function postComment(req: LiffRequest): Promise<Result> {
   if (!Number.isFinite(sessionStartAt) || !Number.isFinite(atSeconds) || atSeconds < COMMENT_MIN_AT_SECONDS || !text || text.length > COMMENT_MAX) {
     return reply({ error: 'invalid_body' }, 422);
   }
-  // 申告の sessionStartAt を信じず、サーバーで今の回を計算し直す
   const now = nowEpoch();
   const session = resolveSession(parseScheduleRules(webinar.schedule_json), webinar.duration_seconds, now);
   if (session.live) {
@@ -267,7 +245,6 @@ export async function postComment(req: LiffRequest): Promise<Result> {
   return reply({ ok: true });
 }
 
-/** POST …/register。スケジュール上の未来の回か、開始 5 分以内の今の回だけ。新しく入ったときだけ受付確認を送る */
 export async function register(req: LiffRequest): Promise<Result> {
   const { webinar, friend } = req.caller;
   const sessionStartAt = Number(req.body.sessionStartAt);
@@ -285,7 +262,6 @@ export async function register(req: LiffRequest): Promise<Result> {
   return reply({ ok: true, sessionStartAt, created });
 }
 
-/** POST …/cta-click。予約しているかは確かめない */
 export async function ctaClick(req: LiffRequest): Promise<Result> {
   const { webinar, friend } = req.caller;
   const sessionStartAt = Number(req.body.sessionStartAt);
@@ -299,7 +275,6 @@ export async function ctaClick(req: LiffRequest): Promise<Result> {
   return reply({ ok: true });
 }
 
-/** POST …/funnel-event。予約した回だけ */
 export async function funnelEvent(req: LiffRequest): Promise<Result> {
   const { webinar, friend } = req.caller;
   const b = req.body;

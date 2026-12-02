@@ -1,9 +1,3 @@
-// Stripe の webhook と受信の記録。
-//
-// - env の STRIPE_WEBHOOK_SECRET が無ければ 401（署名を見ずに受けない）
-// - 署名のタイムスタンプが前後5分を過ぎたら 401。比較は時間一定。`v1` が複数あればどれか1つが合えば通す
-// - 副作用が途中で失敗したら記録を消して 500 を返す（記録が残ると Stripe の再送が重複扱いになり、副作用が失われる）
-// - metadata.line_friend_id の友だちが居なければ、友だちなしで記録し副作用は起こさない（外部キーの誤りで 500 を返し続けない）
 import { stripeEvents, tags } from '@schema';
 import { db, desc, eq } from 'void/db';
 import { env } from 'void/env';
@@ -42,7 +36,6 @@ export function serializeStripeEvent(row: StripeEventRow) {
   };
 }
 
-/** friendId と eventType を両方渡すと friendId だけで絞る */
 export async function listStripeEvents(opts: { friendId?: string; eventType?: string; limit: number }) {
   const where = opts.friendId
     ? eq(stripeEvents.friendId, opts.friendId)
@@ -53,7 +46,6 @@ export async function listStripeEvents(opts: { friendId?: string; eventType?: st
   return rows.map(serializeStripeEvent);
 }
 
-/** `Stripe-Signature: t=<秒>,v1=<16進>[,v1=…]` を確かめる */
 export async function verifyStripeSignature(input: {
   secret: string;
   rawBody: string;
@@ -114,7 +106,6 @@ export type StripeWebhookResult =
   | { alreadyProcessed: true }
   | { alreadyProcessed: false; event: { id: string; stripeEventId: string; eventType: string; processedAt: string } };
 
-/** 署名を確かめ、記録し、決済の副作用を起こす */
 export async function handleStripeWebhook(rawBody: string, signatureHeader: string | undefined): Promise<StripeWebhookResult> {
   const secret = env.STRIPE_WEBHOOK_SECRET?.trim();
   if (!secret || !(await verifyStripeSignature({ secret, rawBody, header: signatureHeader }))) {
@@ -126,7 +117,6 @@ export async function handleStripeWebhook(rawBody: string, signatureHeader: stri
   const friend = requestedFriendId ? await getFriendById(requestedFriendId) : null;
   const friendId = friend?.id ?? null;
 
-  // 同じ event id の再送は UNIQUE(stripe_event_id) で止める（同時に来ても1回だけ処理する）
   const processedAt = jstNow();
   const [row] = await db
     .insert(stripeEvents)
@@ -147,7 +137,6 @@ export async function handleStripeWebhook(rawBody: string, signatureHeader: stri
   try {
     if (friendId) await runSideEffects(body, friendId, row.processedAt);
   } catch (error) {
-    // 記録を消し、Stripe の再送で処理し直せるようにする
     await db.delete(stripeEvents).where(eq(stripeEvents.id, row.id));
     throw error;
   }
@@ -162,7 +151,6 @@ async function runSideEffects(body: StripeEventBody, friendId: string, processed
   if (body.type === 'payment_intent.succeeded') {
     await applyScoring(friendId, 'purchase');
     const productId = obj.metadata?.product_id;
-    // タグは名前で探して有れば付ける（作らない）。tag_added のシナリオは起こさない
     if (productId) {
       const tagId = await tagIdByName(`purchased_${productId}`);
       if (tagId) await addTagToFriend(friendId, tagId);

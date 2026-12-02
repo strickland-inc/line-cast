@@ -1,4 +1,3 @@
-// POST /api/reminders/:id/steps（ステップを足す。owner・admin）
 import { defineHandler } from 'void';
 import { requireRole } from '../../../../../src/server/auth';
 import { ok } from '../../../../../src/server/http';

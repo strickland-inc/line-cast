@@ -1,5 +1,3 @@
-// 自前の送信量の上限（env の QUOTA_*）。
-// 未設定か不正なら制限しない。止めるのは一斉配信とシナリオだけで、1:1 の push と reply は止めない。
 import { db, sql } from 'void/db';
 import { env } from 'void/env';
 
@@ -27,7 +25,6 @@ export function quotaEnabled(config: QuotaConfig = quotaConfig()): boolean {
   return config.friendsMax > 0 || config.monthlyMessagesMax > 0;
 }
 
-/** 今月の初め（JST）。messages_log.created_at と比べるので `+09:00` を付けない */
 export function monthStartJst(now: Date = new Date()): string {
   return new Date(now.getTime() + 9 * 3600_000).toISOString().slice(0, 7) + '-01T00:00:00.000';
 }
@@ -35,15 +32,10 @@ export function monthStartJst(now: Date = new Date()): string {
 export interface QuotaUsage {
   friends: { used: number; max: number };
   monthlyMessages: { used: number; max: number };
-  /** 友だち数は上限を「超えたら」、月間は「達したら」超過 */
   exceeded: boolean;
   noticeUrl: string | null;
 }
 
-/**
- * 使用量。月間は今月の outgoing のうち delivery_type が NULL か push の行と、
- * `target_type='all'` で LINE の broadcast API を使った配信の success_count の合計。
- */
 export async function getQuotaUsage(now: Date = new Date(), config: QuotaConfig = quotaConfig()): Promise<QuotaUsage> {
   let friendsUsed = 0;
   let monthlyUsed = 0;
@@ -72,7 +64,6 @@ export async function getQuotaUsage(now: Date = new Date(), config: QuotaConfig 
   };
 }
 
-/** `estimate` 通を足すと月間上限を越えるか。見込みが無い（null）か 0 なら止めない */
 export function wouldExceedMonthlyQuota(usage: QuotaUsage, estimate: number | null): boolean {
   return (
     usage.monthlyMessages.max > 0 &&

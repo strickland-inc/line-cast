@@ -1,6 +1,3 @@
-// /admin/auto-replies。キーワードの自動返信ルールの一覧（選択中のアカウントと全アカウント共通）、作成、編集、削除。
-// 作成・変更・削除は owner・admin だけ。
-// 新しいルールを全アカウント共通にもできる。画像の URL は https に限る。
 import { defineHandler, defineHead, type InferProps } from 'void';
 import { ValidationError } from 'void/handler';
 import { z } from 'zod';
@@ -67,7 +64,6 @@ function isHttpsUrl(value: string): boolean {
   }
 }
 
-/** 返信方法ごとに、保存する responseType・responseContent・templateId を決める。誤りは欄ごとの文で返す */
 async function resolveReply(body: SaveBody): Promise<{ responseType: string; responseContent: string; templateId: string | null }> {
   switch (body.mode) {
     case 'silent':
@@ -76,7 +72,6 @@ async function resolveReply(body: SaveBody): Promise<{ responseType: string; res
       if (!body.templateId) throw new ValidationError({ templateId: 'テンプレートを選んでください' });
       const template = await getTemplateById(body.templateId);
       if (!template) throw new ValidationError({ templateId: 'テンプレートが見つかりません。選び直してください' });
-      // テンプレートの型と本文を写して保存する（テンプレートを消しても返信が空にならない）
       return { responseType: template.messageType, responseContent: template.messageContent, templateId: template.id };
     }
     case 'text': {
@@ -136,7 +131,6 @@ export const actions = {
       await translateErrors(async () => {
         if (body.id) {
           const existing = await getAutoReplyById(body.id);
-          // 編集で「このアカウントだけ」を選んだまま開いたルールは、元のアカウントを保つ（別のアカウントを選んでいても移さない）
           if (existing && body.scope === 'account' && existing.lineAccountId) lineAccountId = existing.lineAccountId;
           await updateAutoReply(body.id, {
             keyword: body.keyword,

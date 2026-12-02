@@ -1,6 +1,3 @@
-// /api/forms/:id
-// GET: 任意認証。staff なら管理用の全項目、無ければ LIFF 用の公開形（webhook は origin だけ）
-// PUT: 送られた項目だけを更新。DELETE: ウェビナーの CTA ごと消す
 import { defineHandler } from 'void';
 import { optionalStaff } from '../../../../src/server/auth';
 import {

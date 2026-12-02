@@ -1,4 +1,3 @@
-// 1件のメッセージの中身。text は改行を保って出し、画像・スタンプ・Flex などは種別が分かる形にする。
 import { messagePreview } from './format';
 
 function parse(content: string): Record<string, unknown> | null {

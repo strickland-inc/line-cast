@@ -1,4 +1,3 @@
-// POST /api/forms/:id/partial（公開。LIFF の ID トークンで本人を確かめ、途中の回答を metadata に保存する）
 import { defineHandler } from 'void';
 import { savePartialAnswers } from '../../../../src/server/forms';
 import { fail } from '../../../../src/server/http';

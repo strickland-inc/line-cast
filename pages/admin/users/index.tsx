@@ -1,4 +1,3 @@
-// /admin/users。アカウントをまたいだ同じ人を1行にまとめ、重複の量と各人の X・メール・電話を見る。読み取り専用。
 import '../../../src/styles/pages/settings.css';
 import { useRouter } from '@void/react';
 import { useState, type FormEvent } from 'react';
@@ -34,7 +33,6 @@ export default function UsersPage({ filters, accounts, stats, total, page, pageS
   const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const to = Math.min(total, page * pageSize);
 
-  // 条件を変えたら1ページ目に戻す
   const submit = (event: FormEvent) => {
     event.preventDefault();
     void router.visit(usersHref({ q: q.trim(), onlyDups, account }, 1) as never);

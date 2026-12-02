@@ -181,7 +181,6 @@ describe('POST /api/webhooks/incoming/:id/receive', () => {
     expect(replay.json()).toEqual({ success: true, data: { received: true, source: 'shopify', duplicate: true } });
     expect(calls).toHaveLength(1);
 
-    // 別の本文は別の署名なので通る。古い形でも署名が違えば 401
     const other = JSON.stringify({ order: 3 });
     const otherRes = await call('POST', `/api/webhooks/incoming/${hook.id}/receive`, {
       body: other,

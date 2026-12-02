@@ -1,8 +1,3 @@
-// 旧来の Google カレンダー連携（/api/integrations/google-calendar/*、calendar_bookings）。
-// サロン予約とは別の系統。Google が失敗しても D1 だけで続ける（fail open）。
-// - トークンは暗号化して保存する（connections.ts の sealToken）
-// - slots の D1 の予約の絞り込みは JST で行う。日付に時差を付けずに比べると、JST の午前の予約が漏れる
-// - 状態の値を確かめて 400 にする（CHECK 違反を 500 にしない）
 import { calendarBookings, googleCalendarConnections } from '@schema';
 import type { Context } from 'hono';
 import { asc, db, desc, eq, sql } from 'void/db';
@@ -12,7 +7,6 @@ import type { GoogleCalendarClient } from './google';
 
 export type CalendarBookingRow = typeof calendarBookings.$inferSelect;
 
-/** 本文を JSON のオブジェクトとして読む。読めなければ空のオブジェクト（必須の検査で 400 にする） */
 export async function readJsonObject(c: Context): Promise<Record<string, unknown>> {
   const body: unknown = await c.req.json().catch(() => null);
   return body && typeof body === 'object' && !Array.isArray(body) ? (body as Record<string, unknown>) : {};
@@ -48,7 +42,6 @@ export interface CreateConnectionInput {
   apiKey?: string | null;
 }
 
-/** 接続を登録する。トークンは暗号化して書く（鍵が無ければ TokenEncryptionUnavailableError） */
 export async function createConnection(input: CreateConnectionInput): Promise<ConnectionRow> {
   const id = crypto.randomUUID();
   const now = jstNow();
@@ -57,7 +50,6 @@ export async function createConnection(input: CreateConnectionInput): Promise<Co
     calendarId: input.calendarId,
     lineAccountId: input.lineAccountId ?? null,
     staffId: input.staffId ?? null,
-    // authType を省いたときは NOT NULL で落ちないよう、列の既定値 api_key に揃える
     authType: input.authType ?? 'api_key',
     accessToken: await sealToken(input.accessToken),
     refreshToken: await sealToken(input.refreshToken),
@@ -68,12 +60,10 @@ export async function createConnection(input: CreateConnectionInput): Promise<Co
   return (await getConnection(id))!;
 }
 
-/** 物理削除。calendar_bookings は外部キーの CASCADE で消える。無くても成功 */
 export async function deleteConnection(id: string): Promise<void> {
   await db.delete(googleCalendarConnections).where(eq(googleCalendarConnections.id, id));
 }
 
-/** 保存されたトークンで Calendar のクライアントを作る。使えるトークンが無ければ null */
 async function legacyClient(row: ConnectionRow): Promise<GoogleCalendarClient | null> {
   const usable =
     Boolean(row.accessToken) || row.authType === 'service_account' || (row.authType === 'oauth' && Boolean(row.refreshToken));
@@ -106,7 +96,6 @@ export function serializeBooking(b: CalendarBookingRow, withMetadata: boolean) {
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
-/** 1日の枠と空き。D1 の予約と、トークンがあれば Google の予定（失敗は無視）を重ねる */
 export async function computeLegacySlots(row: ConnectionRow, q: SlotQuery): Promise<Array<{ startAt: string; endAt: string; available: boolean }>> {
   const dayStart = new Date(`${q.date}T${pad(q.startHour)}:00:00+09:00`);
   const dayEnd = new Date(`${q.date}T${pad(q.endHour)}:00:00+09:00`);
@@ -160,7 +149,6 @@ export interface CreateLegacyBookingInput {
   metadata?: Record<string, unknown>;
 }
 
-/** 予約を作り、トークンがあれば Google に予定を作る（失敗しても予約は残す） */
 export async function createLegacyBooking(input: CreateLegacyBookingInput): Promise<CalendarBookingRow> {
   const id = crypto.randomUUID();
   const now = jstNow();
@@ -195,7 +183,6 @@ export async function createLegacyBooking(input: CreateLegacyBookingInput): Prom
 export const LEGACY_BOOKING_STATUSES = ['confirmed', 'cancelled', 'completed'] as const;
 export type LegacyBookingStatus = (typeof LEGACY_BOOKING_STATUSES)[number];
 
-/** 状態を変える。cancelled なら Google の予定を消す（失敗は無視）。行が無くても成功 */
 export async function updateLegacyBookingStatus(id: string, status: LegacyBookingStatus): Promise<void> {
   if (status === 'cancelled') {
     const [booking] = await db.select().from(calendarBookings).where(eq(calendarBookings.id, id)).limit(1);

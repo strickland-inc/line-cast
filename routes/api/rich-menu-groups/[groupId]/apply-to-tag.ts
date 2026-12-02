@@ -1,5 +1,3 @@
-// POST /api/rich-menu-groups/:groupId/apply-to-tag。タグの友だちへ一括で割り当てるか、全員の既定にする。
-// 友だちの一括操作なので owner と admin だけ。
 import { defineHandler } from 'void';
 import { requireRole } from '../../../../src/server/auth';
 import { fail, ok } from '../../../../src/server/http';

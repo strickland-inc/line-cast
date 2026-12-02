@@ -1,5 +1,3 @@
-// イベントバスの第1段: スコアリング。種類の合う有効な scoring_rules をすべて足す。
-// friends/score は読み込むと bus.ts の setScoreReader を呼ぶので、第2段に渡す今のスコアもここで決まる。
 import { applyScoring } from '../../friends/score';
 import type { EventHandler } from '../bus';
 

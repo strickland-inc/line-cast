@@ -15,37 +15,24 @@ export interface SortState {
 export interface DataTableColumn<Row> {
   key: string;
   header: ReactNode;
-  /** Cell content. Defaults to `String(row[key])`. */
   cell?: (row: Row) => ReactNode;
   sortable?: boolean;
   align?: 'start' | 'end' | 'center';
-  /** CSS width such as `12rem` or `20%`. */
   width?: string;
-  /** Render this column's cells as `<th scope="row">` (the row's name). */
   rowHeader?: boolean;
 }
 
 export interface DataTableProps<Row> {
-  /** Table name, read out by screen readers. Required. */
   caption: ReactNode;
-  /** Hide the caption visually (keep it for screen readers). */
   hideCaption?: boolean;
   columns: DataTableColumn<Row>[];
   rows: Row[];
   rowKey: (row: Row) => string;
-  /** Current sort, used for `aria-sort` and the sort icons. */
   sort?: SortState;
-  /**
-   * URL for sorting by a column, for server-side sorting through the loader
-   * (preferred: the sort lives in the URL). Return the next direction's URL.
-   */
   sortHref?: (key: string, direction: SortDirection) => Href;
-  /** Client-side alternative to `sortHref`. */
   onSortChange?: (sort: SortState) => void;
-  /** Shown in a single row when `rows` is empty. */
   empty?: ReactNode;
   dense?: boolean;
-  /** Extra attributes per row (e.g. a selected state). */
   rowClassName?: (row: Row) => string | undefined;
   className?: string;
 }
@@ -60,11 +47,6 @@ const sortText: Record<SortDirection, string> = {
   descending: '降順',
 };
 
-/**
- * Data table following the DADS table: caption, column headers with
- * `scope="col"`, `aria-sort` on the sorted column, and an empty row.
- * Wide tables scroll inside a focusable region so keyboard users can scroll.
- */
 export function DataTable<Row>({
   caption,
   hideCaption,

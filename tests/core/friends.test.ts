@@ -49,7 +49,6 @@ describe('follow と unfollow', () => {
     expect(back).toMatchObject({ displayName: 'B', isFollowing: 1, firstFollowedAt: first.firstFollowedAt, unfollowCount: 1 });
     expect(back.currentFollowStartedAt).not.toBe(first.currentFollowStartedAt);
 
-    // 追従中の follow（webhook の再送など）は追従開始を変えない
     const { friend: again } = await recordFollow({ lineUserId: LINE_USER, displayName: 'B' });
     expect(again.currentFollowStartedAt).toBe(back.currentFollowStartedAt);
   });

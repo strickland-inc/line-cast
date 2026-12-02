@@ -1,4 +1,3 @@
-// /admin/events/new のサーバー側。イベントを作り、編集画面（予約枠と公開設定）へ移る。役割は全員。
 import { defineHandler, defineHead, type InferProps } from 'void';
 import type { Href } from 'void/routes';
 import { requirePageStaff } from '../../../src/server/auth/page';
@@ -21,7 +20,6 @@ export const actions = {
     const staff = await requirePageStaff(c);
     const account = await selectedAccountSummary(c);
     if (!account) failAction(400, EVENT_ERROR_MESSAGES.account_id_required!);
-    // 作成の時点では公開しない（予約枠を作る前に友だちに見えないように下書きで作る）
     const result = await invokeAdminHandler<{ id: string }>(c, createEvent, {
       method: 'POST',
       pattern: '/events',

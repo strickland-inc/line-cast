@@ -1,5 +1,3 @@
-// イベント予約の通知。pushToFriend（sendAndLog）で送り、messages_log に source='event_booking' で残す。
-// 送信元は予約の line_account_id のアカウント。
 import { db, sql } from 'void/db';
 import { pushToFriend } from '../../booking/push';
 import { startsAtJst } from './shared';
@@ -19,9 +17,7 @@ export interface EventNotificationContext {
   venueName?: string | null;
   venueUrl?: string | null;
   hoursBefore?: number;
-  /** 確定の通知の末尾に足す文 */
   confirmationExtra?: string | null;
-  /** リマインダの末尾に足す文 */
   reminderExtra?: string | null;
 }
 
@@ -54,7 +50,6 @@ export function renderEventNotificationText(kind: EventNotificationKind, ctx: Ev
   }
 }
 
-/** 予約の友だちへ通知する。失敗はログだけ残して握りつぶす（予約の処理を止めない） */
 export async function notifyBookingFriend(bookingId: string, kind: EventNotificationKind): Promise<void> {
   try {
     const row = await db.get<{

@@ -1,9 +1,5 @@
 import type { SVGProps } from 'react';
 
-/**
- * Inline SVG icons (24px grid, `currentColor`). No icon font.
- * Paths are drawn in the Material Symbols style that DADS icons follow.
- */
 const paths = {
   menu: 'M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z',
   close: 'M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
@@ -49,12 +45,7 @@ export const iconNames = Object.keys(paths) as IconName[];
 
 export interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'name'> {
   name: IconName;
-  /** Pixel size of the square icon. Defaults to 24. */
   size?: number;
-  /**
-   * Accessible name. Omit for decorative icons next to visible text
-   * (the icon is then hidden from assistive technology).
-   */
   label?: string;
 }
 

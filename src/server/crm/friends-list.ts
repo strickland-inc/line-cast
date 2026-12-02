@@ -1,4 +1,3 @@
-// `GET /api/friends`（MCP と SDK が呼ぶ）、`/count`、`/ref-stats`。
 import { db } from 'void/db';
 import { serializeFriend, type FriendRow } from '../friends/friends';
 import { pageEnvelope } from '../http';
@@ -15,14 +14,9 @@ export interface FriendListQuery {
   includeChatStatus: boolean;
   sort: 'recent' | 'oldest';
   unhandledOnly: boolean;
-  /** `metadata.<key>=<value>` の組 */
   metadata: Array<[string, string]>;
 }
 
-/**
- * query を読む。limit・offset は Number() のまま読む（line-harness-oss と同じ。検査なし）。
- * ただし数でない値は SQL に NaN を渡さないよう既定値にする。
- */
 export function readFriendListQuery(url: URL): FriendListQuery {
   const q = url.searchParams;
   const num = (name: string, fallback: number) => {
@@ -48,12 +42,10 @@ export function readFriendListQuery(url: URL): FriendListQuery {
   };
 }
 
-/** 友だちごとの最新の chats の status。行が無ければ resolved（/api/chats の一覧と同じ） */
 const LATEST_CHAT_STATUS = `COALESCE((SELECT status FROM chats c WHERE c.friend_id = f.id ORDER BY c.created_at DESC LIMIT 1), 'resolved')`;
 
 type FriendSqlRow = Record<string, unknown> & { id: string };
 
-/** 生の行（snake_case）を Drizzle の行の形に直す */
 function toFriendRow(r: FriendSqlRow): FriendRow {
   return {
     id: r.id,
@@ -105,7 +97,6 @@ export async function listFriends(query: FriendListQuery) {
   const direction = query.sort === 'oldest' ? 'ASC' : 'DESC';
   let rows: FriendSqlRow[];
   if (query.search) {
-    // 完全一致（大小無視）→ 前方一致 → 語頭（半角・全角スペースの後）→ 部分一致、同順位は作成日時
     const s = query.search;
     rows = await db.all<FriendSqlRow>(
       rawSql(
@@ -163,7 +154,6 @@ export async function listFriends(query: FriendListQuery) {
   return pageEnvelope(items, total, { limit: query.limit, offset: query.offset });
 }
 
-/** 一覧の1ページ分の、最新の受信・最新の送信（test を除く）・進行中のシナリオ */
 async function chatStatusDetails(ids: string[]) {
   const incoming = new Map<string, { content: string; message_type: string; created_at: string }>();
   const outgoing = new Map<string, string>();
@@ -208,7 +198,6 @@ async function chatStatusDetails(ids: string[]) {
   return { incoming, outgoing, scenario };
 }
 
-/** `lineAccountId` があればそのアカウントのフォロー中だけ、無ければブロック済みも含む全行 */
 export async function countFriends(lineAccountId?: string): Promise<number> {
   const [row] = lineAccountId
     ? await db.all<{ count: number }>(
@@ -218,7 +207,6 @@ export async function countFriends(lineAccountId?: string): Promise<number> {
   return row?.count ?? 0;
 }
 
-/** 流入コード別の友だち数（is_following を見ない） */
 export async function refStats(lineAccountId?: string) {
   const where = lineAccountId ? 'WHERE line_account_id = ? AND ref_code IS NOT NULL' : 'WHERE ref_code IS NOT NULL';
   const binds = lineAccountId ? [lineAccountId] : [];

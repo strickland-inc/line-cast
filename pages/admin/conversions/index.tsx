@@ -1,4 +1,3 @@
-// /admin/conversions。CV ポイントの定義と、ポイントごとの CV 数・売上。
 import '../../../src/styles/pages/analytics.css';
 import { useRouter } from '@void/react';
 import { useState, type FormEvent } from 'react';

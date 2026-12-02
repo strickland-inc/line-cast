@@ -1,4 +1,3 @@
-// /admin/rich-menus/new。名前、トーク画面下の文言、初期表示、テンプレートを決め、下書きを作って編集へ移る。
 import { defineHandler, defineHead, type InferProps } from 'void';
 import type { Href } from 'void/routes';
 import { requirePageStaff } from '../../../src/server/auth/page';

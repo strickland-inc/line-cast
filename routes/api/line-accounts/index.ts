@@ -1,5 +1,3 @@
-// GET /api/line-accounts（一覧。LINE のプロフィールと集計つき、秘密なし）
-// POST /api/line-accounts（owner。登録。応答だけ秘密を平文で返す。メインプールへ自動で入れる）
 import { defineHandler } from 'void';
 import {
   createLineAccount,

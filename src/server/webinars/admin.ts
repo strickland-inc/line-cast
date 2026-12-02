@@ -1,5 +1,3 @@
-// 管理 API（/api/webinars*）の処理。失敗は ApiError で投げ、middleware/02.api-errors.ts が
-// `{ success: false, error }` に変える。エラーの文は line-harness-oss と同じ符号（`invalid_slug` など。既存の画面が読む）。
 import { db, sql } from 'void/db';
 import { ApiError } from '../http';
 import {
@@ -81,7 +79,6 @@ export async function requireWebinar(id: string): Promise<WebinarRow> {
 type Body = Record<string, unknown>;
 const isString = (v: unknown): v is string => typeof v === 'string';
 
-/** body を作成・更新の入力にする。不正なら 400 */
 function validateWebinarBody(body: Body, requireCore: boolean): WebinarWriteInput {
   const title = body.title;
   const slug = body.slug;
@@ -157,7 +154,6 @@ export async function deleteWebinar(id: string): Promise<void> {
   await deleteWebinarRow(id);
 }
 
-/** 台本のコメントを丸ごと置き換える。1件でも不正なら何も書かない */
 export async function putComments(id: string, body: Body): Promise<{ count: number }> {
   await requireWebinar(id);
   if (!Array.isArray(body.comments)) throw new ApiError(400, 'comments_required');
@@ -166,7 +162,6 @@ export async function putComments(id: string, body: Body): Promise<{ count: numb
     const atSeconds = Math.floor(Number(raw?.atSeconds));
     const authorName = isString(raw?.authorName) ? raw.authorName.trim() : '';
     const text = isString(raw?.body) ? raw.body.trim() : '';
-    // 負の atSeconds は開始前（待機ルーム）のコメント。-1 時間まで
     if (
       !Number.isFinite(atSeconds) || atSeconds < COMMENT_MIN_AT_SECONDS ||
       !authorName || authorName.length > 50 || !text || text.length > COMMENT_MAX
@@ -178,7 +173,6 @@ export async function putComments(id: string, body: Body): Promise<{ count: numb
   return { count: await replaceComments(id, cleaned) };
 }
 
-/** CTA を丸ごと置き換える。form は実在して有効なフォーム、url は http(s) が要る */
 export async function putCtas(id: string, body: Body): Promise<{ count: number }> {
   await requireWebinar(id);
   if (!Array.isArray(body.ctas)) throw new ApiError(400, 'ctas_required');

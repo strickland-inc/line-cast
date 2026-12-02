@@ -1,6 +1,3 @@
-// UI テストのための DOM。vitest の environment を happy-dom にすると tests/helpers/setup.ts
-// （import.meta.url を file: として読む）が壊れるので、node のまま happy-dom の window を globalThis に載せる。
-// react-dom が読み込まれる前に効かせるため、tests/ui/dom.tsx の先頭で import する。
 import { Window } from 'happy-dom';
 
 const win = new Window({ url: 'http://localhost/' });

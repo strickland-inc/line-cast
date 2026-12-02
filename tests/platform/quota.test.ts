@@ -21,7 +21,6 @@ describe('quotaConfig', () => {
   });
 
   it('月初は JST で数える', () => {
-    // UTC 2026-11-30T16:00 は JST 2026-12-01T01:00
     expect(monthStartJst(new Date('2026-11-30T16:00:00Z'))).toBe('2026-12-01T00:00:00.000');
   });
 
@@ -160,7 +159,6 @@ describe('notifyQuotaAlert', () => {
   it('webhook が届かなければ webhook の行は failed。例外は投げない', async () => {
     await testDb().insert(notificationRules).values({ id: 'rule-1', name: 'q', eventType: 'quota_alert', channels: '["webhook"]' });
     await testDb().insert(outgoingWebhooks).values({ id: 'wh-1', name: 'x', url: 'https://hooks.example.test/q', eventTypes: '["*"]' });
-    // テストの fetch は LINE 以外のホストで例外になる
     expect(await notifyQuotaAlert({ lineAccountId: 'a', shortfall, source: 'upstream-429' })).toBe(true);
     const rows = await testDb().select().from(notifications);
     expect(Object.fromEntries(rows.map((r) => [r.channel, r.status]))).toEqual({ dashboard: 'sent', webhook: 'failed' });

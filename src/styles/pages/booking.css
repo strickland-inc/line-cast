@@ -1,7 +1,3 @@
-/* 予約とイベントの画面（pages/admin/booking・events、src/ui/booking）。値は tokens.css の変数だけを使う。 */
-
-/* ─── 共通の部品 ─────────────────────────────────────────── */
-
 .lc-copy__row {
   display: flex;
   flex-wrap: wrap;
@@ -23,9 +19,6 @@
   color: var(--lc-color-text-muted);
 }
 
-/* ─── 予約管理 /admin/booking ─────────────────────────────────────────── */
-
-/* 数値の欄を横に並べる（狭い画面では折り返す） */
 .lc-booking-fields {
   display: flex;
   flex-wrap: wrap;
@@ -39,12 +32,10 @@
   align-items: flex-start;
 }
 
-/* 空のときも live region は残す（display: none にすると読み上げられない）。高さだけ消す */
 .lc-copy-button .lc-copy__status:empty {
   min-block-size: 0;
 }
 
-/* 予約管理の絞り込み（期間・状態・並び順）。選択中は文字の太さと塗りで示し、aria-current でも伝える */
 .lc-booking-filters {
   display: flex;
   flex-direction: column;
@@ -169,10 +160,6 @@
 .lc-booking-confirm dd {
   margin: 0;
 }
-
-/* ─── 予約の各画面（bookings・staff・shifts）は上に足す ─── */
-
-/* ─── イベント予約 /admin/events ─────────────────────────────────────────── */
 
 .lc-event-grid {
   display: grid;

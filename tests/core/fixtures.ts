@@ -1,4 +1,3 @@
-// tests/core の共通のデータ作り。tests/helpers の factories に無いもの（タグ、シナリオ、ステップ、テンプレート）。
 import { friendScenarios, messagesLog, scenarioSteps, scenarios, tags, templates } from '@schema';
 import { asc, eq } from 'void/db';
 import { createJobContext, type JobContext } from '../../src/server/jobs/context';
@@ -62,7 +61,6 @@ export async function outgoingLogs(friendId?: string) {
   return rows.filter((r) => r.direction === 'outgoing' && (!friendId || r.friendId === friendId));
 }
 
-/** 待たないジョブの文脈 */
 export async function jobContext(now: Date = new Date()): Promise<JobContext> {
   const logged: unknown[] = [];
   const logger = {

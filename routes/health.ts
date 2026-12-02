@@ -1,4 +1,3 @@
-// GET /health。稼働確認。何も読まない
 import { defineHandler } from 'void';
 import { ok } from '../src/server/http';
 

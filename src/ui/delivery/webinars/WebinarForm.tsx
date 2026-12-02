@@ -1,5 +1,3 @@
-// ウェビナーの設定フォーム。新規作成（/admin/webinars/new）と編集の「配信設定」タブで同じものを使う。
-// 検査は画面で行い、action でも同じ内容を確かめる（src/server/webinars/admin-views.ts の toWebinarBody）。
 import { useState, type FormEvent } from 'react';
 import { Button, Card, Checkbox, Fieldset, Notification, Select, TextField } from '../../index';
 import { fromDatetimeLocal } from '../format';
@@ -38,10 +36,8 @@ export interface WebinarFormInitial {
 
 export interface WebinarFormProps {
   initial?: WebinarFormInitial;
-  /** 閲覧だけ。すべての欄を無効にし、保存ボタンを出さない */
   readOnly?: boolean;
   pending?: boolean;
-  /** action の誤り */
   error?: string | null;
   submitLabel: string;
   onSubmit: (value: WebinarFormValue) => void | Promise<void>;

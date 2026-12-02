@@ -1,4 +1,3 @@
-// 「新規リマインダー」のダイアログ。名前と説明だけ。ステップは作ったあとに足す。
 import { useEffect, useState } from 'react';
 import { Button } from '../../Button';
 import { Dialog } from '../../Dialog';

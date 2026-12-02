@@ -1,4 +1,3 @@
-// GET /api/auto-replies/:id（全員）、PUT・DELETE（owner・admin）。無ければ 404 `Auto-reply not found`
 import { defineHandler } from 'void';
 import { requireRole } from '../../../src/server/auth';
 import { deleteAutoReply, getAutoReply, updateAutoReply, updateAutoReplyBody } from '../../../src/server/autoreplies';

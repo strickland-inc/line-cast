@@ -1,4 +1,3 @@
-// /admin/events/new。イベントの概要を入れて作成する。予約枠と公開設定は、作成のあとの編集画面で設定する。
 import '../../../src/styles/pages/booking.css';
 import { useState } from 'react';
 import { Button, LinkButton, Notification, PageHeader } from '../../../src/ui';

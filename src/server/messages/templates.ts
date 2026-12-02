@@ -1,5 +1,3 @@
-// テンプレートの解決。templates（シナリオ・自動応答・オートメーションが参照）と
-// message_templates（流入リンクと計測リンクの intro・特典）の2種類がある。
 import { messageTemplates, templates } from '@schema';
 import { db, eq } from 'void/db';
 import type { Message } from '../line/types';
@@ -21,14 +19,9 @@ export async function getMessageTemplateById(id: string): Promise<MessageTemplat
 export interface ResolvedContent {
   messageType: string;
   messageContent: string;
-  /** 実際に使った template_id。null はステップ（または行）の値をそのまま使った */
   templateIdAtSend: string | null;
 }
 
-/**
- * シナリオのステップの本文。template_id があれば templates の内容を使い、
- * carousel は flex にする。テンプレートが消えていたらステップの値で送る（配信を止めない）。
- */
 export async function resolveStepContent(step: {
   templateId: string | null;
   messageType: string;
@@ -47,9 +40,6 @@ export async function resolveStepContent(step: {
   return { messageType: step.messageType, messageContent: step.messageContent, templateIdAtSend: null };
 }
 
-/**
- * 自動応答とオートメーションの本文。template_id があり行があればその内容、無ければ inline の値。
- */
 export async function resolveTemplateContent(
   templateId: string | null | undefined,
   inline: { messageType: string; content: string },
@@ -61,7 +51,6 @@ export async function resolveTemplateContent(
   return { messageType: inline.messageType, messageContent: inline.content, templateIdAtSend: null };
 }
 
-/** intro のテンプレートが無いときに送る Flex */
 export function defaultFormLinkFlex(formUrl: string): Message {
   return {
     type: 'flex',
@@ -104,11 +93,6 @@ export function defaultFormLinkFlex(formUrl: string): Message {
   };
 }
 
-/**
- * 計測リンクから友だちになった直後に送る intro。
- * テンプレートの `{formUrl}` をフォームの URL に置き換える。テンプレートが無い、`{formUrl}` を含まない、
- * Flex の JSON が読めないときは既定の Flex にする（フォームを開けないまま終わらせないため）。
- */
 export function buildIntroMessage(template: MessageTemplateRow | null, formUrl: string): Message {
   if (!template || !template.messageContent.includes('{formUrl}')) return defaultFormLinkFlex(formUrl);
   const replaced = template.messageContent.replaceAll('{formUrl}', formUrl);

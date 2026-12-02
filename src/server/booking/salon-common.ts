@@ -1,5 +1,3 @@
-// サロン予約の共通部品。状態遷移、冪等キー、確定時のリマインダ、通知の文面と送信。
-// 時刻: starts_at などの出来事の時刻は UTC の ISO（Z）、updated_at だけ JST（Z なし）。
 import type { Context } from 'hono';
 import { db, sql } from 'void/db';
 import { DEFAULT_REMINDER_HOURS_BEFORE } from './availability';
@@ -9,13 +7,9 @@ export type BookingStatus = 'requested' | 'confirmed' | 'rejected' | 'expired' |
 export type BookingAction = 'approve' | 'reject' | 'expire' | 'cancel' | 'complete' | 'no_show';
 
 export const BOOKING_ACTIONS: readonly BookingAction[] = ['approve', 'reject', 'expire', 'cancel', 'complete', 'no_show'];
-/** LIFF の冪等キーの有効期限（分） */
 export const IDEMPOTENCY_TTL_MINUTES = 5;
-/** requested のまま返事が無ければ期限切れにするまでの時間 */
 export const REQUEST_TTL_HOURS = 24;
-/** リマインダを諦めるまでの試行回数 */
 export const REMINDER_MAX_RETRY = 3;
-/** 予約一覧などの中で JST に直す差 */
 const JST_OFFSET_MS = 9 * 3600_000;
 
 const TRANSITIONS: Record<BookingStatus, Partial<Record<BookingAction, BookingStatus>>> = {
@@ -28,12 +22,10 @@ const TRANSITIONS: Record<BookingStatus, Partial<Record<BookingAction, BookingSt
   no_show: {},
 };
 
-/** 次の状態。遷移できなければ null */
 export function nextBookingStatus(from: BookingStatus, action: string): BookingStatus | null {
   return (TRANSITIONS[from] as Record<string, BookingStatus | undefined>)[action] ?? null;
 }
 
-/** 本文を JSON として読む。壊れていれば null（ルートは必須項目の検査で 400 を返す） */
 export async function readJsonBody(c: Context): Promise<Record<string, unknown> | null> {
   try {
     const body = await c.req.json();
@@ -43,7 +35,6 @@ export async function readJsonBody(c: Context): Promise<Record<string, unknown> 
   }
 }
 
-/** waitUntil に渡す。実行コンテキストの外（テストの直呼びなど）ではその場で待つ */
 export async function runInBackground(c: Context, task: Promise<unknown>): Promise<void> {
   const safe = task.catch((error) => console.error('[booking] background task failed', error));
   try {
@@ -58,9 +49,6 @@ export function startsAtJst(utcIso: string): string {
   return `${jst.slice(0, 10)} ${jst.slice(11, 16)}`;
 }
 
-// ─── 冪等キー ───────────────────────────────────────────────────────────────
-
-/** 同じ caller（アカウント + 友だち）の、期限内の保存済み応答 */
 export async function findIdempotencyResponse(input: {
   key: string;
   lineAccountId: string;
@@ -74,10 +62,6 @@ export async function findIdempotencyResponse(input: {
   return { status: row.response_status, body: JSON.parse(row.response_body) };
 }
 
-/**
- * 応答を保存する。同じ key の行があれば何もしない（ON CONFLICT DO NOTHING。
- * 別の caller が同じ key を使うと、その応答は保存されない）。
- */
 export async function saveIdempotencyResponse(input: {
   key: string;
   lineAccountId: string;
@@ -98,9 +82,6 @@ export async function purgeExpiredIdempotency(now: Date): Promise<number> {
   return result.meta?.changes ?? 0;
 }
 
-// ─── 確定のリマインダ ───────────────────────────────────────────────────────
-
-/** 前日（開始 − 24 時間）と当日（開始 − N 時間、既定 2）を作る。過去になるものは作らない */
 export async function insertConfirmationReminders(input: {
   bookingId: string;
   startsAt: Date;
@@ -122,8 +103,6 @@ export async function insertConfirmationReminders(input: {
   }
   return inserted;
 }
-
-// ─── 通知 ───────────────────────────────────────────────────────────────────
 
 export type BookingNotificationKind = 'requested' | 'approved' | 'rejected' | 'expired' | 'day_before' | 'hours_before';
 
@@ -157,7 +136,6 @@ export interface BookingNotifyRow {
   staff_name: string;
 }
 
-/** 通知に要る予約の中身 */
 export async function loadBookingNotifyRow(bookingId: string): Promise<BookingNotifyRow | null> {
   return (
     (await db.get<BookingNotifyRow>(sql`
@@ -171,10 +149,6 @@ export async function loadBookingNotifyRow(bookingId: string): Promise<BookingNo
   );
 }
 
-/**
- * 友だちに通知を push する。送信元は予約の line_account_id のアカウント。
- * sendAndLog を通すので messages_log に source='booking' で残る。
- */
 export async function sendBookingNotification(
   row: BookingNotifyRow,
   kind: BookingNotificationKind,
@@ -198,16 +172,12 @@ export async function notifyForBooking(bookingId: string, kind: 'requested' | 'a
   if (row) await sendBookingNotification(row, kind);
 }
 
-// ─── スタッフとメニュー ─────────────────────────────────────────────────────
-
-/** スタッフがそのアカウントの未削除のスタッフか */
 export async function staffInAccount(staffId: string, accountId: string): Promise<boolean> {
   const row = await db.get<{ ok: number }>(sql`
     SELECT 1 AS ok FROM staff WHERE id = ${staffId} AND line_account_id = ${accountId} AND deleted_at IS NULL`);
   return Boolean(row?.ok);
 }
 
-/** メニューを提供するスタッフ（LIFF と管理の両方） */
 export async function listMenuStaff(accountId: string, menuId: string): Promise<Record<string, unknown>[]> {
   return db.all<Record<string, unknown>>(sql`
     SELECT s.id, s.display_name, s.role, s.profile_image_url, s.bio, s.is_designation_optional,
@@ -220,7 +190,6 @@ export async function listMenuStaff(accountId: string, menuId: string): Promise<
      ORDER BY s.is_designation_optional DESC, s.sort_order ASC, s.id ASC`);
 }
 
-/** メニューと、そのスタッフでの所要時間・料金（提供していなければ is_offered が 1 でない） */
 export async function loadOfferedMenu(accountId: string, menuId: string, staffId: string) {
   return db.get<{ buffer_after_minutes: number; auto_tag_id: string | null; dur: number; price: number; is_offered: number | null }>(sql`
     SELECT m.buffer_after_minutes, m.auto_tag_id,
@@ -232,10 +201,6 @@ export async function loadOfferedMenu(accountId: string, menuId: string, staffId
      WHERE m.id = ${menuId} AND m.line_account_id = ${accountId} AND m.deleted_at IS NULL AND m.is_active = 1`);
 }
 
-/**
- * 重なりの検査と INSERT を1文にする（INSERT ... SELECT ... WHERE NOT EXISTS）。
- * 同じスタッフの requested・confirmed で時間が重なる行があれば入れない。入れたら true
- */
 export async function insertBookingIfFree(input: {
   id: string;
   lineAccountId: string;
@@ -267,7 +232,6 @@ export async function insertBookingIfFree(input: {
   return (result.meta?.changes ?? 0) > 0;
 }
 
-/** 文字列の項目か。空文字は無いものとする */
 export function str(value: unknown): string | null {
   return typeof value === 'string' && value !== '' ? value : null;
 }

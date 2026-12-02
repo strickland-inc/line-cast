@@ -1,15 +1,9 @@
-// 紹介リンクの行（URL、コピー、成果の数）と、案件用リンクの追加フォーム
 import { useEffect, useRef, useState } from 'react';
 import { Button, Notification, TextField, VisuallyHidden } from '../../index';
 import { describeError, postAddLink, type AffiliateLinkData } from './api';
 
-/** 1人が発行できるリンクの数（src/server/affiliates/self.ts の MAX_SELF_LINKS） */
 export const MAX_SELF_LINKS = 20;
 
-/**
- * 1. navigator.clipboard（安全な接続と許可が要る） 2. 選択した textarea への execCommand
- * 3. どちらも効かなければ false。呼び出し側が URL を選択して見せる（LIFF の WebView では 1 が使えないことがある）
- */
 export async function copyText(text: string): Promise<boolean> {
   try {
     if (navigator.clipboard?.writeText) {
@@ -17,12 +11,10 @@ export async function copyText(text: string): Promise<boolean> {
       return true;
     }
   } catch {
-    // 次の方法へ
   }
   try {
     const area = document.createElement('textarea');
     area.value = text;
-    // display:none だと選択できないので、画面の外へ置く
     area.style.position = 'fixed';
     area.style.top = '-9999px';
     area.setAttribute('readonly', '');
@@ -68,7 +60,6 @@ function LinkCopy({ url, name }: { url: string; name: string }) {
         コピー
         <VisuallyHidden>（{name}の URL）</VisuallyHidden>
       </Button>
-      {/* 常に置いておく。あとから文が入ると読み上げられる */}
       <p role="status" className="lc-aff-copy__status">
         {copied && `${name}の URL をコピーしました`}
         {manual && '自動でコピーできませんでした。下の URL を選択してコピーしてください。'}
@@ -153,7 +144,6 @@ export function AddOfferLinkForm({ token, offerId, atLimit, onAdded }: AddOfferL
 
   function close() {
     setOpen(false);
-    // フォームが消えるので、開いたボタンへフォーカスを戻す
     setTimeout(() => toggleRef.current?.focus(), 0);
   }
 

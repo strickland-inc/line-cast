@@ -1,5 +1,3 @@
-// /admin/broadcasts と /admin/broadcasts?id=。
-// 閲覧、下書きの作成と編集、テスト送信、削除は全員。送信と予約は owner・admin。
 import { HTTPException } from 'hono/http-exception';
 import { defineHandler, defineHead, type InferProps } from 'void';
 import type { Href } from 'void/routes';
@@ -104,9 +102,6 @@ async function detailData(id: string) {
   };
 }
 
-// ─── action の共通 ───────────────────────────────────────────────────────────
-
-/** 配信の処理の英語の誤りを日本語にして投げ直す */
 function guarded<T>(fn: () => Promise<T>, fallback?: string): Promise<T> {
   return runAction(async () => {
     try {
@@ -121,7 +116,6 @@ function guarded<T>(fn: () => Promise<T>, fallback?: string): Promise<T> {
   }, fallback);
 }
 
-/** 送信の結果。送れなかった理由は 4xx で返す（5xx は画面で内容が伏せられる） */
 function raiseUnlessSent(outcome: SendOutcome): void {
   if (outcome.kind === 'sent' || outcome.kind === 'queued') return;
   if (outcome.kind === 'quota-exceeded') actionError(409, '今月の送信上限を超えるため、送信できません。上限と使用量は設定で確かめられます。');
@@ -151,7 +145,6 @@ function stringList(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string' && v !== '') : [];
 }
 
-/** 作成と編集に共通の入力の検査。誤りは日本語の 400 */
 function readFields(body: Record<string, unknown>): Fields {
   const title = bodyString(body, 'title').trim();
   if (!title) actionError(400, '配信タイトルを入力してください。');
@@ -191,7 +184,6 @@ function readFields(body: Record<string, unknown>): Fields {
 }
 
 export const actions = {
-  /** 作成して詳細へ。`idempotencyKey`（画面を開いたときの UUID）が id になり、二重に押しても1件 */
   create: defineHandler(async (c) => {
     const { staff, accountId } = await pageContext(c);
     const body = await readActionBody(c);
@@ -215,7 +207,6 @@ export const actions = {
     return c.redirect(`/admin/broadcasts?id=${encodeURIComponent(outcome.data.id)}` as Href, 303);
   }),
 
-  /** 下書きと予約済みの内容の編集。予約の日時を変えられるのは owner・admin だけ */
   update: defineHandler(async (c) => {
     const { staff } = await pageContext(c);
     const body = await readActionBody(c);
@@ -242,7 +233,6 @@ export const actions = {
     );
   }),
 
-  /** セグメント条件を保存する。空なら消す。送信はこの保存した条件を使う */
   saveSegment: defineHandler(async (c) => {
     const { staff } = await pageContext(c);
     const body = await readActionBody(c);
@@ -259,7 +249,6 @@ export const actions = {
     await guarded(() => updateBroadcastFromRequest(staff, id, { trackLinks: body.trackLinks === true }));
   }),
 
-  /** 条件に合う友だち（追従中）の人数。画面のライブの数 */
   countSegment: defineHandler(async (c) => {
     await pageContext(c);
     const body = await readActionBody(c);
@@ -269,7 +258,6 @@ export const actions = {
     setActionResult(c, { kind: 'segmentCount', count });
   }),
 
-  /** 重複除外の試算。作成フォームで条件が変わるたびに呼ぶ */
   dedupPreview: defineHandler(async (c) => {
     await pageContext(c);
     const body = await readActionBody(c);
@@ -289,7 +277,6 @@ export const actions = {
     setActionResult(c, { kind: 'testSend', ...result });
   }),
 
-  /** 本送信。owner・admin だけ */
   send: defineHandler(async (c) => {
     await pageContext(c, ...MANAGER_ROLES);
     const id = requireId(await readActionBody(c));
@@ -302,7 +289,6 @@ export const actions = {
     await guarded(() => refetchInsight(id), 'インサイトを取得できませんでした');
   }),
 
-  /** 下書きと予約済みだけ削除できる */
   delete: defineHandler(async (c) => {
     await pageContext(c);
     const id = requireId(await readActionBody(c));

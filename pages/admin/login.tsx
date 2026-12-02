@@ -1,6 +1,3 @@
-// /admin/login。管理画面へのログイン。枠（サイドバー）は付けない。
-// 送信先は login.server.ts の action（フィールド apiKey と next）。キーの誤りは欄の下に、設定の誤り（cookie が届かない構成）は上の帯に出す。
-// Void の <Form> は誤りの文を自分でも描くので使わず、useForm の form.post を素の form の action に渡す。
 import { useForm } from '@void/react';
 import { Button, Notification, TextField } from '../../src/ui';
 import type { Props } from './login.server';

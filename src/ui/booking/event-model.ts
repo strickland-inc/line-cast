@@ -1,8 +1,5 @@
-// イベント予約の画面（pages/admin/events）で使う型、選択肢、入力の検査。
-
 export type EventTargetType = 'single' | 'multi-account-dedup';
 
-/** 管理 API が返すイベントの行（必要な項目だけ） */
 export interface EventRow {
   id: string;
   line_account_id: string;
@@ -59,7 +56,6 @@ export interface EventBookingRow {
   friend_display_name: string | null;
 }
 
-/** 画面で編集する値。数値の選択肢は文字列で持つ（'' は「なし」） */
 export interface EventDraft {
   name: string;
   venue_name: string;
@@ -124,7 +120,6 @@ export const BOOKING_STATUS_LABEL: Record<EventBookingStatus, string> = {
   no_show: '無断',
 };
 
-/** 予約の状態タブの順（既定は承認待ち） */
 export const BOOKING_STATUS_TABS: Array<{ value: EventBookingStatus | 'all'; label: string }> = [
   { value: 'requested', label: '承認待ち' },
   { value: 'confirmed', label: '確定' },
@@ -176,7 +171,6 @@ export function draftFromEvent(event: EventRow | null, currentAccountId: string)
 
 export type DraftErrors = Partial<Record<keyof EventDraft, string>>;
 
-/** 画面で先に見る誤り（サーバーも同じ検査をする） */
 export function validateDraft(d: EventDraft): DraftErrors {
   const errors: DraftErrors = {};
   if (!d.name.trim()) errors.name = 'イベント名は必須です';
@@ -200,7 +194,6 @@ export function validateDraft(d: EventDraft): DraftErrors {
   return errors;
 }
 
-/** 予約 URL（単一アカウント）。`${apiBase}/o?liffId=…&page=event&id=…` */
 export function eventReservationUrl(base: string, liffId: string, eventId: string): string {
   const url = new URL('/o', base);
   url.searchParams.set('liffId', liffId);
@@ -209,12 +202,10 @@ export function eventReservationUrl(base: string, liffId: string, eventId: strin
   return url.toString();
 }
 
-/** 複数アカウント横断の配信用テンプレート URL。{{liff_id}} は配信時に友だちのアカウントの値に置き換わる */
 export function eventTemplateUrl(eventId: string): string {
   return `https://liff.line.me/{{liff_id}}/?page=event&id=${encodeURIComponent(eventId)}&liffId={{liff_id}}`;
 }
 
-/** 複数アカウント横断のアカウントごとの固定 URL */
 export function eventAccountUrl(liffId: string, eventId: string): string {
   return `https://liff.line.me/${encodeURIComponent(liffId)}/?page=event&id=${encodeURIComponent(eventId)}&liffId=${encodeURIComponent(liffId)}`;
 }

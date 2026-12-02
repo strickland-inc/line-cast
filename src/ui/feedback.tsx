@@ -21,29 +21,15 @@ const toneName: Record<Tone, string> = {
 
 export interface NotificationProps {
   type?: Tone;
-  /** Short heading of the message. */
   title: ReactNode;
   children?: ReactNode;
-  /** Buttons or links under the message. */
   actions?: ReactNode;
-  /**
-   * How the message is announced.
-   * - `auto` (default): errors use `role="alert"` (read at once),
-   *   the rest `role="status"` (read when the screen reader is idle).
-   * - `none`: no live region, for messages that are there on page load.
-   */
   announce?: 'auto' | 'none';
-  /** Heading level of the title. Defaults to 2. */
   headingLevel?: 2 | 3 | 4;
-  /** Shows a 「閉じる」 button. */
   onDismiss?: () => void;
   className?: string;
 }
 
-/**
- * DADS notification banner (color-chip style). The type is given by the
- * icon and a hidden prefix such as 「エラー：」, never by color alone.
- */
 export function Notification({
   type = 'info',
   title,
@@ -87,14 +73,11 @@ const badgeIcon: Record<BadgeTone, IconName> = {
 
 export interface StatusBadgeProps {
   tone?: BadgeTone;
-  /** The status in words (「送信完了」「要確認」). Required: color is never the only signal. */
   children: ReactNode;
-  /** Override the icon for the tone. */
   icon?: IconName;
   className?: string;
 }
 
-/** Status label: text plus an icon, on a tinted chip (DADS chip label, filled-1). */
 export function StatusBadge({ tone = 'neutral', children, icon, className }: StatusBadgeProps) {
   return (
     <span className={cx('lc-badge', `lc-badge--${tone}`, className)}>
@@ -107,14 +90,12 @@ export function StatusBadge({ tone = 'neutral', children, icon, className }: Sta
 export interface EmptyStateProps {
   title: ReactNode;
   description?: ReactNode;
-  /** e.g. a 「新規作成」 button. */
   action?: ReactNode;
   icon?: IconName;
   headingLevel?: 2 | 3 | 4;
   className?: string;
 }
 
-/** Nothing to show yet, with what to do next. */
 export function EmptyState({
   title,
   description,
@@ -135,14 +116,11 @@ export function EmptyState({
 }
 
 export interface LoadingStateProps {
-  /** What is loading, e.g. 「友だちを読み込み中」. */
   label?: string;
-  /** Placeholder lines instead of the spinner, for card bodies and lists. */
   skeletonLines?: number;
   className?: string;
 }
 
-/** Loading indicator in a polite live region. */
 export function LoadingState({ label = '読み込み中', skeletonLines, className }: LoadingStateProps) {
   return (
     <div className={cx('lc-state', 'lc-state--loading', className)} role="status" aria-live="polite">
@@ -167,15 +145,12 @@ export function LoadingState({ label = '読み込み中', skeletonLines, classNa
 
 export interface ErrorStateProps {
   title?: ReactNode;
-  /** What failed and what to try. Never a raw exception message. */
   description?: ReactNode;
-  /** e.g. a 「再読み込み」 button calling `useRouter().refresh()`. */
   action?: ReactNode;
   headingLevel?: 2 | 3 | 4;
   className?: string;
 }
 
-/** Loading failed. Announced at once with `role="alert"`. */
 export function ErrorState({
   title = '読み込めませんでした',
   description = 'しばらくしてから、もう一度お試しください。',

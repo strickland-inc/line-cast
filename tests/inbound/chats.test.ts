@@ -16,7 +16,7 @@ describe('GET /api/chats', () => {
   it('履歴か chats の行がある友だちを、最後のメッセージが新しい順に返す', async () => {
     const older = await createFriend({ displayName: null });
     const newer = await createFriend();
-    await createFriend(); // 履歴なし
+    await createFriend();
     await logMessage({ friendId: older.id, content: '古い', createdAt: '2026-01-01T00:00:00.000+09:00' });
     await logMessage({ friendId: newer.id, direction: 'outgoing', source: 'broadcast', messageType: 'flex', content: '{}', createdAt: '2026-01-02T00:00:00.000+09:00' });
     await logMessage({ friendId: newer.id, direction: 'outgoing', deliveryType: 'test', createdAt: '2026-01-03T00:00:00.000+09:00' });

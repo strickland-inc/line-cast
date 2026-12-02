@@ -1,4 +1,3 @@
-// /admin/staff。管理画面にログインするスタッフの追加・編集・有効と無効・削除と、API キーの発行と再発行。owner だけ。
 import '../../../src/styles/pages/settings.css';
 import { useForm } from '@void/react';
 import { useState } from 'react';

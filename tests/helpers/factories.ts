@@ -1,4 +1,3 @@
-// テストのデータを作る。足りない項目はテスト用の値で埋める。
 import { friends, lineAccounts, staffMembers } from '@schema';
 import { testDb } from './db';
 
@@ -9,7 +8,6 @@ export type StaffRow = typeof staffMembers.$inferSelect;
 export type LineAccountRow = typeof lineAccounts.$inferSelect;
 export type FriendRow = typeof friends.$inferSelect;
 
-/** スタッフ。apiKey は `lh_` + 連番（line-harness-oss の形） */
 export async function createStaff(values: Partial<typeof staffMembers.$inferInsert> = {}): Promise<StaffRow> {
   const n = next();
   const [row] = await testDb()
@@ -26,7 +24,6 @@ export async function createStaff(values: Partial<typeof staffMembers.$inferInse
   return row!;
 }
 
-/** LINE アカウント。トークンとシークレットは作り物 */
 export async function createLineAccount(values: Partial<typeof lineAccounts.$inferInsert> = {}): Promise<LineAccountRow> {
   const n = next();
   const [row] = await testDb()
@@ -43,7 +40,6 @@ export async function createLineAccount(values: Partial<typeof lineAccounts.$inf
   return row!;
 }
 
-/** 友だち。lineUserId は `U` + 32 桁の16進（LINE の形） */
 export async function createFriend(values: Partial<typeof friends.$inferInsert> = {}): Promise<FriendRow> {
   const n = next();
   const [row] = await testDb()

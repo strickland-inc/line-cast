@@ -1,5 +1,3 @@
-// 保存の形（種別と本文）から、LINE のトーク画面に近い形で1通を描く。
-// Flex は box・text・image・button・separator を素直に並べる簡易表示で、LINE の見た目とは細部が違う。
 import type { ReactNode } from 'react';
 import { ChatBubble } from '../layout';
 import { cx } from '../cx';
@@ -83,12 +81,10 @@ function FlexPreview({ content }: { content: string }) {
 export interface MessagePreviewProps {
   type: string;
   content: string;
-  /** 見出し。省くと「プレビュー」 */
   label?: string;
   className?: string;
 }
 
-/** 1通のプレビュー。見出しの下に、送信の吹き出しとして描く */
 export function MessagePreview({ type, content, label = 'プレビュー', className }: MessagePreviewProps) {
   let body: ReactNode;
   if (!content.trim()) {

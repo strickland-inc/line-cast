@@ -1,4 +1,3 @@
-// /admin/rich-menus の 3 画面。loader と action（認証、役割、アカウント、入力の誤り、DB と LINE への結果）、画面の表示、領域の編集のキー操作。
 import '../happy';
 import { richMenuGroups, richMenuPages } from '@schema';
 import { eq } from 'void/db';

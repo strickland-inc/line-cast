@@ -1,4 +1,3 @@
-// フォームの 1 項目（x_username 以外）。値は親が持つ。
 import { Checkbox, Fieldset, RadioGroup, Select, Textarea, TextField } from '../../index';
 import type { FieldType, FormField } from './logic';
 

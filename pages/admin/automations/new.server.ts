@@ -1,6 +1,3 @@
-// /admin/automations/new。オートメーションの作成（owner・admin）。
-// 選択中のアカウントで作る。全アカウント共通にするときは画面ではっきり選ぶ
-// （line_account_id を送らないと、ルールが全アカウントで動いてしまう）。
 import type { Href } from 'void/routes';
 import { defineHandler, defineHead, type InferProps } from 'void';
 import { readSelectedAccount, readSelectedAccountId } from '../../../src/server/admin-shell';

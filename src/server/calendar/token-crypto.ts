@@ -1,10 +1,3 @@
-// Google の refresh token・access token・API キーを D1 に平文で置かないための暗号化。
-// AES-GCM（WebCrypto）。鍵は env TOKEN_ENCRYPTION_KEY。
-// - 鍵の書き方: base64 か base64url で 32 バイトなら、その値をそのまま鍵にする。それ以外の文字列は SHA-256 して 32 バイトにする
-// - 保存の形: `enc:v1:<iv の base64url>.<暗号文の base64url>`。iv は 12 バイトを毎回作る
-// - line-harness-oss が平文で入れた行は、`enc:` で始まらないのでそのまま読む。次に書くときに暗号化する
-// - 鍵が無いときに書こうとしたら TokenEncryptionUnavailableError を投げる（平文に落とさない）
-
 export const ENCRYPTED_PREFIX = 'enc:v1:';
 
 export class TokenEncryptionUnavailableError extends Error {
@@ -51,7 +44,6 @@ export function isEncryptedToken(value: string | null | undefined): boolean {
   return typeof value === 'string' && value.startsWith(ENCRYPTED_PREFIX);
 }
 
-/** 平文を暗号化する。null と空文字はそのまま返す */
 export async function encryptToken(plain: string | null | undefined, secret: string | undefined): Promise<string | null> {
   if (plain === null || plain === undefined || plain === '') return plain === '' ? '' : null;
   if (isEncryptedToken(plain)) return plain;
@@ -64,7 +56,6 @@ export async function encryptToken(plain: string | null | undefined, secret: str
   return `${ENCRYPTED_PREFIX}${toBase64Url(iv)}.${toBase64Url(cipher)}`;
 }
 
-/** 保存の値を読む。`enc:` で始まらない古い平文はそのまま返す。復号できなければ投げる */
 export async function decryptToken(stored: string | null | undefined, secret: string | undefined): Promise<string | null> {
   if (stored === null || stored === undefined) return null;
   if (!isEncryptedToken(stored)) return stored;

@@ -1,4 +1,3 @@
-// /admin/duplicates: 認証、集計、再計算、画面の主要な表示（集計、ブレイクダウン、マトリックス、空と失敗）。
 import { users } from '@schema';
 import { beforeEach, describe, expect, it } from 'vite-plus/test';
 import DuplicatesPage from '../../../pages/admin/duplicates/index';
@@ -77,7 +76,6 @@ describe('画面', () => {
     const tables = root.querySelectorAll('table');
     expect(tables).toHaveLength(2);
     expect(tables[0]!.textContent).toContain('50.0%');
-    // 対角は「—」、列見出しと行見出しがある
     expect(tables[1]!.querySelectorAll('th[scope="col"]')).toHaveLength(3);
     expect(tables[1]!.querySelectorAll('th[scope="row"]')).toHaveLength(2);
     expect(tables[1]!.textContent).toContain('—');

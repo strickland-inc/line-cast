@@ -1,5 +1,3 @@
-// /admin/inflow-links/detail?id=<entryRouteId>。リファラルリンク1本のファネルと公開 URL。
-// 選択中のアカウントでは絞らない（経路そのものの数字）。ファネルの読み込みに失敗したらファネルの欄だけを出さない。
 import { defineHandler, defineHead, type InferProps } from 'void';
 import { publicRefUrl } from '../../../src/server/acquisition/admin-views';
 import { getEntryRouteById, getEntryRouteFunnel, serializeEntryRoute, type EntryRouteFunnel } from '../../../src/server/acquisition/entry-routes';

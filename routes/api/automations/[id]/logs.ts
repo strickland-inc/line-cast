@@ -1,4 +1,3 @@
-// GET /api/automations/:id/logs（?limit= 既定 100。上限 500）
 import { defineHandler } from 'void';
 import { AUTOMATION_LOG_LIMIT_MAX, listAutomationLogs, serializeAutomationLog } from '../../../../src/server/automations';
 import { ok, readLimitOffset } from '../../../../src/server/http';

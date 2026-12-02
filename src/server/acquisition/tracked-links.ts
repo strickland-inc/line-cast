@@ -1,7 +1,3 @@
-// クリック計測リンク。
-//
-// `/t/:linkId` の友だちの特定は署名付きの `f`＋`fs`（verifyTrackedLinkFriend）と、検証済みの ID トークン `lt` だけで行う。署名の無い `?f=` と `?lu=` は
-// クリックの記録（friend_id は NULL）と転送だけで、タグ・シナリオ・マイルを起こさない。
 import { friends, linkClicks, lineAccounts, scenarios, trackedLinks } from '@schema';
 import { desc, db, eq, sql } from 'void/db';
 import { env } from 'void/env';
@@ -30,7 +26,6 @@ export function isHttpDestination(value: unknown): value is string {
   }
 }
 
-/** 一覧と1件の形。trackingUrl は短いコードを優先する */
 export function serializeTrackedLink(row: TrackedLinkRow, baseUrl: string) {
   return {
     id: row.id,
@@ -53,7 +48,6 @@ export function serializeTrackedLink(row: TrackedLinkRow, baseUrl: string) {
   };
 }
 
-/** 管理 API の trackingUrl の土台。`tracked_link_base_url`（global）があればそれ、無ければリクエストの origin */
 export function trackedLinkApiBase(requestUrl: string): Promise<string> {
   return resolveTrackedLinkBaseUrl(new URL(requestUrl).origin);
 }
@@ -72,7 +66,6 @@ async function getTrackedLinkByShortCode(code: string): Promise<TrackedLinkRow |
   return row ?? null;
 }
 
-/** UUID（36 文字で `-` を含む）か短いコードで引く。外れたらもう一方でも引く */
 export async function getTrackedLinkByIdOrShortCode(idOrCode: string): Promise<TrackedLinkRow | null> {
   const looksLikeUuid = idOrCode.length === 36 && idOrCode.includes('-');
   const first = looksLikeUuid ? await getTrackedLinkById(idOrCode) : await getTrackedLinkByShortCode(idOrCode);
@@ -87,7 +80,6 @@ export interface LinkClickView {
   clickedAt: string;
 }
 
-/** クリックの履歴。新しい順、件数の上限なし */
 export async function listLinkClicks(trackedLinkId: string): Promise<LinkClickView[]> {
   return db
     .select({ id: linkClicks.id, friendId: linkClicks.friendId, friendDisplayName: friends.displayName, clickedAt: linkClicks.clickedAt })
@@ -118,7 +110,6 @@ function isUniqueError(error: unknown, column: string): boolean {
   return new RegExp(`UNIQUE.*${column}`, 'i').test(message);
 }
 
-/** 手で作る計測リンク。dedup_key は持たない（自動のリンクと混ぜない）。短いコードの衝突は 3 回まで作り直す */
 export async function createTrackedLink(input: CreateTrackedLinkInput): Promise<TrackedLinkRow> {
   const now = jstNow();
   const id = crypto.randomUUID();
@@ -159,7 +150,6 @@ export interface UpdateTrackedLinkInput extends TrackedLinkFields {
   isActive?: boolean;
 }
 
-/** 変えられる欄だけを更新する。originalUrl は変えない。無ければ null */
 export async function updateTrackedLink(id: string, input: UpdateTrackedLinkInput): Promise<TrackedLinkRow | null> {
   const existing = await getTrackedLinkById(id);
   if (!existing) return null;
@@ -178,9 +168,6 @@ export async function deleteTrackedLink(id: string): Promise<void> {
   await db.delete(trackedLinks).where(eq(trackedLinks.id, id));
 }
 
-// ─── /t/:linkId ──────────────────────────────────────────────────────────────
-
-/** リンクのアカウント。line_account_id、無ければシナリオのアカウント。どちらも無ければ null */
 export async function resolveLinkAccount(link: TrackedLinkRow): Promise<LineAccountRow | null> {
   let accountId = link.lineAccountId;
   if (!accountId && link.scenarioId) {
@@ -192,7 +179,6 @@ export async function resolveLinkAccount(link: TrackedLinkRow): Promise<LineAcco
   return account ?? null;
 }
 
-/** クリックを記録し、click_count を足す */
 export async function recordLinkClick(trackedLinkId: string, friendId: string | null): Promise<{ id: string; clickedAt: string }> {
   const id = crypto.randomUUID();
   const now = jstNow();
@@ -204,10 +190,6 @@ export async function recordLinkClick(trackedLinkId: string, friendId: string | 
   return { id, clickedAt: now };
 }
 
-/**
- * クリックの記録と、友だちが分かったときの自動の処理（マイル `link_clicked`、タグ、シナリオ）。
- * friendId は署名を確かめた値だけを渡す。失敗はログだけ残す（転送を止めない）。
- */
 export async function processLinkClick(link: TrackedLinkRow, friendId: string | null): Promise<void> {
   try {
     const click = await recordLinkClick(link.id, friendId);
@@ -222,7 +204,6 @@ export async function processLinkClick(link: TrackedLinkRow, friendId: string | 
       occurredAt: click.clickedAt,
     });
     const actions: Promise<unknown>[] = [];
-    // 新しく付いたときだけ tag_added のシナリオと tag_change を起こす。再クリックでは何もしない
     if (link.tagId) actions.push(attachTagAndFireSideEffects(friendId, link.tagId, { push: { workerUrl: env.WORKER_URL?.trim() || undefined } }));
     if (link.scenarioId) actions.push(enrollFriendInScenario(friendId, link.scenarioId));
     const results = await Promise.allSettled(actions);
@@ -232,12 +213,6 @@ export async function processLinkClick(link: TrackedLinkRow, friendId: string | 
   }
 }
 
-/**
- * クリックの持ち主。次のどちらかが通ったときだけ友だちを特定する。
- * - `f`＋`fs`: この Worker が署名した値が合い、友だちが居る
- * - `lt`: LIFF の ID トークンを LINE の verify API が受け付け、その userId の友だちが居る
- * `lu`（名乗っただけの userId）は信じない。どちらも通らなければ null（記録と転送だけ）
- */
 export async function identifyClickFriend(
   linkCode: string,
   f: string | undefined,
@@ -274,7 +249,6 @@ function androidPackage(url: string): string | null {
   }
 }
 
-/** `<script>` の中に入れる JS の文字列。`</script>` で閉じられないよう `<` も逃がす */
 function inlineScriptString(value: string): string {
   return JSON.stringify(value).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 }
@@ -283,7 +257,6 @@ function escapeAttribute(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
-/** アプリのドメイン宛て。JS で移動して Universal Link を効かせる（Android は intent:// で各アプリへ） */
 export function buildAppRedirectHtml(destination: string): string {
   const pkg = androidPackage(destination);
   const intent = pkg
@@ -323,16 +296,10 @@ export interface TrackedLinkRequest {
   userAgent: string;
   f?: string;
   fs?: string;
-  /** LIFF の ID トークン。LINE の verify API が通した userId だけを信じる */
   lt?: string;
-  /** 古い LIFF が付けた名乗りだけの userId。読むのは「LIFF を通った」という印としてだけ */
   lu?: string;
 }
 
-/**
- * `/t/:linkId` の分岐。クリックの記録は呼び出し側が `destination`・`app_redirect` のときに
- * processLinkClick を waitUntil で走らせる。
- */
 export async function resolveTrackedLinkClick(req: TrackedLinkRequest): Promise<TrackedLinkOutcome> {
   const link = await getTrackedLinkByIdOrShortCode(req.linkId);
   if (!link || !link.isActive) return { kind: 'not_found' };
@@ -341,19 +308,13 @@ export async function resolveTrackedLinkClick(req: TrackedLinkRequest): Promise<
   const origin = env.WORKER_URL?.trim() || new URL(req.requestUrl).origin;
   const selfUrl = `${origin.replace(/\/$/, '')}/t/${req.linkId}`;
 
-  // リンクプレビューのボットには OGP を返し、クリックは数えない
   if (isLinkPreviewBot(req.userAgent)) {
     const account = await resolveLinkAccount(link);
     return { kind: 'og', html: buildOgHtml(resolveOg({ ...link, description: null, imageUrl: null }, account, selfUrl)) };
   }
 
   const useAppRedirect = isAppLinkDomain(link.originalUrl);
-  // `f`＋`fs` は LIFF を通す前に確かめる。署名が無いか合わない `f` は、LINE の中のブラウザなら
-  // 署名の無い URL と同じく LIFF で本人を確かめ直す（API_KEY を作り直す前に配った URL、署名を付ける前に配った URL）
   const signedFriendId = req.f && req.fs ? await identifyClickFriend(req.linkId, req.f, req.fs) : null;
-  // LINE の中のブラウザで本人が分からなければ、リンクのアカウントの LIFF を一度通す（LIFF は `lt`＝ID トークンを付けて戻す）。
-  // `lu` は名乗りだけなので友だちの特定には使わない（配った古い URL のために、LIFF を通った印としてだけ読む。
-  // `lt` が通らなかったときも、LIFF へ戻し続けないよう、あれば転送する）
   if (!useAppRedirect && !signedFriendId && !req.lt && !req.lu && /\bLine\b/i.test(req.userAgent)) {
     const account = await resolveLinkAccount(link);
     const liffBase = account?.liffId ? `https://liff.line.me/${account.liffId}` : env.LIFF_URL || null;

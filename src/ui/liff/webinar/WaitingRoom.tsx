@@ -1,4 +1,3 @@
-// 開始 10 分前からの待機ルーム。開始前のコメント（負の atSeconds）が壁時計で流れる。
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Button, Notification, StatusBadge, TextField } from '../../index';
 import type { LiffPageContext } from '../session';
@@ -19,7 +18,6 @@ export function WaitingRoom({ ctx, slug, state, onStart }: WaitingRoomProps) {
   const [chat, setChat] = useState<ChatItem[]>([]);
   const [input, setInput] = useState('');
   const [error, setError] = useState(false);
-  // 位置は壁時計基準（バックグラウンドで performance.now が止まる端末でもカウントダウンとずれない）
   const receivedAt = useRef(Date.now());
   const cursor = useRef({ comment: 0, cta: 0 });
   const position = useCallback(() => expectedPosition(state.offsetSeconds, Date.now() - receivedAt.current), [state.offsetSeconds]);
@@ -41,7 +39,6 @@ export function WaitingRoom({ ctx, slug, state, onStart }: WaitingRoomProps) {
     setInput('');
     setError(false);
     setChat((prev) => [...prev, { key: `u-${Date.now()}`, authorName: 'あなた', body: text, mine: true }]);
-    // 待機ルームでは次回の回に、負の位置で投稿する
     api.sendComment(ctx, slug, { sessionStartAt: state.nextSessionAt, atSeconds: Math.floor(position()), body: text }).catch(() => setError(true));
   };
 

@@ -1,5 +1,3 @@
-// 設定タブの「動画のアップロード」。HLS のファイルを1つずつページの action（?uploadAsset）へ送り、
-// そろったら公開に切り替える（?publishVideo）。ブラウザから /api は呼ばない。
 import { useRef, useState } from 'react';
 import { Button, Card, Notification, TextField } from '../../index';
 import type { RunOptions, RunResult } from '../useRunAction';

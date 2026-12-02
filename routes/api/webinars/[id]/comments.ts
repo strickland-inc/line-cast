@@ -1,4 +1,3 @@
-// GET・PUT /api/webinars/:id/comments（台本のコメント。PUT は owner・admin。丸ごと置き換え、1件でも不正なら何も書かない）
 import { defineHandler } from 'void';
 import { requireRole } from '../../../../src/server/auth';
 import { ok } from '../../../../src/server/http';

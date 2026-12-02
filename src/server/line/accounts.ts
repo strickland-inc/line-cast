@@ -1,4 +1,3 @@
-// 送信元のアカウントとトークンの決め方。
 import { friends, lineAccounts } from '@schema';
 import { and, db, eq, ne, isNotNull } from 'void/db';
 import { env } from 'void/env';
@@ -9,7 +8,6 @@ export type LineAccountRow = typeof lineAccounts.$inferSelect;
 
 export interface ResolvedSender {
   client: LineClient;
-  /** 使ったアカウント。env のトークンに落ちたときは null */
   lineAccountId: string | null;
   account: LineAccountRow | null;
 }
@@ -23,10 +21,6 @@ export async function getLineAccount(id: string): Promise<LineAccountRow | null>
   return row ?? null;
 }
 
-/**
- * 有効でトークンのあるアカウントが「ちょうど1つ」なら、それを返す。0 か 2 つ以上なら null
- * （null なら呼び出し側が env のトークンに落とす）。
- */
 export async function resolveDefaultLineAccount(): Promise<LineAccountRow | null> {
   try {
     const rows = await db
@@ -36,17 +30,10 @@ export async function resolveDefaultLineAccount(): Promise<LineAccountRow | null
       .limit(2);
     if (rows.length === 1 && rows[0]!.channelAccessToken) return rows[0]!;
   } catch {
-    // 読めないときは null（env に落とす）
   }
   return null;
 }
 
-/**
- * 1 人の友だちへ送るときの送信元。
- * - 友だちに `line_account_id` があれば、そのアカウント。無効かトークンが空なら止める（別の bot に落とさない）
- * - 無ければ、有効なアカウントがちょうど1つならそれ、そうでなければ env の LINE_CHANNEL_ACCESS_TOKEN
- * - どれのトークンも空なら止める
- */
 export async function resolveSenderForFriend(friend: { lineAccountId: string | null }): Promise<ResolvedSender> {
   const account = friend.lineAccountId ? await getLineAccount(friend.lineAccountId) : await resolveDefaultLineAccount();
   if (friend.lineAccountId && !usable(account)) {
@@ -57,7 +44,6 @@ export async function resolveSenderForFriend(friend: { lineAccountId: string | n
   return { client: new LineClient(token), lineAccountId: account?.id ?? null, account: account ?? null };
 }
 
-/** 友だちの ID から送信元を決める。友だちが居なければ null */
 export async function resolveSenderForFriendId(
   friendId: string,
 ): Promise<(ResolvedSender & { friend: typeof friends.$inferSelect }) | null> {
@@ -66,12 +52,6 @@ export async function resolveSenderForFriendId(
   return { ...(await resolveSenderForFriend(friend)), friend };
 }
 
-/**
- * 一斉配信の送信元。
- * - `line_account_id` があれば、そのアカウントが有効でトークンが空でないこと
- * - NULL で、line_accounts に1行でもあれば止める。0 行なら env のトークン
- * 失敗を broadcasts.last_error に書くのは呼び出し側。
- */
 export async function resolveBroadcastSender(lineAccountId: string | null): Promise<ResolvedSender> {
   try {
     if (lineAccountId != null) {
@@ -90,7 +70,6 @@ export async function resolveBroadcastSender(lineAccountId: string | null): Prom
   }
 }
 
-/** アカウントの行からクライアントを作る */
 export function clientForAccount(account: Pick<LineAccountRow, 'channelAccessToken'>): LineClient {
   return new LineClient(account.channelAccessToken);
 }

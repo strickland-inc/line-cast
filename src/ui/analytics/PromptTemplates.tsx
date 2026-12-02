@@ -1,5 +1,3 @@
-// 「CC に依頼」。画面ごとの Claude Code 向けの依頼文の見本を、ダイアログで開いてコピーする。
-// 本文や送信ボタンに重ならないよう、見出しの操作の並びに置く。
 import { useState } from 'react';
 import { Button } from '../Button';
 import { Dialog } from '../Dialog';

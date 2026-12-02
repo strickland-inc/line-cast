@@ -1,4 +1,3 @@
-// /admin/webinars。オートウェビナーの一覧。閲覧は全員。一覧はアカウントで絞らない（API と同じ）。
 import { defineHandler, defineHead, type InferProps } from 'void';
 import type { Href } from 'void/routes';
 import { MANAGER_ROLES, pageContext, readActionBody, requireId } from '../../../src/server/delivery-admin/page';

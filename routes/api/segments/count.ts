@@ -1,4 +1,3 @@
-// POST /api/segments/count（条件に合う友だちの数。応答は data で包まない {success,count}。誤りは全部 400）
 import { defineHandler } from 'void';
 import { countSegment } from '../../../src/server/broadcasts';
 import { fail } from '../../../src/server/http';

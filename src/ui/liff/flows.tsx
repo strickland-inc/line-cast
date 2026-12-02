@@ -1,5 +1,3 @@
-// 友だち追加の流れと、
-// 友だちでないと使えない画面の前に置く関門。
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { getSavedUuid, linkUser, orUndefined, sendFormLink, trackAffiliateClick, type LinkBody } from './api';
 import { navigateTo } from './nav';
@@ -10,7 +8,6 @@ import { CompletionView, FriendAddView, LiffErrorView, LiffLoadingView } from '.
 
 const AUTH_FAILED = 'LINE 認証情報の取得に失敗しました。LINE アプリ内で再度開いてください。';
 
-/** 完了の画面。basicId があれば 2 秒後にトークへ移る */
 export function CompletionStage({ session, profile, recovery, focusTitle }: { session: LiffSession; profile: LiffProfile; recovery: boolean; focusTitle?: boolean }) {
   const talk = talkUrl(session.botBasicId);
   useEffect(() => {
@@ -21,11 +18,6 @@ export function CompletionStage({ session, profile, recovery, focusTitle }: { se
   return <CompletionView profile={profile} recovery={recovery} refCode={session.params.get('ref')} talkHref={talk} focusTitle={focusTitle} />;
 }
 
-/**
- * 友だち追加のボタン。追加して LIFF に戻る（visibilitychange）と次をして完了の画面にする。
- * 1. 友だちになったかを確かめる  2. `/api/liff/link` をもう一度（初回は friends の行が無く 404 だったため）
- * 3. `?form=` があれば案内を 1 回だけ送る  4. listener を外す（戻るたびに二重に送らない）
- */
 export function FriendAddStage({ session, profile }: { session: LiffSession; profile: LiffProfile }) {
   const [done, setDone] = useState(false);
   const formSent = useRef(false);
@@ -60,7 +52,6 @@ export function FriendAddStage({ session, profile }: { session: LiffSession; pro
         document.removeEventListener('visibilitychange', onVisibilityChange);
         if (active) setDone(true);
       } catch {
-        // 確かめられなければ、次に戻ってきたときにもう一度
       }
     };
     document.addEventListener('visibilitychange', onVisibilityChange);
@@ -79,7 +70,6 @@ type LinkState =
   | { kind: 'done'; profile: LiffProfile; recovery: boolean }
   | { kind: 'error'; message: string };
 
-/** `?page=` が無い・知らない値のとき。LIFF の URL そのものが友だち追加の URL */
 export function LinkFlow({ session }: { session: LiffSession }) {
   const [state, setState] = useState<LinkState>({ kind: 'loading' });
   useEffect(() => {
@@ -95,7 +85,6 @@ export function LinkFlow({ session }: { session: LiffSession }) {
           Promise.resolve(liff.getIDToken()),
           liff.getFriendship(),
         ]);
-        // 1. users との結び付け（友だちかどうかに依らず毎回）
         const linking = linkUser({
           idToken,
           displayName: profile.displayName,
@@ -105,9 +94,7 @@ export function LinkFlow({ session }: { session: LiffSession }) {
           iga: params.get('iga') || '',
           igan: params.get('igan') || '',
         });
-        // 2. アフィリエイトの流入
         if (ref) trackAffiliateClick(ref);
-        // 3. 包んだ URL（/api/links/wrap）なら、結び付けを最大 500ms 待って移る
         if (redirectUrl) {
           await Promise.race([linking, new Promise((resolve) => setTimeout(resolve, 500))]);
           navigateTo(idToken ? redirectWithIdToken(redirectUrl, idToken, window.location.origin) : redirectUrl);
@@ -147,10 +134,8 @@ export function LinkFlow({ session }: { session: LiffSession }) {
   }
 }
 
-/** 関門の種類。`/api/liff/link` に送る項目と、待つかどうかが画面ごとに違う */
 export type GateKind = 'salon' | 'event' | 'webinar' | 'affiliate';
 
-/** 関門が送る `/api/liff/link` の本文 */
 export function gateLinkBody(kind: GateKind, input: { idToken: string | null; profile: LiffProfile; params: URLSearchParams; existingUuid: string | null }): LinkBody {
   const { params } = input;
   const base: LinkBody = {
@@ -182,11 +167,6 @@ export interface FriendGateProps {
   children: (ctx: LiffPageContext) => ReactNode;
 }
 
-/**
- * 友だちでないと使えない画面の前に置く。予約・イベント・ウェビナーの API は friends の行を、
- * アフィリエイトは友だちを求めるので、友だちでなければ友だち追加の画面にする。
- * 結び付けはアフィリエイトだけ待つ（財布を取る前に users を確定させるため）
- */
 export function FriendGate({ session, kind, children }: FriendGateProps) {
   const [state, setState] = useState<GateState>({ kind: 'loading' });
   useEffect(() => {

@@ -1,4 +1,3 @@
-// 部品をサーバーで描いた HTML に、アクセシビリティに効く印（ラベル、aria 属性、役割）が入っているかを見る。
 import './happy';
 import { describe, expect, it } from 'vite-plus/test';
 import type { Href } from 'void/routes';
@@ -38,7 +37,6 @@ describe('Button', () => {
     const button = ssr(<Button loading>保存する</Button>).querySelector('button')!;
     expect(button.getAttribute('aria-busy')).toBe('true');
     expect(button.getAttribute('aria-disabled')).toBe('true');
-    // still focusable: not the disabled attribute
     expect(button.hasAttribute('disabled')).toBe(false);
     expect(button.textContent).toContain('処理中');
   });

@@ -1,4 +1,3 @@
-// /admin/events。日時を決めたイベントの一覧。カードから編集と予約の確認へ移る。
 import '../../../src/styles/pages/booking.css';
 import { Link } from '@void/react';
 import type { Href } from 'void/routes';

@@ -1,24 +1,18 @@
-// ローカルの開発用の見本データ。`npm run db:seed`（void db seed --yes）が D1 を作り直してから入れる。
-// 人・会社・電話番号・メール・鍵はすべて作り物。乱数は種を固定してあるので、毎回同じ内容になる。
-// 日付は 2026-11-28 を「今日」として決め打ちにしてある。
 import { defineSeed } from 'void/seed';
 
-const BASE = Date.UTC(2026, 10, 28, 3, 0, 0); // 2026-11-28 12:00 JST
+const BASE = Date.UTC(2026, 10, 28, 3, 0, 0);
 const MIN = 60_000;
 const DAY = 24 * 60 * MIN;
 
-/** 今日から daysAgo 日前の hour:minute（JST）を、db の書き方（…+09:00）で返す */
 function jst(daysAgo: number, hour = 12, minute = 0): string {
   const day = new Date(BASE - daysAgo * DAY + 9 * 60 * MIN);
   const ymd = day.toISOString().slice(0, 10);
   return `${ymd}T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00.000+09:00`;
 }
-/** datetime('now') の列（UTC、空白区切り） */
 function utc(daysAgo: number, hour = 3, minute = 0): string {
   const day = new Date(BASE - daysAgo * DAY);
   return `${day.toISOString().slice(0, 10)} ${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00`;
 }
-/** 予約の starts_at（UTC、Z）。daysAgo が負なら未来 */
 function slot(daysAgo: number, hourJst: number, minute = 0): string {
   const ymd = new Date(BASE - daysAgo * DAY + 9 * 60 * MIN).toISOString().slice(0, 10);
   return new Date(Date.parse(`${ymd}T00:00:00.000Z`) + (hourJst - 9) * 60 * MIN + minute * MIN).toISOString();
@@ -50,7 +44,6 @@ const GIVEN = ['花子', '太郎', '美咲', '健太', '結衣', '大輔', '愛'
 export default defineSeed<typeof import('./schema')>(async ({ db, schema }) => {
   const accountId = 'acc-demo-0001';
 
-  // ── LINE アカウント ───────────────────────────────────────────
   await db.insert(schema.lineAccounts).values({
     id: accountId,
     channelId: '1234567890',
@@ -67,8 +60,6 @@ export default defineSeed<typeof import('./schema')>(async ({ db, schema }) => {
     updatedAt: jst(60),
   });
 
-  // ── スタッフ（管理画面にログインする人）と担当者 ─────────────────
-  // 見本のスタッフのキーは毎回乱数で作る。手元では .env の API_KEY で owner として入る
   await each(
     [
       { id: 'sm-owner', name: '見本 オーナー', email: 'owner@example.com', role: 'owner' as const, apiKey: crypto.randomUUID() },
@@ -85,7 +76,6 @@ export default defineSeed<typeof import('./schema')>(async ({ db, schema }) => {
     (r) => db.insert(schema.operators).values({ ...r, isActive: 1, createdAt: jst(60), updatedAt: jst(60) }),
   );
 
-  // ── タグ ──────────────────────────────────────────────────────
   const tagDefs = [
     { id: 'tag-new', name: '新規', color: '#2563EB' },
     { id: 'tag-regular', name: '常連', color: '#16A34A' },
@@ -98,7 +88,6 @@ export default defineSeed<typeof import('./schema')>(async ({ db, schema }) => {
   ];
   await each(tagDefs, (t) => db.insert(schema.tags).values({ ...t, createdAt: jst(58) }));
 
-  // ── 友だち 40 人 ───────────────────────────────────────────────
   const friendIds: string[] = [];
   const friendNames: string[] = [];
   const usedNames = new Set<string>();
@@ -108,7 +97,6 @@ export default defineSeed<typeof import('./schema')>(async ({ db, schema }) => {
     while (usedNames.has(name));
     usedNames.add(name);
     const id = `fr-${String(i + 1).padStart(3, '0')}`;
-    // 古い順に並べ、最後の 3 人が今日、その前の 4 人が今週
     const daysAgo = i >= 37 ? 0 : i >= 33 ? 1 + (i - 33) : 7 + Math.floor(((39 - i) / 40) * 40);
     const created = jst(daysAgo, 9 + Math.floor(rand() * 10), Math.floor(rand() * 60));
     const blocked = i === 5 || i === 12 || i === 21;
@@ -135,7 +123,6 @@ export default defineSeed<typeof import('./schema')>(async ({ db, schema }) => {
     });
   }
 
-  // ── 友だちのタグ ───────────────────────────────────────────────
   const friendTagRows: Array<{ friendId: string; tagId: string; assignedAt: string }> = [];
   friendIds.forEach((friendId, i) => {
     const tags = new Set<string>();
@@ -149,7 +136,6 @@ export default defineSeed<typeof import('./schema')>(async ({ db, schema }) => {
   });
   await each(friendTagRows, (r) => db.insert(schema.friendTags).values(r));
 
-  // ── 個別チャット ───────────────────────────────────────────────
   type Msg = { dir: 'incoming' | 'outgoing'; text: string; minutesAfterStart: number };
   const threads: Array<{ friend: number; status: 'unread' | 'in_progress' | 'resolved'; operator: string | null; daysAgo: number; msgs: Msg[]; notes?: string }> = [
     {
@@ -232,7 +218,6 @@ export default defineSeed<typeof import('./schema')>(async ({ db, schema }) => {
     });
   }
 
-  // ── テンプレート ───────────────────────────────────────────────
   await each(
     [
       { id: 'tpl-welcome', name: '友だち追加のごあいさつ', category: 'あいさつ', content: 'ご登録ありがとうございます。ご予約やご相談は、このトークからお気軽にどうぞ。' },
@@ -250,7 +235,6 @@ export default defineSeed<typeof import('./schema')>(async ({ db, schema }) => {
     (r) => db.insert(schema.messageTemplates).values({ id: r.id, name: r.name, messageType: 'text', messageContent: r.content, createdAt: utc(50), updatedAt: utc(50) }),
   );
 
-  // ── シナリオ配信 ───────────────────────────────────────────────
   await each(
     [
       { id: 'sc-welcome', name: '友だち追加ウェルカム', description: '登録直後から 3 日間で、お店の紹介と初回の案内を送る', triggerType: 'friend_add' as const, triggerTagId: null },
@@ -303,7 +287,6 @@ export default defineSeed<typeof import('./schema')>(async ({ db, schema }) => {
       }),
   );
 
-  // ── 一斉配信 ───────────────────────────────────────────────────
   await each(
     [
       { id: 'bc-draft', title: '年末年始の営業日のお知らせ', text: '年末は 12/30 まで、年始は 1/5 から営業します。', status: 'draft' as const, scheduledAt: null, sentAt: null, total: 0, success: 0, target: 'all' as const, tag: null, created: utc(2) },
@@ -331,7 +314,6 @@ export default defineSeed<typeof import('./schema')>(async ({ db, schema }) => {
       }),
   );
 
-  // ── リマインダ ─────────────────────────────────────────────────
   await each(
     [
       { id: 'rm-reserve', name: 'ご来店前のリマインド', description: '予約日の前日と当日の朝に送る' },
@@ -357,7 +339,6 @@ export default defineSeed<typeof import('./schema')>(async ({ db, schema }) => {
     (r) => db.insert(schema.friendReminders).values({ id: r.id, friendId: r.friendId, reminderId: r.reminderId, targetDate: r.date, status: r.status, createdAt: jst(14), updatedAt: jst(14) }),
   );
 
-  // ── 予約管理（メニュー、スタッフ、予約）───────────────────────────
   await each(
     [
       { id: 'menu-cut', name: 'カット', category: 'ヘア', minutes: 60, buffer: 15, price: 5500, order: 0, tag: 'tag-cut' },
@@ -460,7 +441,6 @@ export default defineSeed<typeof import('./schema')>(async ({ db, schema }) => {
     });
   }
 
-  // ── フォームと回答 ───────────────────────────────────────────────
   await each(
     [
       {
@@ -514,7 +494,6 @@ export default defineSeed<typeof import('./schema')>(async ({ db, schema }) => {
     db.insert(schema.formSubmissions).values({ id: r.id, formId: r.formId, friendId: friendIds[r.friend]!, data: JSON.stringify(r.data), createdAt: utc(r.daysAgo, 5 + (r.friend % 10)) }),
   );
 
-  // ── 自動応答、スコアリング、通知、流入経路 ────────────────────────
   await each(
     [
       { id: 'ar-1', keyword: '営業時間', match: 'contains' as const, text: '営業時間は 10:00 から 20:00 です（土日は 18:00 まで）。火曜日は定休日です。' },

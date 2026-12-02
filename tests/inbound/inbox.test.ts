@@ -18,7 +18,6 @@ describe('GET /api/inbox/unanswered', () => {
     await logMessage({ friendId: older.id, content: '質問があります', createdAt: jstMinutesAgo(60) });
     await logMessage({ friendId: older.id, content: '予約したい', createdAt: jstMinutesAgo(30) });
     await logMessage({ friendId: newer.id, messageType: 'image', content: '{}', createdAt: jstMinutesAgo(10) });
-    // 自動返信の証拠（5 秒以内の auto_reply の reply）
     const at = new Date(Date.now() - 20 * 60_000);
     const jst = (d: Date) => new Date(d.getTime() + 9 * 3_600_000).toISOString().slice(0, -1) + '+09:00';
     await logMessage({ friendId: replied.id, content: 'こんにちは', createdAt: jst(at) });

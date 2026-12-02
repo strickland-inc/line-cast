@@ -1,6 +1,3 @@
-// Webhook の署名（x-line-signature）。本文の HMAC-SHA256 を base64 にしたもの。
-// 鍵はチャネルシークレット。本文は JSON.parse する前の、受け取ったままの文字列で計算する。
-
 export const LINE_SIGNATURE_HEADER = 'x-line-signature';
 
 export async function computeLineSignature(channelSecret: string, body: string | Uint8Array): Promise<string> {
@@ -19,7 +16,6 @@ export async function computeLineSignature(channelSecret: string, body: string |
   return btoa(binary);
 }
 
-/** 署名が合うか。比較は時間が一定。署名が無いか空なら false */
 export async function verifyLineSignature(
   channelSecret: string,
   body: string | Uint8Array,

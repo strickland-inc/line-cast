@@ -1,4 +1,3 @@
-// 「新規テンプレート」のダイアログ。名前、カテゴリ、種類と本文を入れて作成し、詳細を開く。
 import { useEffect, useState } from 'react';
 import { Button } from '../../Button';
 import { Dialog } from '../../Dialog';

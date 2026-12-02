@@ -1,5 +1,3 @@
-// GET /api/broadcasts（一覧。?lineAccountId でそのアカウントと、それを含む重複除外配信）
-// POST /api/broadcasts（作成。送らない。Idempotency-Key を受ける。予約つきは owner・admin）
 import { defineHandler } from 'void';
 import { currentStaff } from '../../../src/server/auth';
 import { createBroadcastFromRequest, listBroadcasts, readJson, serializeBroadcast } from '../../../src/server/broadcasts';

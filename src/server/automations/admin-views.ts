@@ -1,13 +1,9 @@
-// /admin/automations（一覧・作成・編集）の読み取りと入力の解釈。
-// 一覧は選択中のアカウントのルールと全アカウント共通のルール（listAutomations と同じ絞り込み）。
 import { ValidationError } from 'void/handler';
 import { z } from 'zod';
 import { listAutomationLogs, listAutomations, serializeAutomation, serializeAutomationLog, type AutomationRow } from './repo';
 
 export interface AutomationActionSummary {
-  /** アクションの種類（並び順のまま。壊れた要素は飛ばす） */
   types: string[];
-  /** send_message で params.template_id を持つアクションの数 */
   templateReferenceCount: number;
 }
 
@@ -15,7 +11,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/** 保存されたアクションの JSON を、形を信じずに数える（古い行や壊れた行でも一覧を落とさない） */
 export function summarizeAutomationActions(actions: unknown): AutomationActionSummary {
   if (!Array.isArray(actions)) return { types: [], templateReferenceCount: 0 };
   const types: string[] = [];
@@ -57,7 +52,6 @@ export async function listAutomationsForPage(accountId: string | null): Promise<
   return (await listAutomations(accountId)).map(automationListItem);
 }
 
-/** 編集画面に出す最近の実行ログ */
 export async function recentAutomationLogs(automationId: string, limit = 20) {
   return (await listAutomationLogs(automationId, limit)).map((row) => {
     const log = serializeAutomationLog(row);
@@ -67,7 +61,6 @@ export async function recentAutomationLogs(automationId: string, limit = 20) {
 
 export type AutomationJsonResult<T> = { ok: true; value: T } | { ok: false; message: string };
 
-/** アクションの JSON（配列で、各要素に type の文字列） */
 export function parseActionsJson(raw: string): AutomationJsonResult<unknown[]> {
   if (!raw.trim()) return { ok: false, message: 'アクションを JSON で入力してください' };
   let parsed: unknown;
@@ -85,7 +78,6 @@ export function parseActionsJson(raw: string): AutomationJsonResult<unknown[]> {
   return { ok: true, value: parsed };
 }
 
-/** 条件の JSON（オブジェクト。空なら {}） */
 export function parseConditionsJson(raw: string): AutomationJsonResult<Record<string, unknown>> {
   if (!raw.trim()) return { ok: true, value: {} };
   let parsed: unknown;
@@ -98,9 +90,6 @@ export function parseConditionsJson(raw: string): AutomationJsonResult<Record<st
   return { ok: true, value: parsed };
 }
 
-// ─── 作成と編集のフォーム（/admin/automations/new・edit の action） ─────────────────────────────
-
-/** フォームの欄。JSON は文字列で受けて、ここで読む（誤りを欄ごとの文で返すため） */
 export const automationFormBody = z.object({
   name: z
     .string({ error: 'ルール名を入力してください' })
@@ -131,7 +120,6 @@ export const automationFormBody = z.object({
 
 export type AutomationFormBody = z.infer<typeof automationFormBody>;
 
-/** JSON の欄を読む。誤りは Void の ValidationError（欄の下に出る） */
 export function readAutomationJson(body: AutomationFormBody): { actions: unknown[]; conditions: Record<string, unknown> } {
   const actions = parseActionsJson(body.actionsJson);
   const conditions = parseConditionsJson(body.conditionsJson ?? '');
@@ -142,7 +130,6 @@ export function readAutomationJson(body: AutomationFormBody): { actions: unknown
   return { actions: actions.value, conditions: conditions.value };
 }
 
-/** 保存されている JSON を整形する。読めない JSON は書き換えずにそのまま出す（直せるように） */
 function prettyJson(raw: string | null): string {
   if (raw == null) return '';
   try {
@@ -152,7 +139,6 @@ function prettyJson(raw: string | null): string {
   }
 }
 
-/** 編集の画面に入れる値 */
 export function automationFormValues(row: AutomationRow) {
   const s = serializeAutomation(row);
   return {

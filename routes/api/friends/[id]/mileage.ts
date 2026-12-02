@@ -1,4 +1,3 @@
-// GET /api/friends/:id/mileage（残高と履歴。同じ user_id の別アカウントの分も合わせる）
 import { defineHandler } from 'void';
 import { getFriendMileage, readMileageLimit } from '../../../../src/server/crm';
 import { ok } from '../../../../src/server/http';

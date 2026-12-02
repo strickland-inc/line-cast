@@ -1,4 +1,3 @@
-// GET /api/broadcasts/:id/insight（保存した insight。無ければ data:null と message）
 import { defineHandler } from 'void';
 import { getStoredInsight } from '../../../../src/server/broadcasts';
 import { ok } from '../../../../src/server/http';

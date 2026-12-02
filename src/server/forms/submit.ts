@@ -1,10 +1,3 @@
-// LIFF からのフォーム操作（開封、途中保存、送信）。順序と文言は line-harness-oss と同じ（LIFF の画面が読む）。
-//
-// - LINE への送信は sendAndLog を直接使う。記録は /line-api の push と同じ形
-//   （source='external'、delivery_type='push'、送ったアカウント）で、チャットを対応中にする
-// - 送信元は resolveSenderForFriend。友だちのアカウントが無効かトークンが空なら、別の bot に落とさず送らない
-// - 既定の「診断結果」Flex に、特定の事業者の宣伝文を入れない
-// - 開封の記録は、フォームが無ければ書かない（応答は常に 200）
 import { trackedLinks } from '@schema';
 import { db, eq } from 'void/db';
 import { env } from 'void/env';
@@ -26,14 +19,10 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === 'object' && !Array.isArray(value);
 }
 
-/** 計測リンクと `{{auth_url:}}` の土台。env の WORKER_URL、無ければリクエストの origin */
 function workerUrlFor(requestOrigin: string): string {
   return env.WORKER_URL?.trim() || requestOrigin;
 }
 
-// ─── 開封と途中保存 ───────────────────────────────────────────────────────────
-
-/** `POST /api/forms/:id/opened`。トークンが無くても匿名で記録する。失敗は呼び出し側で握りつぶす */
 export async function recordOpenForCaller(formId: string, authorization: string | undefined): Promise<void> {
   if (!(await getFormById(formId))) return;
   const lineUserId = await verifyCallerLineUserId(authorization);
@@ -41,7 +30,6 @@ export async function recordOpenForCaller(formId: string, authorization: string 
   await recordFormOpen({ formId, friendId: friend?.id ?? null, friendName: friend?.displayName ?? null });
 }
 
-/** `POST /api/forms/:id/partial`。`:id` は使わない。`data` の全キーを metadata に浅くマージする */
 export async function savePartialAnswers(authorization: string | undefined, data: Record<string, unknown>): Promise<void> {
   const lineUserId = await verifyCallerLineUserId(authorization);
   if (!lineUserId) throw new ApiError(401, 'Unauthorized');
@@ -50,12 +38,9 @@ export async function savePartialAnswers(authorization: string | undefined, data
   await mergeFriendMetadata(friend.id, data);
 }
 
-// ─── 送信 ─────────────────────────────────────────────────────────────────────
-
 export interface SubmitInput {
   formId: string;
   authorization: string | undefined;
-  /** JSON として読んだ本文。読めなければ undefined */
   body: unknown;
   requestOrigin: string;
 }
@@ -65,11 +50,6 @@ export interface WebhookResult {
   data: unknown;
 }
 
-/**
- * 外部 webhook で回答を確かめる。URL の `{フィールド名}` を回答で置き換え（各キー最初の1か所）、
- * 元の URL に `{` があれば GET、無ければ回答の JSON を POST する。10 秒で打ち切る。
- * 合格は `eligible ?? data.eligible ?? success` の真偽。2xx 以外と例外は不合格
- */
 export async function callFormWebhook(form: FormRow, submission: Record<string, unknown>): Promise<WebhookResult> {
   if (!form.onSubmitWebhookUrl) return { passed: true, data: null };
   const controller = new AbortController();
@@ -85,7 +65,6 @@ export async function callFormWebhook(form: FormRow, submission: Record<string, 
         const parsed: unknown = JSON.parse(form.onSubmitWebhookHeaders);
         if (isPlainObject(parsed)) for (const [k, v] of Object.entries(parsed)) headers[k] = String(v);
       } catch {
-        // 読めないヘッダは使わない
       }
     }
     const isGet = form.onSubmitWebhookUrl.includes('{');
@@ -111,11 +90,6 @@ export async function callFormWebhook(form: FormRow, submission: Record<string, 
   }
 }
 
-/**
- * 特典のテンプレート。
- * 1. 本文の trackedLinkId が実在するリンクなら、それが正（特典が無ければ null。別のキャンペーンの特典を出さない）
- * 2. 無ければ friends.first_tracked_link_id のリンクの特典
- */
 export async function resolveRewardTemplate(friend: FriendRow, requestedTrackedLinkId: string | null): Promise<MessageTemplateRow | null> {
   const linkReward = async (id: string) => {
     const [link] = await db.select({ rewardTemplateId: trackedLinks.rewardTemplateId }).from(trackedLinks).where(eq(trackedLinks.id, id)).limit(1);
@@ -132,7 +106,6 @@ export async function resolveRewardTemplate(friend: FriendRow, requestedTrackedL
   return null;
 }
 
-/** 特典のメッセージ。`{displayName}` を名前に。Flex が読めなければ null */
 export function buildRewardMessage(template: MessageTemplateRow | null, displayName: string | null): Message | null {
   if (!template) return null;
   const name = displayName ?? '';
@@ -147,7 +120,6 @@ export function buildRewardMessage(template: MessageTemplateRow | null, displayN
   }
 }
 
-/** 設定が無いときの確認メッセージ。回答を項目のラベルと値で並べた Flex */
 export function buildAnswerSummaryFlex(form: FormRow, friend: FriendRow, answers: Record<string, unknown>): Message {
   let fields: FormField[] = [];
   try {
@@ -218,10 +190,6 @@ function joinUrlFlex(joinUrl: string): Message {
   };
 }
 
-/**
- * 友だちへ push し、messages_log に /line-api の push と同じ形で残し、チャットを対応中にする。
- * 再送の鍵は毎回新しい UUID
- */
 export async function pushToFriend(friend: FriendRow, messages: Message[]): Promise<void> {
   const sender = await resolveSenderForFriend(friend);
   await sendAndLog(
@@ -233,7 +201,6 @@ export async function pushToFriend(friend: FriendRow, messages: Message[]): Prom
   await updateChat(chat.id, { status: 'in_progress', lastMessageAt: jstNow() });
 }
 
-/** 確認メッセージ。特典 > フォームの設定（変数展開と `/t` への友だちの印）> 回答の一覧 */
 async function confirmationMessage(
   form: FormRow,
   friend: FriendRow,
@@ -262,17 +229,12 @@ async function confirmationMessage(
   return buildAnswerSummaryFlex(form, friend, answers);
 }
 
-/** 失敗を記録して握りつぶす（回答の保存は止めない） */
 async function settle(label: string, tasks: Array<Promise<unknown>>): Promise<void> {
   for (const result of await Promise.allSettled(tasks)) {
     if (result.status === 'rejected') console.error(`Form side-effect failed (${label}):`, result.reason);
   }
 }
 
-/**
- * `POST /api/forms/:id/submit`。検査の順はフォームの存在 → 有効 → 本文 → トークン → 友だち → 必須項目。
- * 外部 webhook は保存より先に同期で呼ぶ。不合格なら失敗の文を送り、`_webhookResult` つきで保存して終わる。
- */
 export async function submitForm(input: SubmitInput) {
   const form = await getFormById(input.formId);
   if (!form) throw new ApiError(404, 'Form not found');
@@ -302,7 +264,6 @@ export async function submitForm(input: SubmitInput) {
     if (value === undefined || value === null || value === '') throw new ApiError(400, `${field.label} は必須項目です`);
   }
 
-  // ブラウザ側の確認は表示のためだけ。外部 webhook の判定は必ずサーバーで行う
   delete answers._webhookVerified;
   delete answers._skipWebhook;
 
@@ -339,7 +300,6 @@ export async function submitForm(input: SubmitInput) {
   if (webhookData?.join_url) effects.push(pushToFriend(friend, [joinUrlFlex(String(webhookData.join_url))]));
   effects.push(
     (async () => {
-      // ほかの副作用と並列に走らせる
       const current = (await getFriendById(friend.id)) ?? friend;
       await pushToFriend(current, [await confirmationMessage(form, current, answers, reward, workerUrl)]);
     })(),

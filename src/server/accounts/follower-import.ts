@@ -1,6 +1,3 @@
-// 既存フォロワーの取り込み。
-// cron では進めない。管理画面が step を繰り返し呼び、状態とカーソルを account_settings に置く。
-// ブラウザを閉じても止まるだけで、次の step が続きから進める。
 import { accountSettings, friends } from '@schema';
 import { and, asc, db, eq, gt, inArray, isNull, sql } from 'void/db';
 import { LineApiError, type LineClient } from '../line';
@@ -11,7 +8,6 @@ export const FOLLOWER_IMPORT_STATE_KEY = 'follower_import_v1';
 
 const LINE_USER_ID_PATTERN = /^U[0-9a-f]{32}$/;
 const LOOKUP_CHUNK_SIZE = 90;
-// friends の upsert は 1 行 5 個の bind。D1 の上限 100 個に収まるよう 1 文ずつ batch に積む
 const WRITE_CHUNK_SIZE = 100;
 const PROFILE_BATCH_SIZE = 25;
 const PROFILE_CONCURRENCY = 5;
@@ -51,7 +47,6 @@ export interface FollowerImportStepResult {
   busy: boolean;
 }
 
-/** 開始できない（利用可否が available でない）とき。ルートが 409 に変える */
 export class FollowerImportUnavailableError extends Error {
   constructor() {
     super('FOLLOWER_IMPORT_NOT_AVAILABLE');
@@ -104,10 +99,6 @@ async function saveState(lineAccountId: string, state: FollowerImportState): Pro
   await setAccountSetting(lineAccountId, FOLLOWER_IMPORT_STATE_KEY, JSON.stringify(state));
 }
 
-/**
- * followers/ids を使えるかを 1 件だけ読んで確かめる。/v2/bot/info には種別が無いので、これが確かな方法。
- * 403 なら使えない（認証済みアカウントでない）。それ以外の失敗は unknown のまま。
- */
 export async function detectFollowerImportCapability(
   client: Pick<LineClient, 'getFollowerIds'>,
   lineAccountId: string,
@@ -131,7 +122,6 @@ export async function detectFollowerImportCapability(
   return state;
 }
 
-/** 開始するか、途中で止まったものを再開する。完了したものは閉じたまま返す */
 export async function startFollowerImport(lineAccountId: string): Promise<FollowerImportState> {
   const state = await getFollowerImportState(lineAccountId);
   if (state.capability !== 'available') throw new FollowerImportUnavailableError();
@@ -174,7 +164,6 @@ async function importIdPage(
     for (const row of rows) existing.set(row.lineUserId, row);
   }
 
-  // 別のアカウントの友だちは奪わない（conflicts）。NULL の古い行はこのアカウントのものにする
   const writable: string[] = [];
   for (const lineUserId of validIds) {
     const row = existing.get(lineUserId);
@@ -207,7 +196,6 @@ async function importIdPage(
             isFollowing: 1,
             updatedAt: sql`excluded.updated_at`,
           },
-          // 読んでから書くまでの間に別の経路が変えた行を、上の分類と食い違う形で上書きしない
           setWhere: sql`(${friends.lineAccountId} IS NULL OR ${friends.lineAccountId} = excluded.line_account_id)
             AND (${friends.lineAccountId} IS NULL OR ${friends.isFollowing} != 1)`,
         }),
@@ -272,10 +260,6 @@ async function hydrateProfilePage(
   }
 }
 
-/**
- * 1 段だけ進める。未開始・完了なら何もしない。ロック中（60 秒）なら busy。
- * ロックは保存値そのものを条件にした UPDATE で取るので、同時の step は片方だけが進む。
- */
 export async function processFollowerImportStep(
   client: FollowerImportClient,
   lineAccountId: string,

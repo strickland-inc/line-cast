@@ -1,6 +1,3 @@
-// /admin/reminders。リマインダーの一覧、作成、有効の切り替え、削除、ステップの追加と削除。
-// 選択中のアカウントの行だけを出す。作成では、選択中のアカウントの line_account_id を入れる（NULL だと一覧に出ない）。
-// 権限は API（routes/api/reminders）と同じ。見るのは全員、作成・変更・削除とステップの変更は owner・admin（loader は viewer.canManage を返し、画面は権限の無い人にボタンを出さない）。
 import { defineHandler, defineHead, type InferProps } from 'void';
 import { requirePageStaff } from '../../../src/server/auth/page';
 import { MANAGER_ROLES, actionError, pageContext, readActionBody, requireId, runAction, uploadImageFromAction } from '../../../src/server/delivery-admin/page';
@@ -43,7 +40,6 @@ async function requireOwnReminder(id: string, accountId: string | null): Promise
 }
 
 export const actions = {
-  /** 選択中のアカウントの line_account_id を入れて作る */
   create: defineHandler(async (c) => {
     const { accountId } = await pageContext(c, ...MANAGER_ROLES);
     const body = await readActionBody(c);

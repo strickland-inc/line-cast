@@ -1,4 +1,3 @@
-// テンプレートの領域の並びを小さな図で示す（読み上げには出さない。名前と説明が文で付く）。
 import { IMAGE_DIMENSIONS } from './geometry';
 import type { RichMenuTemplate } from './templates';
 

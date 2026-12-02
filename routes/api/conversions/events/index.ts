@@ -1,4 +1,3 @@
-// GET /api/conversions/events（絞り込み。limit 既定 100。上限 1000）
 import { defineHandler } from 'void';
 import { listConversionEvents, serializeEvent } from '../../../../src/server/conversions';
 import { ok, readLimitOffset } from '../../../../src/server/http';

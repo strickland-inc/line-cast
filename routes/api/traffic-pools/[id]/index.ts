@@ -1,4 +1,3 @@
-// PUT /api/traffic-pools/:id（振り分け先の切り替え）と DELETE（main は消せない）。owner・admin
 import { defineHandler } from 'void';
 import { z } from 'zod';
 import { TRAFFIC_POOL_NOT_FOUND, deleteTrafficPool, serializeTrafficPool, updateTrafficPool } from '../../../../src/server/acquisition';

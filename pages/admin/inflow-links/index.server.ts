@@ -1,7 +1,3 @@
-// /admin/inflow-links。流入経路 URL `/r/:refCode` の発行と設定、経路ごとの友だち数。
-// 一覧の組み立てと絞り込みはサーバーで行い、展開する友だちの一覧は `?ref=` で loader が読む。
-// 公開 URL はこの Worker 自身の origin で組む。
-// 流入経路の作成・変更・削除は全員ができる。
 import { HTTPException } from 'hono/http-exception';
 import { defineHandler, defineHead, type InferProps } from 'void';
 import { ValidationError } from 'void/handler';
@@ -47,13 +43,11 @@ export const loader = defineHandler(async (c) => {
       templates: [] as NamedOption[],
     }),
   ]);
-  // 展開した ref の友だち。選択中のアカウントの友だちだけ（アカウントを替えると別の一覧になる）
   const expanded = ref
     ? await loadSafely(
         'inflow-links:ref',
         async () => {
           const detail = await refDetail(ref, accountId ?? undefined);
-          // ref_tracking を LEFT JOIN するのでクリックの回数だけ同じ友だちが並ぶ。画面では1人1行にする
           const seen = new Set<string>();
           const friends = detail.friends.filter((f) => (seen.has(f.id) ? false : (seen.add(f.id), true)));
           return { refCode: detail.refCode, friends };
@@ -78,7 +72,6 @@ const nullableId = z
   .transform((v) => (v ? v : null));
 
 const saveBody = z.object({
-  /** 編集のときだけ */
   id: z.string().nullish(),
   name: z
     .string({ error: '名前を入力してください' })
@@ -120,7 +113,6 @@ export const actions = {
       };
       try {
         if (body.id) {
-          // redirectUrl と isActive は画面から変えない（送らなければ元の値のまま）
           if (!(await getEntryRouteById(body.id))) {
             throw new HTTPException(404, { message: 'このリファラルリンクは見つかりません。一覧を読み込み直してください。' });
           }

@@ -1,6 +1,3 @@
-// /admin/friend-add-settings。アカウントごとに、友だち追加の瞬間に動く friend_add シナリオを並べ、切り替える。
-// 全アカウントを並べる画面なので、選択中のアカウントでは絞らない。
-// 閲覧は全員。切り替えと作成は owner・admin（シナリオの変更）。
 import { defineHandler, defineHead, type InferProps } from 'void';
 import type { Href } from 'void/routes';
 import { listLineAccountRows } from '../../../src/server/accounts/line-accounts';
@@ -54,7 +51,6 @@ export const actions = {
     await runAction(() => updateScenarioFromBody(id, { isActive: body.isActive === true }));
   }),
 
-  /** アカウントに friend_add のシナリオを無効の状態で作り、詳細へ移る（ステップを入れてから有効にする） */
   create: defineHandler(async (c) => {
     await requirePageStaff(c, ...MANAGER_ROLES);
     const body = await readActionBody(c);

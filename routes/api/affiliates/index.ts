@@ -1,5 +1,3 @@
-// GET /api/affiliates（一覧、ページングなし）
-// POST /api/affiliates（作成。旧来の形は data だけ、コードを作る形は data の外に link を置く）
 import { defineHandler } from 'void';
 import { createAffiliateBody, createAffiliateFromAdmin, listAffiliates, serializeAffiliate } from '../../../src/server/affiliates';
 import { ok } from '../../../src/server/http';

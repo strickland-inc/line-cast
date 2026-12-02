@@ -5,31 +5,20 @@ import { cx } from './cx';
 import { Icon, type IconName } from './Icon';
 import { VisuallyHidden } from './VisuallyHidden';
 
-/**
- * DADS button types: primary = solid-fill, secondary = outline,
- * tertiary = text. danger is solid-fill in the DADS error color.
- */
 export type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 interface CommonProps {
   variant?: ButtonVariant;
   size?: ButtonSize;
-  /** Icon before the label. */
   icon?: IconName;
-  /** Icon after the label. */
   iconEnd?: IconName;
   fullWidth?: boolean;
   children: ReactNode;
 }
 
 export interface ButtonProps extends CommonProps, Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
-  /**
-   * Shows a spinner and sets `aria-busy`. The button stays focusable
-   * (it uses `aria-disabled`, not `disabled`) and ignores clicks.
-   */
   loading?: boolean;
-  /** Text read out while loading. Defaults to 「処理中」. */
   loadingText?: string;
   ref?: Ref<HTMLButtonElement>;
 }
@@ -95,9 +84,7 @@ export function Button({
 
 export interface LinkButtonProps extends CommonProps {
   href: Href;
-  /** Full page load instead of client navigation (e.g. file downloads). */
   reloadDocument?: boolean;
-  /** Load the page on hover or focus. */
   prefetch?: boolean;
   id?: string;
   className?: string;
@@ -107,7 +94,6 @@ export interface LinkButtonProps extends CommonProps {
   'aria-describedby'?: string;
 }
 
-/** A link that looks like a button. Use it for navigation, not for actions. */
 export function LinkButton({
   variant = 'secondary',
   size = 'md',

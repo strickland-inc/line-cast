@@ -1,11 +1,7 @@
-// 画面の「読み込み中」と「失敗」。
-// - 読み込み中: 最初の表示はサーバーで描くので、絞り込みや再読み込みで loader が動いている間だけ出す
-// - 失敗: loader が loadSafely で失敗を返したとき。再読み込みのボタンで loader をもう一度動かす
 import { useNavigation, useRouter } from '@void/react';
 import { Button } from '../Button';
 import { ErrorState, LoadingState } from '../feedback';
 
-/** このページの loader が動いている間だけ「読み込み中」を出す */
 export function NavigationBusy({ label = '読み込み中' }: { label?: string }) {
   const navigation = useNavigation();
   const router = useRouter();
@@ -16,7 +12,6 @@ export function NavigationBusy({ label = '読み込み中' }: { label?: string }
 }
 
 export interface LoadFailureProps {
-  /** 何が読めなかったか（「CVポイントを読み込めませんでした」） */
   title: string;
   description?: string;
   headingLevel?: 2 | 3 | 4;

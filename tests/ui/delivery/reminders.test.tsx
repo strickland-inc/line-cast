@@ -1,4 +1,3 @@
-// /admin/reminders の loader と action（認証、選択中のアカウント、入力の誤り、作成が一覧に出ること）と、一覧の表示。
 import '../happy';
 import { reminderSteps, reminders } from '@schema';
 import { eq } from 'void/db';

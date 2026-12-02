@@ -1,5 +1,3 @@
-// PUT・DELETE /api/traffic-pools/:id/accounts/:accountId。owner・admin。`:accountId` は pool_accounts.id。
-// そのプールの行だけを扱い、他は 404
 import { defineHandler } from 'void';
 import { z } from 'zod';
 import { rawPoolAccount, removePoolAccount, setPoolAccountActive } from '../../../../../src/server/acquisition';

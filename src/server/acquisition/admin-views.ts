@@ -1,5 +1,3 @@
-// /admin/inflow-links と /admin/inflow-links/detail の読み取り。
-// entry_routes・tracked_links・未登録の ref を1つの一覧にする処理と、選択中のアカウントで絞る処理。
 import { lineAccounts, messageTemplates, poolAccounts, scenarios, tags, trafficPools } from '@schema';
 import { asc, db, desc, eq } from 'void/db';
 import { refSummary, type RefSummary } from '../liff/analytics';
@@ -16,16 +14,13 @@ export interface InflowStats {
 
 export interface InflowRow {
   source: InflowSource;
-  /** entry_route の行だけ。編集・削除・詳細の対象 */
   entryRouteId: string | null;
   refCode: string;
-  /** 未登録の ref で名前も無ければ null（画面は「(未登録)」と出す） */
   name: string | null;
   poolId: string | null;
   tagId: string | null;
   scenarioId: string | null;
   introTemplateId: string | null;
-  /** entry_route は保存した値。tracked_link は常に並走（true）。orphan は null */
   runAccountFriendAddScenarios: boolean | null;
   isActive: boolean;
   stats: InflowStats;
@@ -35,7 +30,6 @@ export interface PoolOption {
   id: string;
   name: string;
   slug: string;
-  /** 有効な所属アカウント（名前と id） */
   members: Array<{ lineAccountId: string; accountName: string }>;
 }
 
@@ -58,11 +52,6 @@ export interface MergeInput {
 
 const NO_STATS: InflowStats = { friendCount: 0, clickCount: 0, latestAt: null };
 
-/**
- * 3種の行を ref_code で1つにまとめる。優先は applyRefAttribution と同じ entry_route → tracked_link → 未登録。
- * - 停止中の entry_route と有効な tracked_link が同じ ref なら、実際に動く tracked_link を出す
- * - tracked_link は実流入がある分だけ、かつ有効な分だけ出す（/t の計測だけのリンクを並べない）
- */
 export function mergeInflowRows({ routes, trackedLinks, summary }: MergeInput): InflowRow[] {
   const statsByRef = new Map(summary.routes.map((r) => [r.refCode, { friendCount: r.friendCount, clickCount: r.clickCount, latestAt: r.latestAt }]));
   const activeTracked = new Set(trackedLinks.filter((t) => t.isActive).map((t) => t.id));
@@ -118,12 +107,6 @@ export function mergeInflowRows({ routes, trackedLinks, summary }: MergeInput): 
   return [...rows.values()];
 }
 
-/**
- * 選択中のアカウントの行だけにする。
- * - 実流入がある行は出す（ref-summary はアカウントで絞った数なので、そのアカウントの流入）
- * - 未登録の ref は実流入がある分だけ
- * - 登録済みの行は、送り先 Pool（未設定なら slug `main` の Pool）に選択中のアカウントが有効で所属していれば出す
- */
 export function filterRowsForAccount(rows: InflowRow[], accountId: string | null, pools: PoolOption[]): InflowRow[] {
   if (!accountId) return rows;
   const mainPool = pools.find((p) => p.slug === 'main');
@@ -138,7 +121,6 @@ export function filterRowsForAccount(rows: InflowRow[], accountId: string | null
   });
 }
 
-/** 最新追加の新しい順。流入の無い行は末尾 */
 export function sortRowsByLatest(rows: InflowRow[]): InflowRow[] {
   return [...rows].sort((a, b) => {
     const x = a.stats.latestAt ?? '';
@@ -150,7 +132,6 @@ export function sortRowsByLatest(rows: InflowRow[]): InflowRow[] {
   });
 }
 
-/** Pool と、有効な所属アカウント。編集の選択肢と絞り込みの両方に使う */
 export async function listPoolOptions(): Promise<PoolOption[]> {
   const [pools, members] = await Promise.all([
     db.select({ id: trafficPools.id, name: trafficPools.name, slug: trafficPools.slug }).from(trafficPools).orderBy(asc(trafficPools.createdAt)),
@@ -167,7 +148,6 @@ export async function listPoolOptions(): Promise<PoolOption[]> {
   }));
 }
 
-/** 編集のダイアログの選択肢（タグ・シナリオ・テンプレート） */
 export async function listInflowFormOptions(): Promise<{ tags: TagOption[]; scenarios: NamedOption[]; templates: NamedOption[] }> {
   const [tagRows, scenarioRows, templateRows] = await Promise.all([
     db.select({ id: tags.id, name: tags.name, color: tags.color }).from(tags).orderBy(asc(tags.name)),
@@ -179,13 +159,11 @@ export async function listInflowFormOptions(): Promise<{ tags: TagOption[]; scen
 
 export interface InflowListView {
   rows: InflowRow[];
-  /** 絞る前の行の数（「全 M 件中」） */
   totalRows: number;
   totals: { totalFriends: number; friendsWithRef: number; friendsWithoutRef: number; linkCount: number };
   pools: PoolOption[];
 }
 
-/** 一覧の全部。ref-summary は選択中のアカウントで絞る */
 export async function loadInflowList(accountId: string | null): Promise<InflowListView> {
   const [routes, tracked, summary, pools] = await Promise.all([
     listEntryRoutes(),
@@ -211,7 +189,6 @@ export async function loadInflowList(accountId: string | null): Promise<InflowLi
   };
 }
 
-/** 公開 URL `<Worker の origin>/r/<refCode>`。管理画面と同じ Worker が /r を受けるので、リクエストの origin を使う */
 export function publicRefUrl(requestUrl: string, refCode: string): string {
   return `${new URL(requestUrl).origin}/r/${encodeURIComponent(refCode)}`;
 }

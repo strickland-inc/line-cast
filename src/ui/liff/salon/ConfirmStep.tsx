@@ -15,7 +15,6 @@ export interface ConfirmStepProps {
   onBack: () => void;
 }
 
-/** 日時を選び直せば直る失敗か（枠が埋まった、過ぎた） */
 function submitErrorMessage(err: unknown): { message: string; reselect: boolean } {
   if (err instanceof SalonApiError) {
     if (err.status === 409 && err.code === "slot_conflict") {
@@ -48,7 +47,6 @@ export default function ConfirmStep({
   const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<{ message: string; reselect: boolean } | null>(null);
-  // 同じ画面での再送は同じキーにして、サーバーが 5 分間は二重に作らないようにする
   const [idempotencyKey] = useState(() => crypto.randomUUID());
 
   const submit = async () => {

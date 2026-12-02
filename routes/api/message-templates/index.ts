@@ -1,4 +1,3 @@
-// GET /api/message-templates（名前の順。全員）、POST /api/message-templates（owner・admin。text か flex。flex は JSON を確かめる）
 import { defineHandler } from 'void';
 import { requireRole } from '../../../src/server/auth';
 import { ok } from '../../../src/server/http';

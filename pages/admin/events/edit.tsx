@@ -1,4 +1,3 @@
-// /admin/events/edit?id=。イベントを「概要」「予約枠」「公開設定」の3つのタブで編集する。削除もここから。
 import '../../../src/styles/pages/booking.css';
 import { useState } from 'react';
 import type { Href } from 'void/routes';

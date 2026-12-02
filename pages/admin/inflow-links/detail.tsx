@@ -1,4 +1,3 @@
-// /admin/inflow-links/detail?id=。リファラルリンク1本のファネル（クリック → 友だち追加 → フォーム送信 → CV）と公開 URL。
 import '../../../src/styles/pages/analytics.css';
 import { Card, EmptyState, LinkButton, PageHeader, StatCard, StatusBadge, type Crumb } from '../../../src/ui';
 import { BarChart } from '../../../src/ui/analytics/BarChart';

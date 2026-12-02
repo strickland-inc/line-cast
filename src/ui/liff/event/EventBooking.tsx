@@ -1,5 +1,3 @@
-// `?page=event&id=<eventId>`（詳細、日時の選択、予約）と `?page=event-me`（予約履歴、キャンセル）。
-// 友だちの確認（FriendGate）が済んだあとに描かれる。画面の切り替えは URL を変えず、この中の状態で行う。
 import { useState } from 'react';
 import '../../../styles/pages/liff/event.css';
 import type { LiffPageContext } from '../session';
@@ -26,7 +24,6 @@ type Screen =
 
 export default function EventBooking({ ctx, initial }: EventBookingProps) {
   const [screen, setScreen] = useState<Screen>(initial.kind === 'detail' ? initial : { kind: 'history', tab: 'upcoming' });
-  // 最初の表示ではフォーカスを動かさない。画面を切り替えたときだけ、新しい見出しへ移す
   const [navigated, setNavigated] = useState(false);
   const go = (next: Screen) => {
     setNavigated(true);

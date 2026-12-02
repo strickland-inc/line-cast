@@ -33,7 +33,6 @@ describe('/api/meet-consultations', () => {
     expect(res.status).toBe(201);
     expect(res.json().data.reminders.map((r: { kind: string }) => r.kind)).toEqual(['day_before', 'hour_before']);
 
-    // 開始まで1時間以内に変えると、前日の分は取り消す
     const again = await register({ externalEventId: 'evt-1', friendId: friend.id, title: '相談', startsAt: future(0.5), endsAt: future(1), meetUrl: 'https://meet.google.com/abc-defg-hij' });
     expect(again.json().data.id).toBe(res.json().data.id);
     const reminders = await testDb().select().from(meetConsultationReminders);
@@ -109,7 +108,6 @@ describe('POST /api/meet-callback', () => {
     setEnv({ MEET_CALLBACK_SECRET: 'right' });
     const wrong = await call('POST', '/api/meet-callback', { json: body(friend.lineUserId), headers: { 'X-Meet-Callback-Secret': 'wrong' } });
     expect(wrong.json()).toEqual({ success: false, error: 'Unauthorized' });
-    // staff の API キーでも通らない（この経路は共有秘密だけ）
     expect((await call('POST', '/api/meet-callback', { json: body(friend.lineUserId), bearer: member.apiKey })).status).toBe(401);
     expect(lineApi.calls('POST', '/v2/bot/message/push')).toHaveLength(0);
   });

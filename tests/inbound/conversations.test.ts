@@ -5,7 +5,6 @@ import { logMessage, makeChat, makeTag, tagFriend } from './crm-fixtures';
 
 const bearer = FAKE_ENV_KEY;
 
-/** strftime('%s', …) で比べるので、時差の付かない素の UTC の文字列で書く */
 function utcHoursAgo(hours: number): string {
   return new Date(Date.now() - hours * 3_600_000).toISOString().replace('T', ' ').slice(0, 19);
 }
@@ -53,7 +52,6 @@ describe('GET /api/conversations', () => {
   });
 
   it('失敗しても例外の文を返さない', async () => {
-    // 表を消して SQL を失敗させる
     testD1().sqlite.exec('PRAGMA foreign_keys = OFF; DROP TABLE chats;');
     const res = await call('GET', '/api/conversations', { bearer });
     expect(res.status).toBe(500);

@@ -1,4 +1,3 @@
-// イベント予約のテストのデータ。
 import { eventBookingReminders, eventBookings, eventSlots, events } from '@schema';
 import { createFriend, createLineAccount, createStaff, testDb } from '../helpers';
 import { mockLiffTokens } from './helpers';

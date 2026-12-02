@@ -1,4 +1,3 @@
-// POST /api/ad-platforms/test（owner・admin）。friendId があれば、指定したプラットフォームにだけ試験の CV を送る
 import { defineHandler } from 'void';
 import { testAdPlatform } from '../../../src/server/adplatforms';
 import { requireRole } from '../../../src/server/auth';

@@ -1,6 +1,3 @@
-// メッセージの種別と本文の扱い。保存の形は src/server/messages/build.ts の buildMessage と同じ
-// （text はそのまま、image は {originalContentUrl, previewImageUrl} の JSON、flex・carousel は Flex の JSON）。
-
 export type MessageType = 'text' | 'image' | 'flex' | 'carousel';
 
 export const MESSAGE_TYPE_LABEL: Record<MessageType, string> = {
@@ -35,7 +32,6 @@ export function buildImageContent(original: string, preview: string): string {
   return JSON.stringify({ originalContentUrl: original, previewImageUrl: preview || original });
 }
 
-/** JSON として読めて、オブジェクトなら返す */
 export function parseJsonObject(content: string): Record<string, unknown> | null {
   try {
     const parsed: unknown = JSON.parse(content);
@@ -47,10 +43,6 @@ export function parseJsonObject(content: string): Record<string, unknown> | null
 
 const HTTPS_RE = /^https:\/\/\S+$/;
 
-/**
- * 保存の前の検査。誤りがあれば日本語の文、無ければ null。
- * LINE の制約: 画像の URL は https、Flex は bubble か carousel のオブジェクト。
- */
 export function validateMessageContent(type: string, content: string): string | null {
   if (!content.trim()) return type === 'image' ? '画像の URL を入力するか、画像をアップロードしてください。' : '本文を入力してください。';
   if (type === 'text') return content.length > 5000 ? 'テキストは 5,000 字以内にしてください。' : null;
@@ -73,7 +65,6 @@ export function validateMessageContent(type: string, content: string): string | 
   return null;
 }
 
-/** 一覧に出す本文の要約（テキストは先頭、画像と Flex は種別の名前） */
 export function summarizeContent(type: string, content: string, max = 60): string {
   if (type === 'text') return content.length > max ? `${content.slice(0, max)}…` : content;
   if (type === 'image') return `画像：${parseImageContent(content).originalContentUrl || '（URL なし）'}`;
@@ -82,7 +73,6 @@ export function summarizeContent(type: string, content: string, max = 60): strin
   return `${messageTypeLabel(type)}${alt ? `：${alt.slice(0, max)}` : ''}`;
 }
 
-/** Flex の中の最初の text（通知文の代わり） */
 export function firstFlexText(node: unknown, depth = 0): string | null {
   if (depth > 12 || !node || typeof node !== 'object') return null;
   const n = node as Record<string, unknown>;

@@ -1,4 +1,3 @@
-// 未対応のサマリー3枚。未対応の総数、いちばん長い待ち時間、アカウント別の件数。数は絞り込みの前のもの。
 import { Card, StatCard } from '../layout';
 import { StatusBadge } from '../feedback';
 import { formatWait } from './inboxQuery';

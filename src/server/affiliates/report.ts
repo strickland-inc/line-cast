@@ -1,16 +1,9 @@
-// アフィリエイトの帰属と集計。
-// 帰属は last-touch。90 日以内、affiliate_links に当たる ref、自己クリックを除く。
-// 時刻は JST の ISO と SQLite の datetime('now')（UTC）が混ざるので、比べるときは julianday() を通す。
 import { affiliates } from '@schema';
 import { db, eq, sql, type SQL } from 'void/db';
 import { jstNow } from '../time';
 
 export const ATTRIBUTION_WINDOW_DAYS = 90;
 
-/**
- * 同じ人の目印。LINE のプロフィール画像の URL の中ほど → users.id → friends.id の順。
- * friends を `friends` の名前で JOIN したクエリの中で使う。
- */
 const IDENTITY_KEY_SQL = sql.raw(`COALESCE(
   CASE
     WHEN friends.picture_url LIKE 'https://sprofile.line-scdn.net/%' THEN SUBSTR(friends.picture_url, 42, 80)
@@ -21,7 +14,6 @@ const IDENTITY_KEY_SQL = sql.raw(`COALESCE(
   'solo:' || friends.id
 )`);
 
-/** 友だち `f`（外側のクエリ）の、追加の時点で勝ったアフィリエイトの ref の行。column に返す列を指定する */
 function winnerSubquery(column: 'affiliate_id' | 'ref_code', alias = 'f'): SQL {
   const col = column === 'affiliate_id' ? 'al_w.affiliate_id' : 'rt_w.ref_code';
   return sql.raw(`(
@@ -47,7 +39,6 @@ function dateRange(column: string, range: { startDate?: string; endDate?: string
   return parts.length ? sql.join(parts) : empty;
 }
 
-/** CV をどのアフィリエイトに帰属させるか。無ければ null */
 export async function resolveAffiliateAttribution(friendId: string, at: string = jstNow()): Promise<{ affiliateId: string; refCode: string } | null> {
   const row = await db.get<{ affiliate_id: string; ref_code: string }>(sql`
     SELECT al.affiliate_id AS affiliate_id, rt.ref_code AS ref_code
@@ -70,7 +61,6 @@ export interface ReportRange {
 
 const STATUS = sql.raw(`COALESCE(ce.approval_status, 'pending')`);
 
-/** `GET /api/affiliates/:id/report`。アフィリエイターが居なければ null */
 export async function getAffiliateReportV2(affiliateId: string, range: ReportRange) {
   const [affiliate] = await db.select().from(affiliates).where(eq(affiliates.id, affiliateId)).limit(1);
   if (!affiliate) return null;
@@ -155,7 +145,6 @@ export async function getAffiliateReportV2(affiliateId: string, range: ReportRan
   };
 }
 
-/** `GET /api/affiliates-report`（旧版）。全アフィリエイター */
 export async function getAllAffiliatesReport(range: ReportRange) {
   const cvRange = sql`${range.startDate ? sql` AND ce.created_at >= ${range.startDate}` : empty}${range.endDate ? sql` AND ce.created_at <= ${range.endDate}` : empty}`;
   const rows = await db.all<{
@@ -202,13 +191,11 @@ export async function getAllAffiliatesReport(range: ReportRange) {
 
 export interface AffiliateLinkStat {
   friendAdds: number;
-  /** 却下を除いた CV（承認 + 保留） */
   conversions: number;
   conversionsPending: number;
   conversionsApproved: number;
 }
 
-/** リンク（ref コード）ごとの友だち追加と CV。動きの無いリンクは入らない */
 export async function getAffiliateLinkStats(affiliateId: string): Promise<Map<string, AffiliateLinkStat>> {
   const stats = new Map<string, AffiliateLinkStat>();
   const ensure = (refCode: string): AffiliateLinkStat => {
@@ -249,7 +236,6 @@ export interface JourneyEvent {
   detail?: string;
 }
 
-/** `GET /api/friends/:id/journey`。1人の行動を古い順に並べる。友だちが居なければ空 */
 export async function getFriendJourney(friendId: string): Promise<JourneyEvent[]> {
   const rows = await db.all<{
     at: string;
@@ -292,7 +278,6 @@ export interface JourneysOptions {
   beforeId?: string;
 }
 
-/** `GET /api/affiliates/:id/journeys`。追加の新しい順、カーソルは (addedAt, friendId) */
 export async function getAffiliateJourneys(affiliateId: string, options: JourneysOptions = {}) {
   const limit = Math.min(200, Math.max(1, options.limit ?? 50));
   const cursor =
@@ -348,7 +333,6 @@ export async function getAffiliateJourneys(affiliateId: string, options: Journey
 
 export type ApprovalStatus = 'pending' | 'approved' | 'rejected';
 
-/** `GET /api/conversions/approvals`。アフィリエイトに帰属した CV。duplicateFlag は同じアフィリエイターの中での同一人物の疑い */
 export async function getConversionApprovalQueue(options: { status: ApprovalStatus; limit: number; offset: number }) {
   const rows = await db.all<{
     event_id: string;

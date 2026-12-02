@@ -1,4 +1,3 @@
-// GET・PATCH・DELETE /api/entry-routes/:id。staff
 import { defineHandler } from 'void';
 import { z } from 'zod';
 import {
@@ -28,7 +27,6 @@ export const PATCH = defineHandler.withValidator({ body: patchBody })(async (c, 
   return ok(c, serializeEntryRoute(row));
 });
 
-// 存在しない id でも 200
 export const DELETE = defineHandler(async (c) => {
   await deleteEntryRoute(c.req.param('id')!);
   return c.json({ success: true as const });

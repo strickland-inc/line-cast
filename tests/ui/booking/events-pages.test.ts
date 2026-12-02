@@ -1,4 +1,3 @@
-// /admin/events・/admin/events/new・/admin/events/edit・/admin/events/bookings の loader と action。
 import { sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vite-plus/test';
 import * as bookingsPage from '../../../pages/admin/events/bookings.server';

@@ -1,6 +1,3 @@
-// LIFF の唯一の入口。LINE に登録した LIFF のエンドポイントは Worker の `/` なので、
-// pages/index.tsx がこれを描く（どのルートにも当たらない HTML の GET も void.config.ts の routing.fallbacks で来る）。
-// `?page=` で画面を選ぶ。予約・フォーム・ウェビナーなどは、使う人にだけ読み込ませるため遅れて読む。
 import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Button } from '../index';
 import { FriendGate, LinkFlow } from './flows';
@@ -17,11 +14,8 @@ const WebinarPage = lazy(() => import('./webinar/WebinarPage'));
 const AffiliatePage = lazy(() => import('./affiliate/AffiliatePage'));
 
 export interface LiffAppProps {
-  /** `?liffId=` が無いときの LIFF ID（env の VITE_LIFF_ID、無ければ LIFF_URL から） */
   defaultLiffId: string;
-  /** `?page=book` の Google カレンダーの接続 ID */
   calendarConnectionId: string;
-  /** 開発のときだけ。LIFF SDK と API を偽物にする（src/ui/liff/mock/） */
   devMock: string | null;
 }
 
@@ -33,9 +27,7 @@ export function LiffApp({ defaultLiffId, calendarConnectionId, devMock }: LiffAp
     let active = true;
     (async () => {
       try {
-        // ?liffId= は init の前に要る。ほかの query は init のあとで読む（session.ts の bootLiff）
         const params = new URLSearchParams(window.location.search);
-        // import.meta.env.DEV が false の本番の build では、この分岐ごと mock/ が消える
         if (import.meta.env.DEV && devMock) {
           const { installLiffMock } = await import('./mock');
           installLiffMock(devMock, params);
@@ -85,10 +77,6 @@ function ReloadButton() {
   );
 }
 
-/**
- * 画面の部品の読み込み（電波が切れた、配備の直後で古いファイル名を読んだ）や描画が失敗したとき、
- * 白い画面にせずエラーとやり直しを出す
- */
 class PageErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
 

@@ -1,4 +1,3 @@
-// /admin/friends（友だちリスト）。条件は URL の query（search、tagId、handled、sort、page）。データは index.server.ts。
 import '../../../src/styles/pages/crm.css';
 import { Link, useNavigation, useRouter } from '@void/react';
 import { useEffect, useState } from 'react';
@@ -161,7 +160,6 @@ export default function FriendsPage({ account, filters, tags, list, failed }: Pr
   const [editing, setEditing] = useState<FriendRowView | null>(null);
   const loading = navigation.state === 'loading' && navigation.location?.pathname === '/admin/friends';
 
-  // 一覧を読み直したら、開いているタグ編集の中身も新しい行に差し替える
   const editingRow = editing ? (list?.items.find((f) => f.id === editing.id) ?? editing) : null;
 
   const header = (

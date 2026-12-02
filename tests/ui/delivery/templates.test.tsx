@@ -1,4 +1,3 @@
-// /admin/templates の loader と action（認証、絞り込み、入力の誤り、保存、削除）と、一覧と詳細の表示。
 import '../happy';
 import { autoReplies, automations, scenarioSteps, scenarios, templates } from '@schema';
 import { eq } from 'void/db';
@@ -88,7 +87,6 @@ describe('/admin/templates actions', () => {
     expect((await post('uploadImage', {})).status).toBe(403);
     expect(await testDb().select().from(templates)).toHaveLength(3);
     expect((await testDb().select().from(templates).where(eq(templates.id, 't-text')))[0]!.name).toBe('挨拶');
-    // 閲覧（loader）は staff も通る
     expect((await loadProps(page, '/admin/templates', { apiKey: staff.apiKey })).templates).toHaveLength(3);
   });
 
@@ -140,7 +138,6 @@ describe('/admin/templates actions', () => {
     await testDb().insert(automations).values({ id: 'au1', name: '歓迎', eventType: 'friend_add', actions: JSON.stringify([{ type: 'send_template', params: { template_id: 't-flex' } }]) });
     const refused = await callPage(page, 'POST', '/admin/templates?delete', { apiKey: staff.apiKey, json: { id: 't-flex' } });
     expect(refused.status).toBe(409);
-    // 参照しているオートメーションを名前で挙げ、先に参照を外すよう文で伝える
     expect(refused.json().error).toBe('オートメーション 1 件（「歓迎」）がこのテンプレートを参照しているため、削除できません。先に参照を外してください。');
     expect(await testDb().select().from(templates).where(eq(templates.id, 't-flex'))).toHaveLength(1);
   });

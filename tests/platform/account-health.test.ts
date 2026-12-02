@@ -181,7 +181,6 @@ describe('checkAccountHealth', () => {
 
     await checkAccountHealth(await at('2026-11-26T03:05:00Z'));
     expect(lineApi.calls('GET', '/v2/bot/message/quota')).toHaveLength(0);
-    // 初回は記録が無いので normal を書く
     expect((await testDb().select().from(accountHealthLogs)).map((l) => l.riskLevel)).toEqual(['normal']);
 
     await checkAccountHealth(await at('2026-11-26T04:00:00Z'));
@@ -191,7 +190,6 @@ describe('checkAccountHealth', () => {
     const [note] = await testDb().select().from(notifications);
     expect(JSON.parse(note!.metadata!)).toMatchObject({ source: 'health-check', remaining: 1, audience: 2 });
 
-    // 残量を見ない起動では、残量由来の warning を normal で上書きしない
     await checkAccountHealth(await at('2026-11-26T04:05:00Z'));
     expect(await testDb().select().from(accountHealthLogs)).toHaveLength(2);
   });

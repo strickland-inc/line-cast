@@ -13,14 +13,12 @@ export interface AccountCardProps {
   profiles: Promise<Record<string, BotProfile>>;
   selected: boolean;
   canDelete: boolean;
-  /** 有効・無効の切り替え中 */
   toggling: boolean;
   onToggleActive: (next: boolean) => void;
   onEdit: () => void;
   onDelete: () => void;
 }
 
-/** LINE の bot のプロフィール（表示名・アイコン・basicId）。届くまではアカウント名と Channel ID だけを出す */
 function ProfileLine({ account, profiles }: { account: AdminAccountItem; profiles: Promise<Record<string, BotProfile>> }) {
   const profile = use(profiles)[account.id];
   return <ProfileView account={account} profile={profile} />;
@@ -55,7 +53,6 @@ function SetBadge({ label, on }: { label: string; on: boolean }) {
   );
 }
 
-/** アカウント1件。見出し、プロフィール、状態、統計、設定、テスト送信先、既存友だちの移行 */
 export function AccountCard({ account, profiles, selected, canDelete, toggling, onToggleActive, onEdit, onDelete }: AccountCardProps) {
   const headingId = `account${useId()}`;
   return (

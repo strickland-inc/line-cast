@@ -1,5 +1,3 @@
-// 一斉配信の管理画面（pages/admin/broadcasts）だけが使う読み取りと、画面向けの日本語の文。
-// 書き込みは service.ts の関数を action から直接呼ぶ。
 import { events, lineAccounts, tags } from '@schema';
 import { and, asc, db, eq, isNull, sql } from 'void/db';
 import { listLineAccountRows } from '../accounts/line-accounts';
@@ -12,7 +10,6 @@ export interface BroadcastListItem extends SerializedBroadcast {
   insight: StoredInsight | null;
 }
 
-/** 一覧の行。送信完了の行には保存した insight を付ける。lineAccountId が無ければ全アカウント */
 export async function listBroadcastItems(lineAccountId: string | null): Promise<BroadcastListItem[]> {
   const rows = (await listBroadcasts(lineAccountId ?? undefined)).map(serializeBroadcast);
   return Promise.all(rows.map(async (row) => ({ ...row, insight: row.status === 'sent' ? await getStoredInsight(row.id) : null })));
@@ -23,7 +20,6 @@ export interface PublishedEvent {
   name: string;
 }
 
-/** 「リンクするイベント」の候補。そのアカウントの公開中のイベント（単独と、重複除外に含まれるもの） */
 export async function listPublishedEvents(lineAccountId: string): Promise<PublishedEvent[]> {
   return db
     .select({ id: events.id, name: events.name })
@@ -44,12 +40,10 @@ export interface AccountOption {
   name: string;
 }
 
-/** 重複除外の配信先の候補。有効なアカウントを表示順で。秘密は含めない */
 export async function listActiveAccountOptions(): Promise<AccountOption[]> {
   return (await listLineAccountRows()).filter((row) => row.isActive === 1).map((row) => ({ id: row.id, name: row.name }));
 }
 
-/** id から名前。配信の詳細でアカウント名を出すのに使う（消えたアカウントは入らない） */
 export async function accountNames(ids: string[]): Promise<Record<string, string>> {
   if (ids.length === 0) return {};
   const rows = await db.select({ id: lineAccounts.id, name: lineAccounts.name }).from(lineAccounts);
@@ -77,7 +71,6 @@ const KNOWN: Array<[RegExp, (m: RegExpMatchArray) => string]> = [
   [/targetTagId is required/, () => 'タグを選んでください。'],
 ];
 
-/** 配信の処理が返す英語の文を、画面向けの日本語にする。知らない文は null（呼び出し側の共通の変換に任せる） */
 export function broadcastErrorMessage(message: string): string | null {
   for (const [pattern, text] of KNOWN) {
     const m = message.match(pattern);

@@ -50,7 +50,6 @@ describe('GET・PATCH・DELETE /api/entry-routes/:id', () => {
     const del = await call('DELETE', `/api/entry-routes/${id}`, { bearer: member.apiKey });
     expect(del.json()).toEqual({ success: true });
     expect(await testDb().select().from(entryRoutes)).toHaveLength(0);
-    // 無い id の削除も 200
     expect((await call('DELETE', `/api/entry-routes/${id}`, { bearer: member.apiKey })).status).toBe(200);
   });
 

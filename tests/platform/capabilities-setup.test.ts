@@ -53,11 +53,8 @@ describe('GET /setup', () => {
     expect(res.text.match(/<h1>/g)).toHaveLength(1);
     expect(res.text).toContain('https://cast.example.test/webhook');
     expect(res.text).toContain('Noto+Sans+JP');
-    // tokens.css は `?raw` で埋め込む。vitest は CSS の import を空にするので、ここでは中身を確かめられない
-    // （Vite の本来の変換で埋め込まれることは、2026-11-26 に ssrLoadModule で確かめた）
     expect(res.text).toContain('<style>');
     expect(res.text).toContain('var(--lc-color-text)');
-    // 作らない道具（create-line-harness）は案内しない
     expect(res.text).not.toContain('create-line-harness');
   });
 

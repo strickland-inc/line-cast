@@ -1,4 +1,3 @@
-// 新規作成で選べる初期テンプレート 7 種（キーと並びは line-harness-oss と同じ。既存の rich menu 設定が参照する）。
 import { IMAGE_DIMENSIONS, type MenuSize, type Rect } from './geometry';
 
 export interface RichMenuTemplate {
@@ -50,7 +49,6 @@ export function findTemplate(key: string): RichMenuTemplate | undefined {
   return TEMPLATES.find((t) => t.key === key);
 }
 
-/** テンプレートの長方形から、保存の形の領域を作る。動作は空の message */
 export function templateToAreas(template: RichMenuTemplate) {
   return template.areas.map((a) => ({
     boundsX: a.x,

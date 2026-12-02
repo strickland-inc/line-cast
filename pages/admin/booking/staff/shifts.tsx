@@ -1,4 +1,3 @@
-// /admin/booking/staff/shifts。スタッフ1人の毎週の受付時間、Google カレンダー連携、日付別の応急枠。
 import '../../../../src/styles/pages/booking.css';
 import '../../../../src/styles/pages/booking-staff.css';
 import { useState } from 'react';
@@ -18,7 +17,6 @@ import type { Props } from './shifts.server';
 const STAFF: Href = '/admin/booking/staff' as Href;
 const BASE = '/admin/booking/staff/shifts';
 
-/** Google から戻ったときの結果。色だけでなく、見出しの文でも伝える */
 function GoogleResultNotice({ result, onDismiss }: { result: Props['googleResult']; onDismiss: () => void }) {
   if (result === 'connected') {
     return (

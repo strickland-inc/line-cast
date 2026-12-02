@@ -1,4 +1,3 @@
-// GET /api/admin/automations-summary（owner・admin）。自動化ルールの要約
 import { defineHandler } from 'void';
 import { requireRole } from '../../../src/server/auth';
 import { automationsSummary } from '../../../src/server/crm/admin-ops';

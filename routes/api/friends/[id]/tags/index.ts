@@ -1,4 +1,3 @@
-// POST /api/friends/:id/tags（手でのタグ付与。付いていても毎回 tag_change を発火する。役割は全員）
 import { defineHandler } from 'void';
 import { z } from 'zod';
 import { ok } from '../../../../../src/server/http';

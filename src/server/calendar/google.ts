@@ -1,4 +1,3 @@
-// Google の API を呼ぶのはここだけ（OAuth、サービスアカウント、Calendar v3）。
 import { env } from 'void/env';
 
 export const GOOGLE_AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
@@ -7,12 +6,10 @@ export const GOOGLE_REVOKE_URL = 'https://oauth2.googleapis.com/revoke';
 export const GOOGLE_CALENDAR_BASE = 'https://www.googleapis.com/calendar/v3';
 const TIMEZONE = 'Asia/Tokyo';
 
-/** OAuth で求める権限。予定の作成と FreeBusy の参照の2つだけ */
 export const GOOGLE_CALENDAR_OAUTH_SCOPE = [
   'https://www.googleapis.com/auth/calendar.events',
   'https://www.googleapis.com/auth/calendar.events.freebusy',
 ].join(' ');
-/** サービスアカウントの権限（calendar 全体） */
 const SERVICE_ACCOUNT_SCOPE = 'https://www.googleapis.com/auth/calendar';
 
 export interface GoogleCredentials {
@@ -22,7 +19,6 @@ export interface GoogleCredentials {
   oauthClientSecret?: string;
 }
 
-/** env の Google の認証情報 */
 export function googleCredentialsFromEnv(): GoogleCredentials {
   return {
     serviceAccountEmail: env.GOOGLE_SERVICE_ACCOUNT_EMAIL,
@@ -39,8 +35,6 @@ export function googleOAuthConfigured(credentials: GoogleCredentials = googleCre
 export function googleServiceAccountConfigured(credentials: GoogleCredentials = googleCredentialsFromEnv()): boolean {
   return Boolean(credentials.serviceAccountEmail?.trim() && credentials.serviceAccountPrivateKey?.trim());
 }
-
-// ─── base64url と HMAC ──────────────────────────────────────────────────────
 
 export function base64UrlEncode(bytes: Uint8Array): string {
   let binary = '';
@@ -66,24 +60,19 @@ export function timingSafeEqualBytes(left: Uint8Array, right: Uint8Array): boole
   return mismatch === 0;
 }
 
-// ─── OAuth の state（署名と期限つき） ────────────────────────────────────────
-
 export interface GoogleOAuthState {
   accountId: string;
   staffId: string;
-  /** ミリ秒 */
   expiresAt: number;
   adminOrigin?: string;
 }
 
-/** state を署名する。鍵は env API_KEY。鍵が空なら投げる */
 export async function signGoogleOAuthState(payload: GoogleOAuthState, secret: string): Promise<string> {
   if (!secret) throw new Error('google_oauth_state_secret_missing');
   const encoded = base64UrlEncode(new TextEncoder().encode(JSON.stringify(payload)));
   return `${encoded}.${base64UrlEncode(await hmacSha256(encoded, secret))}`;
 }
 
-/** state を確かめる。署名が合わないか期限切れなら投げる */
 export async function verifyGoogleOAuthState(state: string, secret: string, now: Date = new Date()): Promise<GoogleOAuthState> {
   const [encoded, signature, extra] = state.split('.');
   if (!encoded || !signature || extra !== undefined || !secret) throw new Error('invalid_google_oauth_state');
@@ -126,8 +115,6 @@ export function buildGoogleOAuthAuthorizationUrl(input: { clientId: string; redi
   return url.toString();
 }
 
-// ─── OAuth のトークン ───────────────────────────────────────────────────────
-
 interface TokenResponse {
   access_token?: string;
   refresh_token?: string;
@@ -146,7 +133,6 @@ async function requestToken(body: URLSearchParams): Promise<TokenResponse> {
   return data;
 }
 
-/** 認可コードを交換する。refresh_token が返らなければ失敗とする */
 export async function exchangeGoogleOAuthCode(input: {
   code: string;
   clientId: string;
@@ -178,7 +164,6 @@ export async function refreshGoogleOAuthAccessToken(input: { refreshToken: strin
   return data.access_token!;
 }
 
-/** トークンを失効させる。すでに失効していれば 400 が返るので、成功とみなす */
 export async function revokeGoogleOAuthToken(token: string): Promise<void> {
   const res = await fetch(GOOGLE_REVOKE_URL, {
     method: 'POST',
@@ -189,15 +174,12 @@ export async function revokeGoogleOAuthToken(token: string): Promise<void> {
   if (!res.ok && res.status !== 400) throw new Error(`google_oauth_revoke_failed:${res.status}`);
 }
 
-// ─── サービスアカウント ────────────────────────────────────────────────────
-
 let cachedServiceToken: { accessToken: string; expiresAtMs: number; email: string } | null = null;
 
 export function resetGoogleServiceAccountTokenCache(): void {
   cachedServiceToken = null;
 }
 
-// PKCS#8 の PEM の見出しと結び（鍵そのものではない）
 const PEM_LABEL = ['PRIVATE', 'KEY'].join(' ');
 const PEM_HEADER = new RegExp(`-----BEGIN ${PEM_LABEL}-----`, 'g');
 const PEM_FOOTER = new RegExp(`-----END ${PEM_LABEL}-----`, 'g');
@@ -212,7 +194,6 @@ function pemToBytes(pem: string): Uint8Array {
   return Uint8Array.from(atob(body), (char) => char.charCodeAt(0));
 }
 
-/** サービスアカウントの短期トークン（RS256 の JWT）。isolate の中で期限の 60 秒前まで使い回す */
 export async function getGoogleServiceAccountToken(credentials: GoogleCredentials = googleCredentialsFromEnv()): Promise<string> {
   const email = credentials.serviceAccountEmail?.trim();
   const privateKey = credentials.serviceAccountPrivateKey?.trim();
@@ -255,22 +236,17 @@ export async function getGoogleServiceAccountToken(credentials: GoogleCredential
   return data.access_token;
 }
 
-// ─── Calendar v3 ────────────────────────────────────────────────────────────
-
 export interface BusyInterval {
-  /** ISO 8601 */
   start: string;
   end: string;
 }
 
 export interface CreateEventInput {
   summary: string;
-  /** ISO 8601 */
   start: string;
   end: string;
   description?: string;
   addGoogleMeet?: boolean;
-  /** Google の event id にする冪等キー（base32hex: 0-9 と a-v） */
   externalId?: string;
 }
 
@@ -305,10 +281,6 @@ export class GoogleCalendarClient {
       : { Authorization: `Bearer ${this.accessToken}` };
   }
 
-  /**
-   * 予定のある時間帯。FreeBusy に加えて、終日の予定を events.list で必ず足す。
-   * 終日の予定は「空き時間」の扱いでも FreeBusy に出ないので、明示のブロックとして扱う。
-   */
   async getFreeBusy(timeMin: string, timeMax: string): Promise<BusyInterval[]> {
     const res = await fetch(`${GOOGLE_CALENDAR_BASE}/freeBusy`, {
       method: 'POST',
@@ -344,12 +316,10 @@ export class GoogleCalendarClient {
       const data = (await res.json()) as { items?: EventResource[]; nextPageToken?: string };
       for (const event of data.items ?? []) {
         if (event.status === 'cancelled') continue;
-        // 誕生日と勤務場所は情報の表示で、相談できない日ではない
         if (event.eventType === 'birthday' || event.eventType === 'workingLocation') continue;
         if (!event.start?.date || !event.end?.date) continue;
         out.push({
           start: new Date(`${event.start.date}T00:00:00+09:00`).toISOString(),
-          // 終日の予定の end.date はその日を含まない
           end: new Date(`${event.end.date}T00:00:00+09:00`).toISOString(),
         });
       }
@@ -358,7 +328,6 @@ export class GoogleCalendarClient {
     return out;
   }
 
-  /** 予定を作る。externalId つきで 409 なら、前回の作成が通っているので取り直す（二重に作らない） */
   async createEvent(input: CreateEventInput): Promise<CreatedEvent> {
     const url = new URL(this.eventsUrl());
     if (input.addGoogleMeet) url.searchParams.set('conferenceDataVersion', '1');
@@ -393,7 +362,6 @@ export class GoogleCalendarClient {
     return parseCreatedEvent((await res.json()) as EventResource, requireMeet);
   }
 
-  /** 予定を消す。410（消してある）も成功とみなす */
   async deleteEvent(eventId: string): Promise<void> {
     const res = await fetch(`${this.eventsUrl()}/${encodeURIComponent(eventId)}`, { method: 'DELETE', headers: this.authHeaders() });
     if (!res.ok && res.status !== 410) {

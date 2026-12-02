@@ -1,5 +1,3 @@
-// /admin/scoring のマイル付与ルールのカード。owner・admin は有効・無効と付与マイルをその場で変えられる。
-// staff には同じ内容を文字で見せる（変える部品を出さない。サーバーも拒む）。
 import { useEffect, useState, type KeyboardEvent } from 'react';
 import { StatusBadge, Switch, TextField, VisuallyHidden } from '../index';
 import { useServerAction } from './useServerAction';
@@ -17,7 +15,6 @@ export interface MileageRuleView {
 export interface RuleCardProps {
   rule: MileageRuleView;
   canManage: boolean;
-  /** 保存の結果を画面の上部で知らせる */
   onSaved?: (message: string) => void;
 }
 
@@ -26,7 +23,6 @@ export function RuleCard({ rule, canManage, onSaved }: RuleCardProps) {
   const [amount, setAmount] = useState(String(rule.amount));
   const [localError, setLocalError] = useState<string | null>(null);
 
-  // 保存のあと loader が新しい値を返したら、入力欄をそれに合わせる
   useEffect(() => setAmount(String(rule.amount)), [rule.amount]);
 
   const saveAmount = async () => {

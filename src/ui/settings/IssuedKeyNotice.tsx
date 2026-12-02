@@ -10,16 +10,11 @@ interface IssuedKey {
   apiKey: string;
 }
 
-/** The value a page action left in shared data (see src/server/platform/admin-views.ts). */
 export function useSettingsResult<T>(): T | null {
   const shared = useShared() as Record<string, unknown> | undefined;
   return (shared?.[SETTINGS_RESULT_KEY] as T | undefined) ?? null;
 }
 
-/**
- * Shows an API key issued by the last action, once. It disappears on 「閉じる」
- * and on the next page load (the key is never sent again).
- */
 export function IssuedKeyNotice() {
   const result = useSettingsResult<IssuedKey>();
   const [dismissed, setDismissed] = useState<string | null>(null);

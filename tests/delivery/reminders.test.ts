@@ -200,7 +200,6 @@ describe('processReminderDeliveries', () => {
     const [log] = await testDb().select().from(messagesLog);
     expect(log).toMatchObject({ friendId: friend.id, source: 'reminder', lineAccountId: acc.id, direction: 'outgoing', content: '1時間前' });
 
-    // 同じ時刻にもう一度走っても送らない
     await processReminderDeliveries(await ctxAt('2026-01-01T09:30:00+09:00'));
     expect(lineApi.calls('POST', PUSH)).toHaveLength(1);
   });

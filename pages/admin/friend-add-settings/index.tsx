@@ -1,5 +1,3 @@
-// /admin/friend-add-settings。アカウントごとの枠に、友だち追加時に動くシナリオを並べる。
-// 有効なシナリオが0件のアカウントは、文とアイコンで警告する（色だけにしない）。
 import '../../../src/styles/pages/delivery.css';
 import { Link } from '@void/react';
 import { useState } from 'react';

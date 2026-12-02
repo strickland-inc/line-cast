@@ -1,5 +1,3 @@
-// /admin/webhooks。受信と送信の Webhook の管理。
-// owner と admin だけ（loader が先頭で確かめる）。シークレットは作成と設定の直後に一度だけ見せる。
 import '../../../src/styles/pages/analytics.css';
 import '../../../src/styles/pages/webhooks.css';
 import { useState } from 'react';

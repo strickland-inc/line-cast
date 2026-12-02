@@ -1,6 +1,3 @@
-// /admin/booking/bookings のサーバー側。選択中のアカウントのサロン予約（500 件まで）と、状態の変更。
-// 一覧と変更は管理 API と同じ関数（listRequests・patchRequest）を呼ぶ。役割は全員（予約の対応）。
-// 絞り込み（期間・状態・並び順）は URL の query に置き、ここで分ける。
 import { defineHandler, defineHead, type InferProps } from 'void';
 import { z } from 'zod';
 import { requirePageStaff } from '../../../src/server/auth/page';

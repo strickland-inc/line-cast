@@ -1,5 +1,3 @@
-// /admin/chats の URL の条件。loader（読む）と画面（書く）の両方で使うので、サーバーのコードを読み込まない。
-
 export const CHAT_PAGE_SIZE = 300;
 export const CHAT_MAX_LIMIT = 1000;
 
@@ -9,9 +7,7 @@ export interface ChatFilters {
   status: ChatStatusFilter;
   unanswered: boolean;
   friend: string;
-  /** 一覧に出す数。「さらに読み込む」で 300 ずつ増やし、1000 で止める */
   limit: number;
-  /** 古い会話を見るときのカーソル（最後の行の lastMessageAt と id） */
   beforeAt: string;
   beforeId: string;
   richMenu: boolean;
@@ -32,7 +28,6 @@ export function readChatFilters(url: URL): ChatFilters {
   };
 }
 
-/** 条件から URL を作る。既定の値は書かない */
 export function chatsHref(filters: Partial<ChatFilters>): string {
   const q = new URLSearchParams();
   if (filters.unanswered) q.set('unanswered', '1');

@@ -1,4 +1,3 @@
-// GET・PUT /api/webinars/:id/ctas（CTA カード。PUT は owner・admin。20 件までの丸ごと置き換え）
 import { defineHandler } from 'void';
 import { requireRole } from '../../../../src/server/auth';
 import { ok } from '../../../../src/server/http';

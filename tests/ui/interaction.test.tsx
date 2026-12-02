@@ -1,4 +1,3 @@
-// キーボードで操作する部品: タブ（矢印キー）、ダイアログ（フォーカスの閉じ込め、Esc、フォーカスの戻り）、スイッチ、処理中のボタン。
 import './happy';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
@@ -125,7 +124,6 @@ describe('Dialog', () => {
     expect(dialog.open).toBe(true);
     expect(document.activeElement?.id).toBe('tag');
 
-    // Tab from the last control wraps to the first; Shift+Tab from the first wraps to the last.
     const ok = mounted.container.querySelector<HTMLButtonElement>('#ok')!;
     ok.focus();
     key(ok, 'Tab');

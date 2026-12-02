@@ -1,27 +1,16 @@
-// 受信と送信の Webhook。
-//
-// - 受信の署名にタイムスタンプを含める。`X-Webhook-Timestamp`（UNIX 秒）と
-//   `X-Webhook-Signature` = HMAC-SHA256(secret, `<timestamp>.<生の本文>`) の16進。前後5分を過ぎたら拒む
-// - 既存の送り手は本文だけに署名している。`X-Webhook-Timestamp` が無い要求は古い形（HMAC(secret, 生の本文)）として
-//   受けるが、同じ署名を 24 時間覚え（incoming_webhook_replays）、その間の再送は処理しない。受けるたびに警告を残す
-// - 送信の本文から `replyToken` を外す（LINE の返信用トークンを外部へ渡さない）
 import { incomingWebhookReplays, incomingWebhooks, outgoingWebhooks } from '@schema';
 import { db, desc, eq, lt, sql } from 'void/db';
 import { ApiError } from '../http';
 import { jstNow, toJstString } from '../time';
 
 export const MIN_SECRET_LENGTH = 32;
-/** 受信の署名のタイムスタンプの許容幅（秒） */
 export const SIGNATURE_TOLERANCE_SECONDS = 300;
-/** 古い形（本文だけの署名）の要求を、同じ署名の再送として弾く時間（秒） */
 export const LEGACY_REPLAY_WINDOW_SECONDS = 24 * 60 * 60;
 export const WEBHOOK_TIMESTAMP_HEADER = 'X-Webhook-Timestamp';
 export const WEBHOOK_SIGNATURE_HEADER = 'X-Webhook-Signature';
 
 export type IncomingWebhookRow = typeof incomingWebhooks.$inferSelect;
 export type OutgoingWebhookRow = typeof outgoingWebhooks.$inferSelect;
-
-// ─── 署名 ───────────────────────────────────────────────────────────────────
 
 export async function hmacSha256Hex(secret: string, message: string): Promise<string> {
   const encoder = new TextEncoder();
@@ -30,15 +19,12 @@ export async function hmacSha256Hex(secret: string, message: string): Promise<st
   return Array.from(mac, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-/** 長さが違えば false。同じ長さなら時間一定で比べる */
 export function safeEqual(a: string, b: string): boolean {
   if (a.length !== b.length) return false;
   let diff = 0;
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return diff === 0;
 }
-
-// ─── 入力の検査 ─────────────────────────────────────────────
 
 function secretError(secret: unknown): string | null {
   return typeof secret !== 'string' || secret.length < MIN_SECRET_LENGTH
@@ -92,8 +78,6 @@ function assertIsActiveType(isActive: unknown): void {
   if (isActive !== undefined && typeof isActive !== 'boolean') throw new ApiError(400, 'isActive must be a boolean');
 }
 
-// ─── 受信 Webhook ─────────────────────────────────────────────────────────────
-
 export function serializeIncoming(row: IncomingWebhookRow) {
   return {
     id: row.id,
@@ -116,7 +100,6 @@ export async function listIncomingWebhooks() {
   return rows.map(serializeIncoming);
 }
 
-/** 作る。secret はこの応答でだけ返す */
 export async function createIncomingWebhook(input: unknown) {
   const body = asRecord(input);
   if (!body.name || typeof body.name !== 'string') throw new ApiError(400, 'name is required');
@@ -169,7 +152,6 @@ export async function updateIncomingWebhook(id: string, input: unknown) {
   return rest;
 }
 
-/** 無い id でも成功 */
 export async function deleteIncomingWebhook(id: string): Promise<void> {
   await db.delete(incomingWebhooks).where(eq(incomingWebhooks.id, id));
 }
@@ -177,17 +159,10 @@ export async function deleteIncomingWebhook(id: string): Promise<void> {
 export interface IncomingVerification {
   webhook: IncomingWebhookRow;
   payload: unknown;
-  /** 署名の形。legacy は本文だけの署名（タイムスタンプなし） */
   scheme: 'timestamped' | 'legacy';
-  /** 古い形で、24 時間のうちに同じ署名を受けていた。処理しない */
   duplicate: boolean;
 }
 
-/**
- * 受信口の検査。順は 存在と有効 → secret → ヘッダ → 署名 → JSON。
- * `X-Webhook-Timestamp` があれば `<timestamp>.<本文>` の署名と前後5分の窓を確かめる。
- * 無ければ古い形（本文だけの署名）として確かめ、同じ署名を 24 時間のうちに受けていれば duplicate にする。
- */
 export async function verifyIncomingDelivery(input: {
   id: string;
   rawBody: string;
@@ -231,10 +206,6 @@ export async function verifyIncomingDelivery(input: {
   return { webhook, payload, scheme, duplicate };
 }
 
-/**
- * 古い形の署名を覚える。初めて（か、前に受けてから 24 時間を過ぎた）なら true。
- * 署名は secret と本文で決まるので、同じ署名は同じ本文の再送になる。
- */
 async function claimLegacySignature(webhookId: string, signature: string, now: Date): Promise<boolean> {
   const receivedAt = toJstString(now);
   const windowStart = toJstString(new Date(now.getTime() - LEGACY_REPLAY_WINDOW_SECONDS * 1000));
@@ -250,14 +221,11 @@ async function claimLegacySignature(webhookId: string, signature: string, now: D
   return (result.meta?.changes ?? 0) > 0;
 }
 
-/** 24 時間を過ぎた古い形の署名を消す（6 時間ごとの cron）。消した行の数を返す */
 export async function pruneIncomingWebhookReplays(now: Date = new Date()): Promise<number> {
   const cutoff = toJstString(new Date(now.getTime() - LEGACY_REPLAY_WINDOW_SECONDS * 1000));
   const result = await db.delete(incomingWebhookReplays).where(lt(incomingWebhookReplays.receivedAt, cutoff)).run();
   return result.meta?.changes ?? 0;
 }
-
-// ─── 送信 Webhook ─────────────────────────────────────────────────────────────
 
 export function serializeOutgoing(row: OutgoingWebhookRow) {
   return {
@@ -359,7 +327,6 @@ export async function deleteOutgoingWebhook(id: string): Promise<void> {
   await db.delete(outgoingWebhooks).where(eq(outgoingWebhooks.id, id));
 }
 
-/** event_types に種類そのものか `*` を持つ、有効な送信 Webhook */
 export async function activeOutgoingWebhooksFor(eventType: string): Promise<OutgoingWebhookRow[]> {
   const rows = await db.select().from(outgoingWebhooks).where(eq(outgoingWebhooks.isActive, 1));
   return rows.filter((row) => {
@@ -368,7 +335,6 @@ export async function activeOutgoingWebhooksFor(eventType: string): Promise<Outg
   });
 }
 
-/** 外部へ出さない項目。LINE の返信用トークンは1回きりの秘密 */
 const PRIVATE_KEYS = new Set(['replyToken']);
 
 function withoutPrivateKeys(data: Record<string, unknown>): Record<string, unknown> {
@@ -381,11 +347,6 @@ export interface OutgoingPayload {
   [key: string]: unknown;
 }
 
-/**
- * 購読している送信 Webhook へ POST する。本文は `{event, timestamp(JST), data}`、
- * secret があれば本文の HMAC-SHA256 の16進を `X-Webhook-Signature` に付ける。
- * 失敗は記録して握りつぶし、再送しない。2xx で受けた数を返す。
- */
 export async function fireOutgoingWebhooks(eventType: string, payload: OutgoingPayload): Promise<number> {
   let delivered = 0;
   let subscribers: OutgoingWebhookRow[];
@@ -416,7 +377,6 @@ export async function fireOutgoingWebhooks(eventType: string, payload: OutgoingP
   return delivered;
 }
 
-/** 本文を JSON として読む。読めなければ 400 `Invalid JSON body` */
 export async function readJsonBody(req: { json(): Promise<unknown> }): Promise<unknown> {
   try {
     return await req.json();

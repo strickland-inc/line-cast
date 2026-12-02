@@ -1,4 +1,3 @@
-// GET・PUT・DELETE /api/affiliates/:id（DELETE は無い id でも 200）
 import { defineHandler } from 'void';
 import {
   deleteAffiliate,

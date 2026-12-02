@@ -1,5 +1,3 @@
-// 流入プール。
-// `/auth/line`・`/r/:ref` のアカウントの振り分けもここを使う（getActiveTrafficPoolBySlug・getRandomPoolAccount・countPoolAccounts）。
 import { lineAccounts, poolAccounts, trafficPools } from '@schema';
 import { and, asc, count, db, desc, eq, sql } from 'void/db';
 import { ApiError } from '../http';
@@ -31,7 +29,6 @@ export function serializeTrafficPool(pool: TrafficPoolWithAccount) {
   };
 }
 
-/** pool_accounts の生の行（POST・PUT の応答は line-harness-oss と同じく snake_case のまま返す） */
 export function rawPoolAccount(row: PoolAccountRow) {
   return {
     id: row.id,
@@ -54,7 +51,6 @@ const poolColumns = {
   liffId: lineAccounts.liffId,
 };
 
-/** line_accounts と内部結合する（振り分け先が無いプールは出ない） */
 export async function listTrafficPools(): Promise<TrafficPoolWithAccount[]> {
   return db
     .select(poolColumns)
@@ -73,7 +69,6 @@ export async function getTrafficPoolById(id: string): Promise<TrafficPoolWithAcc
   return row ?? null;
 }
 
-/** 有効なプールを slug で引く（`/pool/:slug`、`/auth/line?pool=`）。振り分け先のアカウントの行も返す */
 export async function getActiveTrafficPoolBySlug(slug: string): Promise<(TrafficPoolRow & { activeAccount: LineAccountRow }) | null> {
   const [row] = await db
     .select({ pool: trafficPools, account: lineAccounts })
@@ -84,7 +79,6 @@ export async function getActiveTrafficPoolBySlug(slug: string): Promise<(Traffic
   return row ? { ...row.pool, activeAccount: row.account } : null;
 }
 
-/** 有効なプールを id で引く（entry_routes.pool_id から） */
 export async function getActiveTrafficPoolById(id: string): Promise<(TrafficPoolRow & { activeAccount: LineAccountRow }) | null> {
   const [row] = await db
     .select({ pool: trafficPools, account: lineAccounts })
@@ -95,7 +89,6 @@ export async function getActiveTrafficPoolById(id: string): Promise<(TrafficPool
   return row ? { ...row.pool, activeAccount: row.account } : null;
 }
 
-/** 有効な pool_accounts からアクセスのたびにランダムで1つ */
 export async function getRandomPoolAccount(poolId: string): Promise<LineAccountRow | null> {
   const [row] = await db
     .select({ account: lineAccounts })
@@ -107,7 +100,6 @@ export async function getRandomPoolAccount(poolId: string): Promise<LineAccountR
   return row?.account ?? null;
 }
 
-/** プールの pool_accounts の行数（無効を含む）。0 なら active_account を使う移行期の扱い */
 export async function countPoolAccounts(poolId: string): Promise<number> {
   const [row] = await db.select({ n: count() }).from(poolAccounts).where(eq(poolAccounts.poolId, poolId));
   return row?.n ?? 0;
@@ -123,7 +115,6 @@ function isForeignKeyError(error: unknown): boolean {
   return /FOREIGN KEY/i.test(message);
 }
 
-/** 作り、振り分け先を最初の pool_accounts にも入れる（空のプールにしない） */
 export async function createTrafficPool(input: { slug: string; name: string; activeAccountId: string }): Promise<TrafficPoolWithAccount> {
   const id = crypto.randomUUID();
   const now = jstNow();
@@ -166,7 +157,6 @@ export async function updateTrafficPool(
 export async function deleteTrafficPool(id: string): Promise<void> {
   const existing = await getTrafficPoolById(id);
   if (!existing) throw new ApiError(404, TRAFFIC_POOL_NOT_FOUND);
-  // main は /r と /auth/line の既定で、新しいアカウントも自動で入る。消すと1アカウントの導入が黙って壊れる
   if (existing.slug === 'main') throw new ApiError(400, 'main pool cannot be deleted');
   await db.delete(trafficPools).where(eq(trafficPools.id, id));
 }
@@ -181,7 +171,6 @@ export interface PoolAccountView {
   createdAt: string;
 }
 
-/** プールのアカウント。チャネルの秘密とトークンは返さない。存在しないプールでも空配列 */
 export async function listPoolAccounts(poolId: string): Promise<PoolAccountView[]> {
   const rows = await db
     .select({
@@ -215,10 +204,6 @@ export async function addPoolAccount(poolId: string, lineAccountId: string): Pro
   }
 }
 
-/**
- * プールのアカウントを有効・無効にする。`:accountId` は pool_accounts.id。
- * `:id`（プール）に属する行だけ変える（他は 404）
- */
 export async function setPoolAccountActive(poolId: string, poolAccountId: string, isActive: boolean): Promise<PoolAccountRow | null> {
   const [row] = await db
     .update(poolAccounts)
@@ -236,7 +221,6 @@ export async function removePoolAccount(poolId: string, poolAccountId: string): 
   return rows.length > 0;
 }
 
-/** `/pool/:slug` の行き先。`pool` と `account` の query は捨てる（プールを迂回させない） */
 export function poolRedirectUrl(requestUrl: string, slug: string): string {
   const url = new URL(requestUrl);
   const params = new URLSearchParams();

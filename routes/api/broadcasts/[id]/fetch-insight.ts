@@ -1,4 +1,3 @@
-// POST /api/broadcasts/:id/fetch-insight（LINE から insight を取り直して保存）
 import { defineHandler } from 'void';
 import { refetchInsight } from '../../../../src/server/broadcasts';
 import { ok } from '../../../../src/server/http';

@@ -1,6 +1,3 @@
-// LINE アカウントの応答の形。
-// 一覧と staff 向けは秘密を含めない。owner・admin の GET と PUT は秘密を `****末尾4字` に伏せる。
-// 平文の秘密を返すのは POST（呼び出し側が自分で入れた値）だけ。
 import type { lineAccounts } from '@schema';
 
 export type LineAccountRow = typeof lineAccounts.$inferSelect;
@@ -37,7 +34,6 @@ export function serializeLineAccount(row: LineAccountRow): SerializedLineAccount
     country: row.country,
     role: row.role,
     displayOrder: row.displayOrder,
-    // login_channel_id と liff_id は公開される識別子なので一覧にも出す
     loginChannelId: row.loginChannelId,
     liffId: row.liffId,
     ogSiteName: row.ogSiteName,
@@ -48,7 +44,6 @@ export function serializeLineAccount(row: LineAccountRow): SerializedLineAccount
   };
 }
 
-/** 末尾4字だけ見せる。設定済みかどうかを画面が分かれば足りる */
 export function maskSecret(value: string | null | undefined): string | null {
   if (!value) return null;
   return `****${value.slice(-4)}`;

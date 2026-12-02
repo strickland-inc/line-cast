@@ -1,4 +1,3 @@
-// /api/notifications/rules/:id。DELETE は存在しなくても成功
 import { defineHandler } from 'void';
 import { ok } from '../../../../src/server/http';
 import {

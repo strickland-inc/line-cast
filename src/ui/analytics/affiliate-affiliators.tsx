@@ -1,4 +1,3 @@
-// /admin/affiliates（既定のタブ）。アフィリエイターの一覧、作成、編集、削除と、1人の詳細（?open=<id>）。
 import { Link, useRouter } from '@void/react';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import type { Href } from 'void/routes';
@@ -26,8 +25,6 @@ function openHref(path: string, query: URLSearchParams, id: string | null): Href
   return (id ? href + '#' + DETAIL_ID : href) as Href;
 }
 
-// ─── 作成 ─────────────────────────────────────────────────────────────────
-
 function CreateDialog({
   open,
   onClose,
@@ -37,7 +34,6 @@ function CreateDialog({
 }: {
   open: boolean;
   onClose: () => void;
-  /** 作成できた。action が ?created= へ転送するので、ここでは URL を触らない */
   onCreated: () => void;
   friendSearch: string;
   candidates: Props['friendCandidates'];
@@ -61,7 +57,6 @@ function CreateDialog({
     if (timer.current) clearTimeout(timer.current);
   }, []);
 
-  // 検索は loader が行う（?friendSearch=）。打ち終わって 250ms 待ってから読む
   const onSearch = (value: string) => {
     setTerm(value);
     if (timer.current) clearTimeout(timer.current);
@@ -157,8 +152,6 @@ function CreateDialog({
   );
 }
 
-// ─── 編集 ─────────────────────────────────────────────────────────────────
-
 function EditDialog({ target, onClose, onSaved }: { target: Row | null; onClose: () => void; onSaved: (message: string) => void }) {
   const formId = `aff-edit${useId()}`;
   const save = useServerAction();
@@ -223,12 +216,9 @@ function EditDialog({ target, onClose, onSaved }: { target: Row | null; onClose:
   );
 }
 
-// ─── 詳細 ─────────────────────────────────────────────────────────────────
-
 function AffiliateDetailView({ detail, onDeleteLink }: { detail: Detail; onDeleteLink: (link: LinkView) => void }) {
   const router = useRouter();
   const { affiliate, report, links, journeys, cursor } = detail;
-  // 「さらに読み込む」で読んだ前のページを、同じアフィリエイターの間だけ手元に積む
   const [earlier, setEarlier] = useState<{ affiliateId: string; items: Journey[] }>({ affiliateId: '', items: [] });
   const stacked = cursor && earlier.affiliateId === affiliate.id ? earlier.items : [];
   const seen = new Set(stacked.map((j) => j.friendId));
@@ -424,8 +414,6 @@ function AffiliateDetailView({ detail, onDeleteLink }: { detail: Detail; onDelet
     </div>
   );
 }
-
-// ─── タブの本体 ─────────────────────────────────────────────────────────────
 
 export function AffiliatorsTab({
   affiliates,

@@ -39,7 +39,6 @@ function DomainField({ label, hint, initial, actionName }: { label: string; hint
   );
 }
 
-/** 全アカウント共通の短縮リンクのドメイン。末尾の / は保存のときに外す。空にすると既定（Worker の URL）に戻る */
 export function LinkDomainSettings({ linkBaseUrl, trackedLinkBaseUrl }: { linkBaseUrl: string; trackedLinkBaseUrl: string }) {
   return (
     <section className="lc-card" aria-labelledby="global-settings">

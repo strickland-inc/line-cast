@@ -1,5 +1,3 @@
-// マイルの管理（会員一覧、集計、ルール）。
-// 行動の記録とキュー（enqueueEngagementEvent）と台帳への反映は mileage の領域にある。
 import { mileageRules } from '@schema';
 import { asc, db, eq, sql } from 'void/db';
 import { z } from 'zod';
@@ -68,7 +66,6 @@ export function serializeMileageRule(rule: MileageRuleDbRow) {
   };
 }
 
-/** 既定のプログラムのルール（作成の順）。GET でも既定のプログラムを用意する */
 export async function listMileageRules(): Promise<MileageRuleDbRow[]> {
   await ensureDefaultMileageProgram();
   return db
@@ -105,7 +102,6 @@ export async function createMileageRule(input: z.infer<typeof createMileageRuleB
   return row!;
 }
 
-/** 渡した項目だけを変える。行が無ければ null */
 export async function updateMileageRule(id: string, input: z.infer<typeof updateMileageRuleBody>): Promise<MileageRuleDbRow | null> {
   const set: Partial<typeof mileageRules.$inferInsert> = {};
   if (input.name !== undefined) set.name = input.name;
@@ -126,8 +122,6 @@ export async function deleteMileageRule(id: string): Promise<void> {
   await db.delete(mileageRules).where(eq(mileageRules.id, id));
 }
 
-// ─── 会員の一覧と集計 ─────────────────────────────────────────────────────────
-
 export interface MileageOverviewOptions {
   accountId: string | null;
   search: string;
@@ -135,7 +129,6 @@ export interface MileageOverviewOptions {
   offset: number;
 }
 
-// 同じ users.id に結ばれた全アカウントの行を1人の財布として束ねる（user:<id>、無ければ friend:<id>）
 const OVERVIEW_CTES = `WITH profiles AS (
     SELECT CASE WHEN f.user_id IS NOT NULL THEN 'user:' || f.user_id ELSE 'friend:' || f.id END AS identity_key,
            MIN(f.id) AS primary_friend_id,
@@ -226,7 +219,6 @@ interface OverviewRow {
   filtered_count: number;
 }
 
-/** `GET /api/mileage/overview` の data。GET でも既定のプログラムを用意する */
 export async function getMileageAdminOverview(options: MileageOverviewOptions) {
   await ensureDefaultMileageProgram();
   const { accountId, search, limit, offset } = options;

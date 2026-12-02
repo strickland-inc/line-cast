@@ -1,8 +1,5 @@
-// メインの画面（友だち、タグ、個別チャット）で使う表示の書式。時刻は JST で出す。
-
 const JST = 'Asia/Tokyo';
 
-/** 保存されている時刻（`…+09:00` か、末尾なしの JST）を Date にする。読めなければ null */
 export function parseStoredTime(value: string | null | undefined): Date | null {
   if (!value) return null;
   const hasZone = /([zZ]|[+-]\d{2}:?\d{2})$/.test(value);
@@ -10,7 +7,6 @@ export function parseStoredTime(value: string | null | undefined): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-/** 「たった今 / N分前 / N時間前 / N日前」 */
 export function formatRelative(value: string | null | undefined, now: Date = new Date()): string {
   const date = parseStoredTime(value);
   if (!date) return '';
@@ -33,25 +29,21 @@ const dateTimeFormat = new Intl.DateTimeFormat('ja-JP', {
   minute: '2-digit',
 });
 
-/** YYYY/MM/DD */
 export function formatDate(value: string | null | undefined): string {
   const date = parseStoredTime(value);
   return date ? dateFormat.format(date) : '';
 }
 
-/** HH:MM */
 export function formatTime(value: string | null | undefined): string {
   const date = parseStoredTime(value);
   return date ? timeFormat.format(date) : '';
 }
 
-/** YYYY/MM/DD HH:MM */
 export function formatDateTime(value: string | null | undefined): string {
   const date = parseStoredTime(value);
   return date ? dateTimeFormat.format(date) : '';
 }
 
-/** `<time dateTime>` に入れる ISO の形 */
 export function isoTime(value: string | null | undefined): string | undefined {
   return parseStoredTime(value)?.toISOString();
 }
@@ -81,7 +73,6 @@ const typeLabel: Record<string, string> = {
 
 const RICH_MENU_SWITCH = /^switch-to-[0-9a-f-]{36}$/i;
 
-/** 一覧の抜粋。テキストは本文、それ以外は種別名。リッチメニュー切替の postback 文字列は「リッチメニュー切替」 */
 export function messagePreview(type: string | null | undefined, content: string | null | undefined): string {
   if (!type || type === 'text') {
     if (!content) return '';

@@ -1,4 +1,3 @@
-// イベントの予約枠を足すダイアログ（1件と一括）。入力は日本時間、送るのは UTC の ISO。
 import { useState } from 'react';
 import { Button, Checkbox, Dialog, Fieldset, Notification, TextField } from '..';
 import { jstToday } from './format';
@@ -9,12 +8,10 @@ const WEEKDAY_LABELS = ['日', '月', '火', '水', '木', '金', '土'];
 interface SlotDialogProps {
   open: boolean;
   onClose: () => void;
-  /** 送る。成功したら true */
   onSubmit: (slots: GeneratedSlot[]) => Promise<boolean>;
   pending: boolean;
 }
 
-/** 定員の欄。空は無制限。誤りなら文を返す */
 function readCapacity(value: string): { capacity: number | null; error?: string } {
   if (value.trim() === '') return { capacity: null };
   const n = Number(value);

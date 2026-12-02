@@ -10,7 +10,6 @@ export interface AddScoreInput {
   reason?: string | null;
 }
 
-/** friend_scores に履歴を残し、friends.score を足す（重複の判定は無い） */
 export async function addScore(input: AddScoreInput): Promise<void> {
   const now = jstNow();
   await db.batch([
@@ -29,13 +28,11 @@ export async function addScore(input: AddScoreInput): Promise<void> {
   ]);
 }
 
-/** 今のスコア。友だちが居なければ 0 */
 export async function getFriendScore(friendId: string): Promise<number> {
   const [row] = await db.select({ score: friends.score }).from(friends).where(eq(friends.id, friendId)).limit(1);
   return row?.score ?? 0;
 }
 
-/** イベントの種類に合う有効な scoring_rules をすべて足し、足した合計を返す */
 export async function applyScoring(friendId: string, eventType: string): Promise<number> {
   const rules = await db
     .select()
@@ -54,5 +51,4 @@ export async function applyScoring(friendId: string, eventType: string): Promise
   return total;
 }
 
-// イベントバスの第2段（オートメーション）が、第1段のスコア加算のあとの値を見るため
 setScoreReader(getFriendScore);

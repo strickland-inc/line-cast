@@ -1,5 +1,3 @@
-// `?page=book` の月のカレンダーと日時の表示（端末の時刻で数える）
-
 export interface Slot {
   startAt: string;
   endAt: string;
@@ -7,10 +5,8 @@ export interface Slot {
 }
 
 export interface CalendarDay {
-  /** YYYY-MM-DD */
   key: string;
   day: number;
-  /** 0 = 日曜 */
   weekday: number;
   past: boolean;
   today: boolean;
@@ -20,7 +16,6 @@ export function dateKey(year: number, month: number, day: number): string {
   return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
-/** 週ごとの行。月の前後の空きは null */
 export function buildMonth(year: number, month: number, now: Date): Array<Array<CalendarDay | null>> {
   const first = new Date(year, month, 1).getDay();
   const count = new Date(year, month + 1, 0).getDate();

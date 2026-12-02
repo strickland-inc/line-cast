@@ -1,5 +1,3 @@
-// シナリオのステップの追加と編集のフォーム。配信タイミング（配信方式ごと）、本文（直接入力かテンプレート）、
-// 到達時に付けるタグ、条件分岐（条件に合わないときの飛び先）を扱う。
 import { useState } from 'react';
 import { Button } from '../../Button';
 import { Fieldset, RadioGroup, Select, TextField } from '../../form';
@@ -33,11 +31,8 @@ export interface StepFormTemplate {
 
 export interface StepFormProps {
   mode: string;
-  /** 編集するステップ。無ければ追加 */
   step?: StepFormStep;
-  /** 追加のときの番号の初期値 */
   nextOrder: number;
-  /** 分岐の飛び先に選べるステップの番号（このステップより後） */
   stepOrders: number[];
   templates: StepFormTemplate[] | null;
   tags: Array<{ id: string; name: string }> | null;
@@ -75,7 +70,6 @@ function parseMetadata(value: string | null): { key: string; value: string } {
   }
 }
 
-/** 数値・真偽値・null に読める値はその型で比べる（metadata の値は JSON の型のまま入る） */
 function metadataValue(raw: string): unknown {
   return /^(-?\d+(\.\d+)?|true|false|null)$/.test(raw.trim()) ? JSON.parse(raw.trim()) : raw;
 }

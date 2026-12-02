@@ -1,5 +1,3 @@
-// 管理画面の枠: 未ログインの転送、枠のデータ（スタッフ、アカウント、選択、未対応の数、上限の帯）、
-// /admin/login・/admin/logout・/admin/select-account、新着の確認 /admin/chats/updates。
 import { describe, expect, it } from 'vite-plus/test';
 import * as login from '../../../pages/admin/login.server';
 import * as logout from '../../../pages/admin/logout.server';
@@ -59,7 +57,6 @@ describe('middleware 07（枠のデータ）', () => {
     expect(shell?.unansweredCount).toBe(1);
     expect(shell?.endpoints).toEqual({ selectAccount: '/admin/select-account', logout: '/admin/logout' });
 
-    // 保存した選択が無効なら先頭
     const fallback = await callPage(null, { withShell: true, staff, accountId: 'gone', path: '/admin' });
     expect(fallback.shared?.adminShell?.selectedAccountId).toBe(a1.id);
     expect(fallback.shared?.adminShell?.unansweredCount).toBe(0);

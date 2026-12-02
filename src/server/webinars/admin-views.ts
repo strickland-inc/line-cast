@@ -1,5 +1,3 @@
-// 管理画面（pages/admin/webinars）の loader と action が使う、ウェビナーの読み取りと入力の変換。
-// 業務の処理は admin.ts・assets.ts・analytics.ts を呼ぶ。ここは画面に渡す形と、日本語の誤りの文だけを持つ。
 import { HTTPException } from 'hono/http-exception';
 import { forms } from '@schema';
 import { db } from 'void/db';
@@ -35,7 +33,6 @@ export async function listWebinarViews(): Promise<WebinarView[]> {
   return (await listWebinars()).map(serializeWebinar);
 }
 
-/** 設定の CTA（cta_json）を読む。形が合わなければ null */
 export function readCtaSetting(value: unknown): WebinarCtaSetting | null {
   if (!value || typeof value !== 'object') return null;
   const v = value as Record<string, unknown>;
@@ -56,10 +53,6 @@ async function listFormOptions(): Promise<FormOption[]> {
   return rows.map((r) => ({ id: r.id, name: r.name, isActive: Boolean(r.isActive) }));
 }
 
-/**
- * 編集画面のデータ。分析、視聴者コメント、CTA、サクラコメント、フォームは別々に読み、
- * 1つが失敗しても画面を出す。失敗したものは null（CTA とコメントは null の間、保存を止める）。
- */
 export async function loadWebinarEdit(id: string) {
   const row = await requireWebinar(id);
   const [analytics, userComments, ctas, comments, formOptions] = await Promise.all([
@@ -81,8 +74,6 @@ export async function loadWebinarEdit(id: string) {
   return { webinar: serializeWebinar(row), analytics, userComments, ctas, comments, forms: formOptions };
 }
 
-// ─── 入力 ────────────────────────────────────────────────────────────────────
-
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{1,63}$/;
 const TIME_RE = /^([01]?\d|2[0-3]):[0-5]\d$/;
 const STATUSES = ['draft', 'active', 'archived'];
@@ -97,7 +88,6 @@ export interface WebinarFormInput {
   cta: { label: string; url: string; showMinutes: number } | null;
 }
 
-/** 画面の入力を検査し、管理 API と同じ body にする。誤りは日本語の文を投げる（status 400） */
 export function toWebinarBody(input: Record<string, unknown>): Record<string, unknown> {
   const bad = (message: string): never => {
     throw new HTTPException(400, { message });
@@ -147,8 +137,6 @@ export function toWebinarBody(input: Record<string, unknown>): Record<string, un
   };
 }
 
-// ─── 誤りの文 ────────────────────────────────────────────────────────────────
-
 const ERROR_TEXT: Array<[RegExp, string]> = [
   [/^title_required$/, 'タイトルを入力してください。'],
   [/^invalid_slug$/, 'slug は半角の英小文字、数字、ハイフンで、2〜64 字にしてください。'],
@@ -182,7 +170,6 @@ export function webinarErrorText(message: string, fallback = '保存できませ
   return /[ぁ-んァ-ン一-龥]/.test(message) ? message : `${fallback}（${message}）。`;
 }
 
-/** 業務の処理が投げた ApiError・HTTPException の文を日本語にして投げ直す。転送はそのまま通す */
 export async function runWebinar<T>(fn: () => Promise<T>, fallback?: string): Promise<T> {
   try {
     return await fn();
@@ -194,8 +181,6 @@ export async function runWebinar<T>(fn: () => Promise<T>, fallback?: string): Pr
     throw error;
   }
 }
-
-// ─── 書き込み ────────────────────────────────────────────────────────────────
 
 export async function createWebinarFromInput(input: Record<string, unknown>) {
   return runWebinar(() => createWebinar(toWebinarBody(input)));
@@ -213,7 +198,6 @@ export async function saveComments(id: string, comments: unknown) {
   return runWebinar(() => putComments(id, { comments }));
 }
 
-/** HLS のファイルを 1 つ置く。`path` は動画のフォルダからの相対（例 `master.m3u8`、`720p/seg_001.ts`） */
 export async function uploadWebinarFile(
   bucket: R2Bucket,
   input: { webinarId: string; revision: string; path: string; file: File },

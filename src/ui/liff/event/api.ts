@@ -1,5 +1,3 @@
-// イベント予約の API の呼び出し。応答は封筒なしの本文で、失敗は `{ error: '<コード>' }`。
-// 共通の requestJson は `data` を取り出すので使えない（取り出すと常に undefined になる）。
 import { apiCall, bearer, LiffApiError, withLiffId } from '../api';
 import type { LiffPageContext } from '../session';
 import type { EventDetail, EventSlot, HistoryTab, MyBooking } from './types';
@@ -50,7 +48,6 @@ export async function cancelMine(ctx: LiffPageContext, bookingId: string): Promi
   await call(ctx, `/api/liff/events/me/${encodeURIComponent(bookingId)}/cancel`, { method: 'POST', body: JSON.stringify({}) });
 }
 
-/** サーバーの error コードを、利用者に見せる文にする */
 export function bookingErrorMessage(err: unknown): string {
   if (!(err instanceof LiffApiError)) return '通信に失敗しました。電波の良い場所で、もう一度お試しください。';
   switch (err.message) {
@@ -114,7 +111,6 @@ export function formatTimeOnly(iso: string): string {
   return new Date(iso).toLocaleString('ja-JP', { hour: '2-digit', minute: '2-digit' });
 }
 
-/** 取り消せるのは、取り消しの期限が設定されていて、まだ過ぎていない有効な予約だけ（サーバーも同じ検査をする） */
 export function canCancel(b: MyBooking, now: number = Date.now()): boolean {
   if (b.status !== 'requested' && b.status !== 'confirmed') return false;
   if (b.cancel_deadline_hours_before == null) return false;

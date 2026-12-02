@@ -1,5 +1,3 @@
-// 定期実行のジョブが受け取るもの。crons/ の配線（別の担当）が createJobContext() で作って各ジョブに渡す。
-// 有効な line_accounts ごとに LineClient を持ち、既定は env のトークン。
 import { lineAccounts } from '@schema';
 import { db, eq } from 'void/db';
 import { env } from 'void/env';
@@ -12,22 +10,15 @@ export interface JobLogger {
 }
 
 export interface JobContext {
-  /** 環境変数（`void/env`） */
   env: typeof env;
-  /** ジョブの開始時刻。期限の判定と次の予定時刻の計算に使う */
   now: Date;
-  /** 有効な line_accounts の id → そのトークンの LineClient */
   lineClients: ReadonlyMap<string, LineClient>;
-  /** env の LINE_CHANNEL_ACCESS_TOKEN の LineClient（アカウントが決まらないときの代わり） */
   defaultLineClient: LineClient;
-  /** env の WORKER_URL。計測リンクと `{{auth_url:}}` の組み立てに使う */
   workerUrl: string | undefined;
   logger: JobLogger;
-  /** 送信の間の待ち。テストでは待たない関数を渡す */
   sleep(ms: number): Promise<void>;
 }
 
-/** cron のジョブ関数の形 */
 export type JobFunction = (ctx: JobContext) => Promise<unknown>;
 
 export interface CreateJobContextOptions {
@@ -46,7 +37,6 @@ export function realSleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-/** 有効な line_accounts を読み、ジョブに渡すものを組み立てる */
 export async function createJobContext(options: CreateJobContextOptions = {}): Promise<JobContext> {
   const rows = await db
     .select({ id: lineAccounts.id, token: lineAccounts.channelAccessToken })
@@ -65,10 +55,6 @@ export async function createJobContext(options: CreateJobContextOptions = {}): P
   };
 }
 
-/**
- * アカウントの LineClient。cron の開始時に作った有効なアカウントのものを優先し、
- * 無効なアカウントでも行があればそのトークンで作る。
- */
 export function jobClientForAccount(ctx: JobContext, account: { id: string; channelAccessToken: string }): LineClient {
   return ctx.lineClients.get(account.id) ?? new LineClient(account.channelAccessToken);
 }

@@ -1,5 +1,3 @@
-// 未対応の一覧。1行が1人の友だちで、押すと個別チャットへ移る。
-// 1時間以上の待ちは、赤字に加えて「1時間以上」の文と印を付ける（色だけにしない）。
 import { Link } from '@void/react';
 import type { Href } from 'void/routes';
 import { FriendAvatar } from '../crm/Avatar';

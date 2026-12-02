@@ -1,4 +1,3 @@
-// CTA から開く埋め込みフォームの最小の項目描画。フォームの本体の画面（form/）とは別に持つ。
 import { useRef, useState, type FormEvent } from 'react';
 import { Button, Checkbox, Fieldset, Notification, RadioGroup, Select, Textarea, TextField } from '../../index';
 import { LiffApiError } from '../api';

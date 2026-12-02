@@ -1,4 +1,3 @@
-// /admin/rich-menus/edit?id=。ページ（タブ）ごとに画像と領域を編集し、下書き保存、LINE への登録と取り下げ、削除をする。
 import '../../../src/styles/pages/delivery.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Href } from 'void/routes';

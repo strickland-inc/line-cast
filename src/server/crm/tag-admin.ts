@@ -1,5 +1,3 @@
-// タグの管理 API。
-// 付け外しと副作用は src/server/tags/。ここは一覧・作成・削除・マイル設定だけ。
 import { tags } from '@schema';
 import { asc, db, eq, sql } from 'void/db';
 import { z } from 'zod';
@@ -9,7 +7,6 @@ import { jstNow } from '../time';
 
 export type AdminTagRow = typeof tags.$inferSelect;
 
-/** 一覧と作成の応答の形 */
 export function serializeAdminTag(row: AdminTagRow, friendCount?: number) {
   return {
     id: row.id,
@@ -24,7 +21,6 @@ export function serializeAdminTag(row: AdminTagRow, friendCount?: number) {
   };
 }
 
-/** 名前の昇順。`withCounts` なら friend_tags の数を付ける */
 export async function listAdminTags(withCounts: boolean) {
   if (!withCounts) {
     const rows = await db.select().from(tags).orderBy(asc(tags.name));
@@ -37,7 +33,6 @@ export async function listAdminTags(withCounts: boolean) {
   return rows.map((r) => serializeAdminTag(r.tag, Number(r.friendCount)));
 }
 
-/** D1 と node:sqlite の例外は Drizzle が包むので、cause まで見て文言を探す */
 export function sqliteErrorIncludes(error: unknown, text: string): boolean {
   let current: unknown = error;
   for (let depth = 0; current && depth < 5; depth++) {
@@ -71,7 +66,6 @@ export async function createAdminTag(input: z.infer<typeof createTagBody>) {
   }
 }
 
-/** 削除。friend_tags は FK の CASCADE。CASCADE の無い参照（affiliate_offers など）が残れば 409。存在しなくても成功 */
 export async function deleteAdminTag(id: string): Promise<void> {
   try {
     await db.delete(tags).where(eq(tags.id, id));
@@ -82,8 +76,6 @@ export async function deleteAdminTag(id: string): Promise<void> {
     throw error;
   }
 }
-
-// ─── マイルの設定 ──────────────────────────────────────────────────────────
 
 export const tagMileageBody = z.object(
   {
@@ -102,11 +94,9 @@ export interface TagMileageSettings {
   multiplierPriority: number;
 }
 
-/** 省略した項目は 0（倍率は null）に戻す。部分更新ではない */
 export function parseTagMileageSettings(body: z.infer<typeof tagMileageBody>): TagMileageSettings {
   const rewardMiles = Number(body.rewardMiles ?? 0);
   const referralRewardMiles = Number(body.referralRewardMiles ?? 0);
-  // 省略は NaN にせず null にする
   const multiplierBps =
     body.multiplierBps === undefined || body.multiplierBps === null || body.multiplierBps === '' ? null : Number(body.multiplierBps);
   const multiplierPriority = Number(body.multiplierPriority ?? 0);
@@ -126,7 +116,6 @@ export function parseTagMileageSettings(body: z.infer<typeof tagMileageBody>): T
   return { rewardMiles, referralRewardMiles, multiplierBps, multiplierPriority };
 }
 
-/** 設定を保存し、報酬が正なら既に付いている友だちの分をキューに積む。タグが無ければ 404 */
 export async function updateTagMileage(tagId: string, settings: TagMileageSettings) {
   await db
     .update(tags)
@@ -144,13 +133,6 @@ export async function updateTagMileage(tagId: string, settings: TagMileageSettin
   return { tag: serializeAdminTag(tag), queued };
 }
 
-/**
- * 既に付いているタグの分を、マイルのキューにさかのぼって積む。
- * 行動の id と冪等キーは既存の形（`tag-event:<friend>:<tag>`、`tag:<friend>:<tag>:<assigned_at>`）にする。
- * 本番にはこの形の行が既にあるので、enqueueEngagementEvent の冪等キーに変えると同じ付与の行動が二重になる。
- * 反映済みでも台帳に付与が無い行（報酬 0 のときに処理した行）はキューを pending に戻す。
- * 返すのは積んだ数と戻した数の合計。
- */
 export async function enqueueHistoricTagMileage(tagId: string): Promise<number> {
   await ensureDefaultMileageProgram();
   const now = jstNow();
@@ -201,7 +183,6 @@ export async function enqueueHistoricTagMileage(tagId: string): Promise<number> 
   return changes(inserted) + changes(reset);
 }
 
-/** db.run の結果の変更行数（D1 の meta.changes） */
 export function changes(result: unknown): number {
   return Number((result as { meta?: { changes?: number } } | undefined)?.meta?.changes ?? 0);
 }

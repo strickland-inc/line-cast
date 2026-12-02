@@ -1,4 +1,3 @@
-// DELETE /api/tags/:id（owner・admin）
 import { defineHandler } from 'void';
 import { requireRole } from '../../../src/server/auth';
 import { deleteAdminTag } from '../../../src/server/crm/tag-admin';

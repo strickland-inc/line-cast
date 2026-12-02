@@ -48,7 +48,6 @@ describe('イベントの CRUD', () => {
 
     const one = await call('GET', `/api/events/admin/events/${row.id}?${q()}`, { bearer: world.staff.apiKey });
     expect(one.status).toBe(200);
-    // 他のアカウントからは見えない
     const fromOther = await call('GET', `/api/events/admin/events/${row.id}?account_id=${world.other.id}`, { bearer: world.staff.apiKey });
     expect(fromOther.status).toBe(404);
   });

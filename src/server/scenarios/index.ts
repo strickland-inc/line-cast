@@ -1,4 +1,3 @@
-// シナリオの領域。登録（enrollFriendInScenario）、cron の配信（processStepDeliveries）、即時の step 1（pushImmediateFirstStep）。
 export * from './schedule';
 export * from './repo';
 export * from './enroll';

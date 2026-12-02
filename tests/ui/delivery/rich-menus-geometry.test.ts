@@ -1,4 +1,3 @@
-// リッチメニューの領域の幾何とキー操作（純粋な関数）。
 import { describe, expect, it } from 'vite-plus/test';
 import {
   clampRect,

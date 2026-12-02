@@ -1,4 +1,3 @@
-// GET /api/affiliates/:id/report（v2。query startDate・endDate）
 import { defineHandler } from 'void';
 import { getAffiliateReportV2 } from '../../../../src/server/affiliates';
 import { fail, ok } from '../../../../src/server/http';

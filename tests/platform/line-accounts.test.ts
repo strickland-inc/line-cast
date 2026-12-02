@@ -44,7 +44,6 @@ describe('GET /api/line-accounts', () => {
       basicId: '@a',
       stats: { friendCount: 1, activeScenarios: 0, messagesThisMonth: 0 },
     });
-    // プロフィールの取得に失敗したアカウントは名前で代える
     expect(data[1]).toMatchObject({ displayName: 'B', pictureUrl: null, basicId: null });
     expect(JSON.stringify(data)).not.toContain('test-account-token');
     expect(data[0]).not.toHaveProperty('channelAccessToken');
@@ -66,7 +65,6 @@ describe('GET /api/line-accounts/delivery-health', () => {
     let calls = 0;
     lineApi.on('GET', '/v2/bot/insight/followers', () => {
       calls += 1;
-      // 1 回目が前日、2 回目が前々日（並列なので順は決め打ちしない）
       return calls === 1
         ? { json: { status: 'ready', followers: 120, targetedReaches: 100, blocks: 10 } }
         : { json: { status: 'ready', followers: 110, targetedReaches: 95, blocks: 8 } };
@@ -80,7 +78,6 @@ describe('GET /api/line-accounts/delivery-health', () => {
     expect(accounts[0]).toMatchObject({
       lineAccountId: account.id,
       quota: { type: 'limited', limit: 1000, consumption: 950, remaining: 50 },
-      // 残り 50 < 配信できる 100 人
       quotaAlert: true,
       insight: { status: 'ready', date: insightDate },
       messagesThisMonth: 0,
@@ -258,7 +255,6 @@ describe('既存フォロワーの取り込み', () => {
     expect(legacy.id).toBe(byUid.get(uid(3))!.id);
     expect(unfollowed.id).toBe(byUid.get(uid(4))!.id);
 
-    // 完了したら step は何もしない
     res = await call('POST', `/api/line-accounts/${account.id}/follower-import/step`, { bearer: owner.apiKey });
     expect(res.json().data).toMatchObject({ busy: false, state: { phase: 'completed' } });
   });
@@ -311,7 +307,6 @@ describe('POST /api/line-accounts', () => {
     const members = await testDb().select().from(poolAccounts).where(eq(poolAccounts.poolId, pool!.id));
     expect(members.map((m) => m.lineAccountId)).toEqual([data.id]);
 
-    // 利用可否の確認は 1 件だけ読む
     const [state] = await testDb().select().from(accountSettings).where(eq(accountSettings.lineAccountId, data.id));
     expect(JSON.parse(state!.value).capability).toBe('available');
   });

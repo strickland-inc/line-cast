@@ -1,4 +1,3 @@
-// サロン予約のテストのデータ。アカウント（liffId つき）、スタッフ、メニュー、提供表、曜日の受付時間、友だち。
 import { sql } from 'drizzle-orm';
 import { createFriend, createLineAccount, createStaff as createStaffMember, testDb } from '../helpers';
 import type { FriendRow, LineAccountRow, StaffRow } from '../helpers/factories';
@@ -16,12 +15,10 @@ export interface SalonFixture {
 
 let seq = 0;
 
-/** JST で今日から days 日後の YYYY-MM-DD */
 export function jstDay(days: number): string {
   return new Date(Date.now() + 9 * 3600_000 + days * 86400_000).toISOString().slice(0, 10);
 }
 
-/** JST の日付と HH:MM を UTC の ISO に */
 export function jstToUtc(date: string, hhmm: string): string {
   return new Date(`${date}T${hhmm}:00+09:00`).toISOString();
 }
@@ -47,7 +44,6 @@ export async function offerMenu(staffId: string, menuId: string): Promise<void> 
   await testDb().run(sql`INSERT INTO staff_menus (staff_id, menu_id, is_offered) VALUES (${staffId}, ${menuId}, 1)`);
 }
 
-/** 全曜日 09:00〜18:00 */
 export async function openEveryDay(staffId: string): Promise<void> {
   for (let weekday = 0; weekday < 7; weekday++) {
     await testDb().run(sql`
@@ -56,7 +52,6 @@ export async function openEveryDay(staffId: string): Promise<void> {
   }
 }
 
-/** 予約を受けられる一式 */
 export async function salonFixture(role: 'owner' | 'admin' | 'staff' = 'staff'): Promise<SalonFixture> {
   const account = await createLineAccount({ liffId: LIFF_ID, loginChannelId: '1000000001' });
   const member = await createStaffMember({ role });

@@ -1,4 +1,3 @@
-// /admin/form-submissions。フォームごとの回答の件数・回答元アカウント・回答内容。
 import '../../../src/styles/pages/analytics.css';
 import { Link, useRouter } from '@void/react';
 import { useState, type FormEvent } from 'react';

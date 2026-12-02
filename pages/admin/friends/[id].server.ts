@@ -1,5 +1,3 @@
-// /admin/friends/:id（友だちの詳細）。プロフィール、マイル、対応状況、メモ、タグ（付け外しできる）、友だち情報、フォーム回答。
-// 選択中の LINE アカウントの友だちだけを出す（アカウントの無い古い行を含む）。リッチメニューは ?richMenu=1 のときだけ LINE から読む。
 import { HTTPException } from 'hono/http-exception';
 import { defineHead, defer, type InferProps } from 'void';
 import { defineHandler } from 'void/handler';

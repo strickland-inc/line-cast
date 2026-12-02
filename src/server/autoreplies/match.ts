@@ -1,6 +1,3 @@
-// キーワード自動応答の照合と返信。
-// webhook のテキストと postback から呼ぶ。返信は reply（無料）で送り、sendAndLog が messages_log に
-// outgoing・`delivery_type='reply'`・`source='auto_reply'` で残す。
 import { autoReplies } from '@schema';
 import { and, asc, db, eq, isNull, or, sql } from 'void/db';
 import { resolveFriendMetadata, type FriendRow } from '../friends';
@@ -12,27 +9,20 @@ import { keywordMatches } from './keyword';
 
 export type AutoReplyRow = typeof autoReplies.$inferSelect;
 
-/** マイルの残高を返す組み込みの行。照合では常に先頭に置く */
 export const BUILTIN_MILEAGE_WALLET_ID = 'builtin-mileage-wallet-keyword';
 
 export interface MatchAndReplyOptions {
-  /** 受信したアカウント。そのアカウントの行と、アカウント未指定の行を照合する */
   lineAccountId: string | null;
-  /** 人が打ったテキストは正規化して比べる。postback の data はそのまま */
   inputKind: 'text' | 'postback';
   workerUrl?: string;
-  /** env の LIFF_URL。アカウントが分からないときの `{{liff_id}}` に使う */
   liffUrl?: string;
 }
 
 export interface MatchAndReplyResult {
-  /** ルールに一致した（silent と、送信に失敗したときも true） */
   matched: boolean;
-  /** reply token を使った。false ならイベントバスへ渡してよい */
   replyTokenConsumed: boolean;
 }
 
-/** 照合する有効な行。組み込みのマイルの行を先頭、残りは作成の古い順 */
 export async function listMatchableAutoReplies(lineAccountId: string | null): Promise<AutoReplyRow[]> {
   const scope = lineAccountId
     ? or(isNull(autoReplies.lineAccountId), eq(autoReplies.lineAccountId, lineAccountId))
@@ -55,7 +45,6 @@ function liffIdFromUrl(liffUrl: string | undefined): string | null {
   }
 }
 
-/** アカウントが分かれば、そのアカウントが有効なときの liff_id。分からなければ env の LIFF_URL から */
 async function resolveLiffId(lineAccountId: string | null, liffUrl: string | undefined): Promise<string | null> {
   if (lineAccountId) {
     const account = await getLineAccount(lineAccountId);
@@ -64,13 +53,6 @@ async function resolveLiffId(lineAccountId: string | null, liffUrl: string | und
   return liffIdFromUrl(liffUrl);
 }
 
-/**
- * 最初に一致したルールで返信する。
- * - silent: 返信せずに matched=true（テキストでは未対応に入れず、postback では「タグだけ付ける」構成に使う）
- * - template_id があればテンプレートの今の内容、無ければ行の内容。変数を入れ、`{{liff_id}}` があれば
- *   アカウントの LIFF ID を入れる（無ければ返信しない）
- * - 送信に失敗しても matched=true、replyTokenConsumed=false（呼び出し側が reply token をオートメーションへ渡せる）
- */
 export async function matchAndReply(
   client: LineClient,
   friend: FriendRow,

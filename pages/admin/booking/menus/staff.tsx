@@ -1,4 +1,3 @@
-// /admin/booking/menus/staff。メニューごとに、各スタッフが提供するかと、所要時間・料金の上書きをまとめて編集する。
 import '../../../../src/styles/pages/booking.css';
 import '../../../../src/styles/pages/booking-staff.css';
 import type { Href } from 'void/routes';

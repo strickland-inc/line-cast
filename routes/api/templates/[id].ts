@@ -1,5 +1,3 @@
-// /api/templates/:id。GET は使用箇所（自動応答・オートメーション）つき（全員）、PUT は送った項目だけ（owner・admin）、
-// DELETE（owner・admin）はオートメーションから参照されていれば 409（`usedBy` を data の外に付ける）
 import { defineHandler } from 'void';
 import { requireRole } from '../../../src/server/auth';
 import { ok } from '../../../src/server/http';

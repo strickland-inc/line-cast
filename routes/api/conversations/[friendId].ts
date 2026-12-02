@@ -1,4 +1,3 @@
-// GET /api/conversations/:friendId（1人とのやり取り。limit は既定 50・上限 200、before で前を辿る）
 import { defineHandler } from 'void';
 import { getConversation } from '../../../src/server/chats';
 import { ok } from '../../../src/server/http';

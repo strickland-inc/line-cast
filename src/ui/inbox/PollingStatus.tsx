@@ -1,4 +1,3 @@
-// 自動更新が止まっているときだけ出す。止まった理由を文で書き、「再開」で動かし直す。
 import { Button } from '../Button';
 import { Icon } from '../Icon';
 import type { InboxPollingState } from './useInboxPolling';

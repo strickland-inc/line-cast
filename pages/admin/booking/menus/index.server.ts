@@ -1,5 +1,3 @@
-// /admin/booking/menus のサーバー側。サイドバーで選んだアカウントの予約メニューの一覧と、作成・編集・削除。
-// 処理は管理 API と同じ関数（src/server/booking/salon-admin.ts）を呼ぶ。役割は全員。
 import { tags } from '@schema';
 import { defineHandler, defineHead, type InferProps } from 'void';
 import { asc, db } from 'void/db';

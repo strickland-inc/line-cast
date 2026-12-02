@@ -1,7 +1,3 @@
-// `?page=book`（`/book` からも来る）。Google カレンダー予約の旧版。
-// 日付を選ぶ → `GET /api/integrations/google-calendar/slots` → 枠を選ぶ → 確認 →
-// `POST /api/integrations/google-calendar/book` → 完了（LINE アプリの中なら「閉じる」で closeWindow）。
-// この2つの API は公開されておらず、認証の無いこの画面からは 401 になる。
 import { useEffect, useRef, useState } from 'react';
 import { Button, Icon, LoadingState, Notification, VisuallyHidden } from '../../index';
 import { apiCall, getSavedUuid, linkUser, requestJson } from '../api';
@@ -34,7 +30,6 @@ export default function BookingPage({ session }: BookingPageProps) {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [booked, setBooked] = useState<{ date: string; slot: Slot } | null>(null);
   const confirmRef = useRef<HTMLHeadingElement>(null);
-  // 日付を続けて選んだとき、前の日付の遅れた応答で枠を上書きしない（別の日に予約が入るのを防ぐ）
   const slotsRequest = useRef(0);
 
   useEffect(() => {
@@ -44,7 +39,6 @@ export default function BookingPage({ session }: BookingPageProps) {
       const p = await liff.getProfile();
       if (!active) return;
       setProfile(p);
-      // 予約の friendId には lh_uuid（users.id）を入れる
       const saved = getSavedUuid();
       setFriendId(saved);
       const idToken = liff.getIDToken();
@@ -54,7 +48,6 @@ export default function BookingPage({ session }: BookingPageProps) {
         });
       }
     })().catch(() => {
-      // プロフィールが取れなければ先へ進めない（名前の無い予約を作らない）
       if (active) setProfileError(true);
     });
     return () => {
@@ -87,7 +80,6 @@ export default function BookingPage({ session }: BookingPageProps) {
   const pickSlot = (slot: Slot) => {
     setSelectedSlot(slot);
     setSubmitError(null);
-    // 確認までスクロールする。フォーカスは移さない（枠を選び直せるように。選んだ枠は確認の欄が読み上げる）
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     setTimeout(() => confirmRef.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }), 50);
   };

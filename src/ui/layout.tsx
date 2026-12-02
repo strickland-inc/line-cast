@@ -5,7 +5,6 @@ import { cx } from './cx';
 
 export interface Crumb {
   label: string;
-  /** Omit on the last item (the current page). */
   href?: Href;
 }
 
@@ -13,7 +12,6 @@ export interface BreadcrumbsProps {
   items: Crumb[];
 }
 
-/** DADS breadcrumb: ordered list, the current page marked with `aria-current`. */
 export function Breadcrumbs({ items }: BreadcrumbsProps) {
   return (
     <nav className="lc-breadcrumbs" aria-label="現在位置">
@@ -36,17 +34,13 @@ export function Breadcrumbs({ items }: BreadcrumbsProps) {
 }
 
 export interface PageHeaderProps {
-  /** The page's only `<h1>`. Write it as a noun phrase (体言止め). */
   title: ReactNode;
   description?: ReactNode;
-  /** Primary actions of the page, e.g. 「新規配信」. */
   actions?: ReactNode;
   breadcrumbs?: Crumb[];
-  /** Extra line under the description, e.g. the account the page shows. */
   meta?: ReactNode;
 }
 
-/** Title block of a screen: breadcrumbs, one `<h1>`, description and actions. */
 export function PageHeader({ title, description, actions, breadcrumbs, meta }: PageHeaderProps) {
   return (
     <header className="lc-page-header">
@@ -65,15 +59,12 @@ export function PageHeader({ title, description, actions, breadcrumbs, meta }: P
 
 export interface CardProps {
   title?: ReactNode;
-  /** Heading level of the title. Defaults to 2 (directly under the page h1). */
   headingLevel?: 2 | 3 | 4;
-  /** Links or buttons on the right of the title (「すべて見る」). */
   actions?: ReactNode;
   children: ReactNode;
   className?: string;
 }
 
-/** A titled section on a white surface with a border. */
 export function Card({ title, headingLevel = 2, actions, children, className }: CardProps) {
   const id = `card${useId()}`;
   const Heading = `h${headingLevel}` as const;
@@ -97,18 +88,13 @@ export function Card({ title, headingLevel = 2, actions, children, className }: 
 export interface StatCardProps {
   label: ReactNode;
   value: ReactNode;
-  /** Unit after the value, e.g. 「人」「件」. */
   unit?: ReactNode;
-  /** Change, written out in words (「前日比 +12」), not only as a color or arrow. */
   note?: ReactNode;
-  /** Mark the value as needing attention (red text plus 「要確認」). */
   alert?: boolean;
-  /** Link under the number, e.g. 「一覧へ」. */
   link?: { href: Href; label: string };
   className?: string;
 }
 
-/** A number with its label (DADS: label as `<dt>`, value as `<dd>`). */
 export function StatCard({ label, value, unit, note, alert, link, className }: StatCardProps) {
   return (
     <div className={cx('lc-stat', alert && 'lc-stat--alert', className)}>
@@ -131,20 +117,14 @@ export function StatCard({ label, value, unit, note, alert, link, className }: S
 }
 
 export interface ChatBubbleProps {
-  /** `in`: from the friend. `out`: sent by staff or automation. */
   direction: 'in' | 'out';
   children: ReactNode;
-  /** ISO date-time for `<time dateTime>`. */
   dateTime?: string;
-  /** Display time, e.g. 「14:05」. */
   timeLabel?: string;
-  /** Who sent it, read out before the message (「山田さん」「スタッフ」). */
   sender?: string;
-  /** Extra line such as 「既読」 or 「送信失敗」. */
   status?: ReactNode;
 }
 
-/** LINE-style message bubble. The sender is written in text, not only implied by side or color. */
 export function ChatBubble({ direction, children, dateTime, timeLabel, sender, status }: ChatBubbleProps) {
   const who = sender ?? (direction === 'in' ? '友だち' : '送信');
   return (

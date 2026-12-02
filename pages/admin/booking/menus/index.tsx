@@ -1,4 +1,3 @@
-// /admin/booking/menus。予約メニューの一覧、作成、編集、削除と、メニュー直通 URL のコピー。
 import '../../../../src/styles/pages/booking.css';
 import { Link, useForm } from '@void/react';
 import { useState } from 'react';

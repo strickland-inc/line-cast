@@ -1,4 +1,3 @@
-// /admin/scenarios。シナリオ配信の一覧。カードに名前、状態、配信方式、開始条件、ステップ数を出す。
 import '../../../src/styles/pages/delivery.css';
 import { Link } from '@void/react';
 import { useState } from 'react';

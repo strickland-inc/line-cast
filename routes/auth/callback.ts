@@ -1,4 +1,3 @@
-// GET /auth/callback（公開）。LINE ログインの戻り。state は署名と期限を確かめる（src/server/liff/login.ts）
 import { defineHandler } from 'void';
 import { connectingIp, deferFor, handleAuthCallback, toResponse } from '../../src/server/liff';
 

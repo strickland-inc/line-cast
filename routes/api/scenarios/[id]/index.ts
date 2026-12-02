@@ -1,4 +1,3 @@
-// GET /api/scenarios/:id（ステップつき）、PUT（owner・admin）、DELETE（owner・admin。無くても 200）
 import { defineHandler } from 'void';
 import { requireRole } from '../../../../src/server/auth';
 import { ok } from '../../../../src/server/http';

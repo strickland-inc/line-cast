@@ -60,10 +60,8 @@ describe('attachTagAndFireSideEffects', () => {
     expect(events[0]).toMatchObject({ eventType: 'tag_added', source: 'tag', actorFriendId: friend.id });
     expect(events[0]!.idempotencyKey).toMatch(new RegExp(`^tag:tag_added:${friend.id}:${tag.id}:`));
     expect(await testDb().select().from(mileageEventQueue)).toHaveLength(1);
-    // push 文脈が無いので即時には送らない（cron 待ち）
     expect(lineApi.calls('POST', '/v2/bot/message/push')).toHaveLength(0);
 
-    // 付いていれば何も起こさない
     expect(await attachTagAndFireSideEffects(friend.id, tag.id)).toEqual({ added: false });
     expect(fired).toHaveLength(1);
     expect(await testDb().select().from(engagementEvents)).toHaveLength(1);

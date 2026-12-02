@@ -1,4 +1,3 @@
-// POST /api/mileage/events（外部の製品や SNS からの行動イベント。記録してキューに積むだけで 202）
 import { defineHandler } from 'void';
 import { fail, ok } from '../../../src/server/http';
 import { ingestMileageEvent, readJsonObject } from '../../../src/server/scoring';

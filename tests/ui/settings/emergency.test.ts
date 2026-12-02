@@ -1,4 +1,3 @@
-// /admin/emergency の loader と action（見るのは全員、実行は owner と admin）。
 import { autoReplies, broadcasts, reminders, scenarios } from '@schema';
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vite-plus/test';

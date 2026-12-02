@@ -1,4 +1,3 @@
-// /admin/friends/:id（友だちの詳細）。中身は src/ui/crm/FriendDetailPanel。データは [id].server.ts。
 import '../../../src/styles/pages/crm.css';
 import type { Href } from 'void/routes';
 import { LinkButton, PageHeader } from '../../../src/ui';

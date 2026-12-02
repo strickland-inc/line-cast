@@ -1,5 +1,3 @@
-// GET /api/capabilities が返す定数。MCP などのクライアントがこの値で機能を判定するので、line-harness-oss と同じ値を持つ
-// （product の 'line-harness' と版 0.24.1 も変えない）。
 export const HARNESS_VERSION = '0.24.1';
 export const API_VERSION = 1;
 export const CONNECTOR_VERSION = '2026-05-20';

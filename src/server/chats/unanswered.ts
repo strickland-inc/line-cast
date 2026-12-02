@@ -1,16 +1,8 @@
-// 未返信の判定。
-// `GET /api/inbox/unanswered*`、`GET /api/chats?unansweredOnly=true`、`GET /api/inbox/activity-digest` が使う。
-//
-// 1. 候補: フォロー中で、最後の受信（postback を除く）が最後の手動送信より新しく、最新の chats が resolved でない友だち
-// 2. 最後の手動送信より後の受信を新しい順に見て、auto reply の返信の証拠（5 秒以内の source=auto_reply かつ reply）
-//    か、有効な auto_replies のキーワードに一致するものを飛ばす。最初に残った受信を「未返信の受信」とする
-// 3. 全部飛ばした友だちは未返信にしない
 import { db, sql } from 'void/db';
 import { keywordMatches } from '../autoreplies/keyword';
 
 const DEFAULT_PAGE_SIZE = 50;
 const MAX_PAGE_SIZE = 2000;
-/** webhook が auto reply を送るまでの最大の時間として見る幅 */
 const AUTO_REPLY_EVIDENCE_WINDOW_MS = 5_000;
 
 export interface UnansweredRow {
@@ -65,7 +57,6 @@ interface IncomingRow {
   created_at: string;
 }
 
-// bind を使わない（候補の数で D1 の bind の上限 100 を越えないため）
 const CANDIDATES_SQL = sql.raw(`
   WITH agg AS (
     SELECT friend_id,
@@ -106,7 +97,6 @@ const RECENT_INCOMINGS_SQL = sql.raw(`
      AND (lm.lm IS NULL OR ml.created_at > lm.lm)
    ORDER BY ml.friend_id, ml.created_at DESC`);
 
-// delivery_type='reply' だけを証拠にする（フォームの確認メッセージの push を除く）
 const RECENT_AUTO_REPLY_OUTGOINGS_SQL = sql.raw(`
   WITH last_manual AS (
     SELECT friend_id, MAX(created_at) AS lm FROM messages_log
@@ -121,7 +111,6 @@ const RECENT_AUTO_REPLY_OUTGOINGS_SQL = sql.raw(`
 
 const ACTIVE_AUTO_REPLIES_SQL = sql.raw(`SELECT keyword, match_type FROM auto_replies WHERE is_active = 1`);
 
-/** 1 つの返信の証拠は 1 つの受信にだけ使う（使ったものは取り除く） */
 function consumeAutoReplyEvidence(incomingAt: string, outgoings: string[]): boolean {
   const inMs = new Date(incomingAt).getTime();
   for (let i = 0; i < outgoings.length; i++) {
@@ -145,7 +134,6 @@ function groupBy<T extends { friend_id: string }>(rows: T[], keep: Set<string>):
   return map;
 }
 
-/** 未返信の友だちを、最後の未返信の受信が新しい順に全部返す */
 export async function listAllUnansweredRows(): Promise<UnansweredRow[]> {
   const candidates = await db.all<CandidateRow>(CANDIDATES_SQL);
   if (candidates.length === 0) return [];
@@ -199,7 +187,6 @@ function applyFilters(rows: UnansweredRow[], opts: UnansweredInboxOptions, now: 
   return filtered;
 }
 
-/** `GET /api/inbox/unanswered` の data。page は 1 以上、pageSize は 1〜2000（数でなければ既定） */
 export async function computeUnansweredInbox(opts: UnansweredInboxOptions = {}): Promise<UnansweredInboxResult> {
   const page = Math.max(1, Number.isFinite(opts.page) ? opts.page! : 1);
   const pageSize = Math.min(MAX_PAGE_SIZE, Math.max(1, Number.isFinite(opts.pageSize) ? opts.pageSize! : DEFAULT_PAGE_SIZE));
@@ -208,7 +195,6 @@ export async function computeUnansweredInbox(opts: UnansweredInboxOptions = {}):
   return { total: filtered.length, page, pageSize, rows: filtered.slice(offset, offset + pageSize) };
 }
 
-/** `GET /api/inbox/unanswered/count` の data */
 export async function countUnanswered(now: Date = new Date()): Promise<UnansweredCount> {
   const rows = await listAllUnansweredRows();
   const byAccount = new Map<string, { accountName: string; count: number }>();

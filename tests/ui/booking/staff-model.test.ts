@@ -1,4 +1,3 @@
-// 予約のスタッフまわりの2画面で、画面とサーバーが共有する純粋な処理。
 import { describe, expect, it } from 'vite-plus/test';
 import {
   defaultWeekly,

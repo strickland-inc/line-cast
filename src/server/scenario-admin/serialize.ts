@@ -1,7 +1,5 @@
-// シナリオの API の応答の形。
 import type { FriendScenarioRow, ScenarioRow, ScenarioStepRow } from '../scenarios/repo';
 
-/** 形 S。lineAccountId が null は全アカウント共通のシナリオ */
 export function serializeScenario(row: ScenarioRow) {
   return {
     id: row.id,

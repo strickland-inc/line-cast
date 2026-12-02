@@ -1,4 +1,3 @@
-// /admin/form-submissions: 認証、一覧の絞り込みと検索、回答の表（選択中のアカウント・全アカウント）、ページ、名前の変更、画面の表示。
 import { formSubmissions, forms } from '@schema';
 import { describe, expect, it } from 'vite-plus/test';
 import { eq } from 'void/db';

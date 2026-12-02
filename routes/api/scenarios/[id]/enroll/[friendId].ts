@@ -1,4 +1,3 @@
-// POST /api/scenarios/:id/enroll/:friendId（全員。手で登録する。その場では送らず cron に任せる）
 import { defineHandler } from 'void';
 import { ok } from '../../../../../src/server/http';
 import { enrollManually, serializeFriendScenario } from '../../../../../src/server/scenario-admin';

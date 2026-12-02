@@ -13,7 +13,6 @@ export interface GoogleCalendarCardProps {
   staffId: string;
   staffName: string;
   google: GoogleView;
-  /** 連携の解除を確かめるダイアログを開く（実行は親が行い、失敗は親のお知らせに出る） */
   onDisconnect: () => void;
 }
 
@@ -22,7 +21,6 @@ const AUTH_LABEL: Record<string, string> = {
   service_account: 'サービスアカウント',
 };
 
-/** Google アカウントの許可で接続する。ブラウザの普通のフォーム送信で、サーバーが Google の認可画面へ転送する */
 function OAuthConnectForm({ staffId, label }: { staffId: string; label: string }) {
   return (
     <form method="post" action={`/admin/booking/staff/shifts?connectGoogle&staff_id=${encodeURIComponent(staffId)}`}>

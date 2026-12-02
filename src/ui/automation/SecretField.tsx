@@ -1,5 +1,3 @@
-// シークレットの入力欄。既定は伏せ字で、「表示する」で見えるようにする。「自動生成」は 24 バイトの乱数（base64url）を入れ、
-// 入れた値が見えるよう表示に切り替える。誤りは欄の下に文で出し、aria-describedby で結ぶ。
 import { useState, type ReactNode } from 'react';
 import { Button } from '../Button';
 import { FormField } from '../form';

@@ -1,5 +1,3 @@
-// ウェビナーのマイル（event_type と sourceEventId は line-harness-oss と同じ。集計が読む）。
-// 冪等キーは `webinar:<eventType>:<sourceEventId>` なので、何度呼んでも1回分。
 import { awardActivityMileage } from '../mileage';
 
 export function webinarMileageMilestones(positionSeconds: number, durationSeconds: number) {

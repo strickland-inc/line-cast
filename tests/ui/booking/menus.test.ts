@@ -1,4 +1,3 @@
-// /admin/booking/menus の loader と action。
 import { describe, expect, it } from 'vite-plus/test';
 import * as page from '../../../pages/admin/booking/menus/index.server';
 import { createLineAccount, createStaff, testDb } from '../../helpers';

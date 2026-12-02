@@ -1,5 +1,3 @@
-// ウェビナーの表の読み書き。列名のまま（snake_case）の行で扱う。
-// 時刻の列は JST の `…+09:00`（jstNow）、回の開始（session_start_at）は epoch 秒。
 import { webinarComments, webinarCtas, webinarFunnelEvents, webinarUserComments, webinarViewers, webinars } from '@schema';
 import { db, eq, sql } from 'void/db';
 import { jstNow } from '../time';
@@ -98,7 +96,6 @@ export async function insertWebinar(input: WebinarWriteInput & { title: string; 
   return (await getWebinarById(id))!;
 }
 
-/** 渡した項目だけを変える。無ければ null */
 export async function updateWebinarRow(id: string, patch: WebinarWriteInput): Promise<WebinarRow | null> {
   const row = await getWebinarById(id);
   if (!row) return null;
@@ -120,10 +117,6 @@ export async function updateWebinarRow(id: string, patch: WebinarWriteInput): Pr
   return getWebinarById(id);
 }
 
-/**
- * 消す。子の表（視聴者コメント、ファネル、視聴、台本、CTA）を明示で消してから本体を消す。
- * 残りの子（予約、選択画面、追客の設定と記録）は ON DELETE CASCADE で消える。R2 の動画は消さない。
- */
 export async function deleteWebinarRow(id: string): Promise<void> {
   await db.batch([
     db.delete(webinarUserComments).where(eq(webinarUserComments.webinarId, id)),
@@ -199,8 +192,6 @@ export async function replaceCtas(webinarId: string, ctas: CtaInput[]): Promise<
   return ctas.length;
 }
 
-// ─── 視聴・コメント・ファネル ─────────────────────────────────────────────
-
 export async function upsertViewer(webinarId: string, friendId: string, sessionStartAt: number): Promise<void> {
   await db.run(sql`
     INSERT OR IGNORE INTO webinar_viewers (id, webinar_id, friend_id, session_start_at, joined_at, last_position_seconds)
@@ -219,7 +210,6 @@ export async function recordCtaClick(webinarId: string, friendId: string, sessio
      WHERE webinar_id = ${webinarId} AND friend_id = ${friendId} AND session_start_at = ${sessionStartAt}`);
 }
 
-/** 同じ友だち・回・段階（と CTA、フォーム、項目）は一意の索引で1件にまとまる */
 export async function recordFunnelEvent(input: {
   webinarId: string;
   friendId: string;
@@ -255,7 +245,6 @@ export async function insertUserComment(input: {
     VALUES (${crypto.randomUUID()}, ${input.webinarId}, ${input.friendId}, ${input.sessionStartAt}, ${input.atSeconds}, ${input.body}, ${jstNow()})`);
 }
 
-/** 管理画面の視聴者コメント（新しい順、200 件まで） */
 export async function listUserComments(webinarId: string, limit = 200): Promise<Array<Record<string, unknown>>> {
   return db.all(sql`
     SELECT wuc.*, f.display_name AS friend_name, f.picture_url
@@ -265,9 +254,6 @@ export async function listUserComments(webinarId: string, limit = 200): Promise<
      ORDER BY wuc.created_at DESC, wuc.id DESC LIMIT ${limit}`);
 }
 
-// ─── 予約 ───────────────────────────────────────────────────────────────
-
-/** 予約する。新しく入ったときだけ true（受付確認を二重に送らないため） */
 export async function insertRegistration(webinarId: string, friendId: string, sessionStartAt: number): Promise<boolean> {
   const result = await db.run(sql`
     INSERT OR IGNORE INTO webinar_registrations (id, webinar_id, friend_id, session_start_at, notified_at, created_at)
@@ -283,7 +269,6 @@ export async function getRegistration(webinarId: string, friendId: string, sessi
   );
 }
 
-/** これから始まる予約のうち直近の1件 */
 export async function getUpcomingRegistration(webinarId: string, friendId: string, now: number): Promise<WebinarRegistrationRow | null> {
   return (
     (await db.get<WebinarRegistrationRow>(sql`
@@ -293,7 +278,6 @@ export async function getUpcomingRegistration(webinarId: string, friendId: strin
   );
 }
 
-/** 予約メニューを初めて見せた時刻（追客の起点）。何度開いても最初の1件のまま */
 export async function recordPickerOpen(webinarId: string, friendId: string): Promise<void> {
   await db.run(sql`
     INSERT OR IGNORE INTO webinar_picker_opens (id, webinar_id, friend_id, opened_at)

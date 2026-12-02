@@ -1,4 +1,3 @@
-// 開催回の選択。予約メニュー（まだ配信前）と、配信中だが今の回を予約していない人の入口を兼ねる。
 import { useState } from 'react';
 import { Button, Notification, StatusBadge } from '../../index';
 import { LiffMain } from '../views';
@@ -11,7 +10,6 @@ export interface SessionPickerProps {
   registering: boolean;
   registerError: boolean;
   onRegister: (sessionStartAt: number) => void;
-  /** 配信中に未予約で開いたとき、何分経っているか。null ならメニュー */
   liveElapsedMinutes: number | null;
   nowSeconds: number;
 }

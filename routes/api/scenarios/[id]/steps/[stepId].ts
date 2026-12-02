@@ -1,4 +1,3 @@
-// PUT・DELETE /api/scenarios/:id/steps/:stepId（owner・admin）。どちらも :id のシナリオのステップだけを扱う
 import { defineHandler } from 'void';
 import { requireRole } from '../../../../../src/server/auth';
 import { ok } from '../../../../../src/server/http';

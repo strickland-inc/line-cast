@@ -1,4 +1,3 @@
-// 画面の部品を、Void の router の代わり（RouterContext）の中で描く。
 import '../happy';
 import { RouterContext, SharedContext } from '@void/react';
 import type { ReactElement } from 'react';
@@ -33,19 +32,16 @@ function wrap(element: ReactElement, router: ReturnType<typeof fakeRouter>, shar
   );
 }
 
-/** サーバーで描いた HTML を DOM として返す */
 export function ssrPage(element: ReactElement, options: FakeRouterOptions & { shared?: Record<string, unknown> } = {}) {
   const router = fakeRouter(options);
   return { root: ssr(wrap(element, router, options.shared ?? {})), router };
 }
 
-/** 実際に描いて操作する */
 export function mountPage(element: ReactElement, options: FakeRouterOptions & { shared?: Record<string, unknown> } = {}) {
   const router = fakeRouter(options);
   return { ...mount(wrap(element, router, options.shared ?? {})), router };
 }
 
-/** h1 の数と文字（各画面で h1 は1つ） */
 export function headings(root: ParentNode): { h1: string[]; levels: number[] } {
   const all = Array.from(root.querySelectorAll('h1,h2,h3,h4,h5,h6'));
   return {
@@ -54,7 +50,6 @@ export function headings(root: ParentNode): { h1: string[]; levels: number[] } {
   };
 }
 
-/** 見出しの順が飛んでいないか（h2 の次に h4 が来ない） */
 export function headingOrderOk(levels: number[]): boolean {
   for (let i = 1; i < levels.length; i++) if (levels[i]! > levels[i - 1]! + 1) return false;
   return true;

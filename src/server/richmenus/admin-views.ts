@@ -1,17 +1,13 @@
-// /admin/rich-menus の 3 画面（一覧、新規、編集）が使う読み取りと、action の誤りの日本語化。
-// 業務の処理は同じ領域の関数（groups.ts、publish.ts、external.ts）をそのまま呼ぶ。
 import type { Context } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { actionError, runAction, selectedAccountId } from '../delivery-admin/page';
 import { getGroup, listGroups } from './store';
 import { listExternalMenus } from './external';
 
-/** R2 の画像（rich-menus/…）を `<img>` で読む URL。key の `/` はそのまま、ほかは符号化する */
 export function richMenuImageUrl(key: string): string {
   return `/api/rich-menu-images/${key.split('/').map(encodeURIComponent).join('/')}`;
 }
 
-/** LINE 上のメニュー画像の中継 URL（管理画面の cookie で読む） */
 export function externalImageUrl(accountId: string, richMenuId: string): string {
   return `/api/rich-menu-groups/external/${encodeURIComponent(richMenuId)}/image?accountId=${encodeURIComponent(accountId)}`;
 }
@@ -36,7 +32,6 @@ export interface LineMenuView {
   imageUrl: string;
 }
 
-/** デフォルト、管理画面外、管理画面の順。同じ区分の中は LINE が返した順のまま */
 export function orderLineMenus<T extends { isCurrentDefault: boolean; adminManaged: boolean }>(menus: readonly T[]): T[] {
   const rank = (m: T) => (m.isCurrentDefault ? 0 : m.adminManaged ? 2 : 1);
   return menus.map((m, i) => ({ m, i })).sort((a, b) => rank(a.m) - rank(b.m) || a.i - b.i).map((x) => x.m);
@@ -68,7 +63,6 @@ export interface RichMenuListView {
   lineError: string | null;
 }
 
-/** 一覧の画面のデータ。グループの取得と LINE の取得は別々に失敗させる（片方が落ちても、もう片方を見せる） */
 export async function loadRichMenuList(accountId: string): Promise<RichMenuListView> {
   const [groupsResult, lineResult] = await Promise.allSettled([listGroups(accountId), listExternalMenus(accountId)]);
 
@@ -116,8 +110,6 @@ export async function loadRichMenuList(accountId: string): Promise<RichMenuListV
   return { groups, groupsError, line, lineError };
 }
 
-// ─── action の誤り ───────────────────────────────────────────────────────────
-
 const RICH_MENU_ERRORS: Array<[RegExp, (m: RegExpMatchArray) => string]> = [
   [/^file size \d+ exceeds 1MB limit/, () => '画像が 1MB を超えています。1MB 以下にしてください。'],
   [/^unrecognized image format/, () => '画像は PNG か JPEG にしてください。'],
@@ -146,7 +138,6 @@ function translate(message: string): string | null {
   return null;
 }
 
-/** ApiError の文を richmenus の表で日本語にしてから、共通の runAction に渡す */
 export async function runRich<T>(fn: () => Promise<T>, fallback?: string): Promise<T> {
   return runAction(async () => {
     try {
@@ -161,10 +152,6 @@ export async function runRich<T>(fn: () => Promise<T>, fallback?: string): Promi
   }, fallback);
 }
 
-/**
- * 画面が選んでいるアカウントのグループだけを扱わせる。無ければ 404、別のアカウントのものなら 403。
- * （アカウントが選ばれていないのは、有効なアカウントが 0 件のときだけ）
- */
 export async function requireGroupInScope(c: Context, groupId: string) {
   const group = await getGroup(groupId);
   if (!group) actionError(404, '対象が見つかりませんでした。一覧から開き直してください。');
@@ -175,7 +162,6 @@ export async function requireGroupInScope(c: Context, groupId: string) {
   return group;
 }
 
-/** 選択中のアカウント。無ければ 400 */
 export async function requireSelectedAccount(c: Context): Promise<string> {
   const id = await selectedAccountId(c);
   if (!id) actionError(400, 'LINE アカウントを選んでください。');

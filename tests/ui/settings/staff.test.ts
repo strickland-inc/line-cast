@@ -1,4 +1,3 @@
-// /admin/staff の loader と action（owner だけ）。
 import { staffMembers } from '@schema';
 import { eq } from 'drizzle-orm';
 import { describe, expect, it } from 'vite-plus/test';

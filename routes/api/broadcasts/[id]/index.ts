@@ -1,4 +1,3 @@
-// GET /api/broadcasts/:id、PUT（下書き・予約の編集。予約にするのは owner・admin）、DELETE（無くても成功）
 import { defineHandler } from 'void';
 import { currentStaff } from '../../../../src/server/auth';
 import {

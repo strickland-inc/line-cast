@@ -1,5 +1,3 @@
-// URL やシークレットを、読み取り専用の欄とコピーのボタンで見せる。
-// コピーの結果は aria-live の文で知らせる（色やアイコンだけにしない）。
 import { useEffect, useId, useRef, useState } from 'react';
 import { Button } from '../Button';
 import { FormField } from '../form';
@@ -8,9 +6,7 @@ export interface CopyFieldProps {
   label: string;
   value: string;
   hint?: string;
-  /** 見た目のラベルを隠す（表の中など。読み上げには残す） */
   hideLabel?: boolean;
-  /** 等幅で表示する（URL・コード） */
   mono?: boolean;
 }
 
@@ -21,7 +17,6 @@ async function copyText(text: string): Promise<boolean> {
       return true;
     }
   } catch {
-    // 下の方法で試す
   }
   try {
     const area = document.createElement('textarea');

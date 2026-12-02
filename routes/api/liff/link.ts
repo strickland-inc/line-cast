@@ -1,4 +1,3 @@
-// POST /api/liff/link（LIFF。本文の idToken を確かめる）。友だちを users に結び、ref・IG・X Harness を処理する
 import { defineHandler } from 'void';
 import { z } from 'zod';
 import { ok } from '../../../src/server/http';

@@ -1,4 +1,3 @@
-// フォーム送信のあと、個別相談の枠を選んで確定する（consultation-slots と consultation-book）。
 import { useCallback, useEffect, useState } from 'react';
 import { Button, LoadingState, Notification } from '../../index';
 import { LiffApiError } from '../api';
@@ -11,7 +10,6 @@ import type { BookedConsultation, ConsultationAvailability, ConsultationSlot } f
 export interface ConsultationProps {
   ctx: LiffPageContext;
   slug: string;
-  /** フォームの完了メッセージに入っていた URL */
   completionUrl: string | null;
   onClose: () => void;
 }
@@ -53,12 +51,10 @@ export function Consultation({ ctx, slug, completionUrl, onClose }: Consultation
     } catch (err) {
       const status = err instanceof LiffApiError ? err.status : null;
       setError(consultationErrorMessage(status));
-      // 競合のときは最新の空き枠に取り直す。元のエラーは残す
       if (status === 409) {
         try {
           setAvailability(await api.fetchConsultationSlots(ctx, slug));
         } catch {
-          // 取れなければ今の枠のまま
         }
       }
     } finally {

@@ -1,4 +1,3 @@
-// マイルの残高、獲得できる機会、履歴（`GET /api/liff/mileage/me` の中身）
 import { Icon, StatusBadge } from '../../index';
 import type { MileageHistoryItem, MileageOpportunity, MileageWalletData } from './api';
 
@@ -70,7 +69,6 @@ function accountReward(item: MileageOpportunity): string {
   return '登録済み';
 }
 
-/** 外へ出る URL（友だち追加の LIFF と、ウェビナー）。ボタンと同じ見た目の<a>にする */
 function OpportunityLink({ item }: { item: MileageOpportunity }) {
   return (
     <a className="lc-button lc-button--primary lc-button--md lc-button--full" href={item.url}>

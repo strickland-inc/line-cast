@@ -1,7 +1,3 @@
-// /admin/form-submissions。フォームごとの回答件数・回答元アカウント・回答内容の閲覧と、フォーム名の変更。
-// - フォームの選択、絞り込み、検索、ページを URL の query に置く（?form=・?filter=・?q=・?page=・?submission=）
-// - 回答の表は、選択中のアカウントの友だちの回答を出す。?scope=all で全アカウント（友だちの無い回答も）
-// - 一覧と回答の読み込みの失敗は画面に出す
 import { defineHandler, defineHead, type InferProps } from 'void';
 import { z } from 'zod';
 import { readSelectedAccount } from '../../../src/server/admin-shell';
@@ -119,7 +115,6 @@ export const loader = defineHandler(async (c) => {
     else {
       const { form, list } = result.data;
       const defs = fieldDefs(parseFormFields(form));
-      // 列は、回答に入っている項目を、フォームの定義の順に並べる（定義に無い項目は後ろ）
       const keys = new Set(list.flatMap((s) => Object.keys(s.data)));
       const ordered: FieldDef[] = [
         ...defs.filter((d) => keys.has(d.name)),
@@ -138,7 +133,6 @@ export const loader = defineHandler(async (c) => {
         extraCount: Math.max(0, ordered.length - 4),
         submissions: list.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE),
         detail,
-        // 詳細は定義の全項目を出し、定義に無い回答の項目を足す
         detailFields: [...defs, ...ordered.filter((o) => !defs.some((d) => d.name === o.name))],
       };
     }
@@ -169,7 +163,6 @@ const renameBody = z.object({
     .pipe(z.string().min(1, { error: NAME_REQUIRED }).max(200, { error: 'フォーム名は200文字以内で入力してください' })),
 });
 
-// フォーム名の変更は全員ができる
 export const actions = {
   rename: defineHandler(
     pageGuard(),

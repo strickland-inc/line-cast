@@ -1,5 +1,3 @@
-// /admin/inflow-links と /admin/inflow-links/detail: 認証、一覧の組み立てとアカウントでの絞り込み、
-// 保存と削除の入力の誤り、展開する友だち、詳細の状態、画面の主要な表示。
 import { entryRoutes, poolAccounts, refTracking, trackedLinks, trafficPools } from '@schema';
 import { describe, expect, it } from 'vite-plus/test';
 import { eq } from 'void/db';
@@ -26,13 +24,9 @@ async function seed() {
     { id: 'pa2', poolId: 'pool-b', lineAccountId: a2.id },
   ]);
   await testDb().insert(entryRoutes).values([
-    // 流入あり（a1）
     { id: 'er-lp', refCode: 'lp', name: 'LP', poolId: 'pool-main', createdAt: T, updatedAt: T },
-    // 流入なし、Pool 未設定 → main（a1 所属）
     { id: 'er-new', refCode: 'new', name: '新規', createdAt: T, updatedAt: T },
-    // 流入なし、支店の Pool
     { id: 'er-b', refCode: 'flyer', name: 'チラシ', poolId: 'pool-b', createdAt: T, updatedAt: T },
-    // 停止中で、同じ ref の有効な tracked_link がある → tracked_link を出す
     { id: 'er-off', refCode: 'tl1', name: '古い経路', isActive: 0, createdAt: T, updatedAt: T },
   ]);
   await testDb().insert(trackedLinks).values([

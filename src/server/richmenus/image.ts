@@ -1,6 +1,3 @@
-// リッチメニュー画像の検査。LINE の規定（PNG か JPEG、1MB 以下、2500x1686 か 2500x843）に合うかを、
-// ファイルの先頭のヘッダだけを読んで確かめる（外部のライブラリを使わない）。
-
 export type RichMenuSize = 'large' | 'compact';
 
 export const RICH_MENU_DIMENSIONS: Record<RichMenuSize, { width: number; height: number }> = {
@@ -23,15 +20,12 @@ function u16(bytes: Uint8Array, at: number): number {
   return ((bytes[at]! << 8) | bytes[at + 1]!) >>> 0;
 }
 
-/** 形式と寸法。読めなければ null */
 export function readImageDimensions(bytes: Uint8Array): { format: 'png' | 'jpeg'; width: number; height: number } | null {
   if (bytes.length >= PNG_SIGNATURE.length && PNG_SIGNATURE.every((b, i) => bytes[i] === b)) {
-    // 最初のチャンクは IHDR。幅と高さは 16〜23 バイト目
     if (bytes.length < 24) return null;
     return { format: 'png', width: u32(bytes, 16), height: u32(bytes, 20) };
   }
   if (bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xd8) {
-    // JPEG のセグメントをたどり、SOF0 か SOF2 の寸法を読む
     let i = 2;
     while (i + 9 < bytes.length) {
       if (bytes[i] !== 0xff) {
@@ -66,7 +60,6 @@ export function checkRichMenuImage(bytes: Uint8Array): ImageCheck {
   };
 }
 
-/** LINE 側のメニューの寸法から size を決める。対応外なら null */
 export function sizeFromDimensions(width: number, height: number): RichMenuSize | null {
   for (const size of ['large', 'compact'] as const) {
     const dims = RICH_MENU_DIMENSIONS[size];

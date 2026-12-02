@@ -1,4 +1,3 @@
-// アフィリエイトの案件。
 import { affiliateLinks, affiliateOffers } from '@schema';
 import { and, asc, db, desc, eq, sql } from 'void/db';
 import { ApiError } from '../http';
@@ -27,7 +26,6 @@ export async function listAffiliateOffers(options: { activeOnly?: boolean } = {}
   return (options.activeOnly ? query.where(eq(affiliateOffers.isActive, 1)) : query).orderBy(desc(affiliateOffers.createdAt));
 }
 
-/** 有効な案件だけを id で引く（LIFF の自己登録の入口はこれで絞る） */
 export async function getActiveAffiliateOffer(id: string): Promise<AffiliateOfferRow | null> {
   const [row] = await db
     .select()
@@ -37,7 +35,6 @@ export async function getActiveAffiliateOffer(id: string): Promise<AffiliateOffe
   return row ?? null;
 }
 
-/** 案件 id → 名前。無効な案件も含める（発行済みのリンクの名前を引くため） */
 export async function loadOfferNames(): Promise<Map<string, string>> {
   const rows = await db.select({ id: affiliateOffers.id, name: affiliateOffers.name }).from(affiliateOffers);
   return new Map(rows.map((r) => [r.id, r.name]));
@@ -47,7 +44,6 @@ function isReward(v: unknown): v is number {
   return typeof v === 'number' && Number.isInteger(v) && v >= 0;
 }
 
-/** 本文は JSON をそのまま受ける（型の違う値は 400 か無視） */
 export type OfferBody = Record<string, unknown>;
 
 function checkRewards(body: OfferBody): void {
@@ -101,7 +97,6 @@ export async function updateAffiliateOffer(id: string, body: OfferBody): Promise
   return updated;
 }
 
-/** アフィリエイター × 案件のいちばん古いリンク */
 export async function findOfferLink(affiliateId: string, offerId: string): Promise<AffiliateLinkRow | null> {
   const [row] = await db
     .select()
@@ -112,10 +107,6 @@ export async function findOfferLink(affiliateId: string, offerId: string): Promi
   return row ?? null;
 }
 
-/**
- * 案件に参加し、案件用のリンクを返す。既にあればそれを返す（何度呼んでも同じリンク）。
- * 同時に作られたら、いちばん古いものに寄せる。
- */
 export async function enrollAffiliateInOffer(affiliateId: string, offer: AffiliateOfferRow): Promise<AffiliateLinkRow> {
   const existing = await findOfferLink(affiliateId, offer.id);
   if (existing) return existing;
@@ -123,7 +114,6 @@ export async function enrollAffiliateInOffer(affiliateId: string, offer: Affilia
   return (await findOfferLink(affiliateId, offer.id)) ?? created;
 }
 
-/** `GET /api/affiliates/:id/links` の形。ここだけ snake_case の行に offer_name を足す */
 export async function listAffiliateLinkRowsWithOfferName(affiliateId: string): Promise<Array<Record<string, unknown>>> {
   return db.all<Record<string, unknown>>(sql`
     SELECT al.id, al.affiliate_id, al.ref_code, al.label, al.line_account_id, al.is_active, al.created_at,

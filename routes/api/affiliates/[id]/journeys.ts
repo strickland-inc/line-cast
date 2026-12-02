@@ -1,4 +1,3 @@
-// GET /api/affiliates/:id/journeys（limit 既定 50・上限 200、カーソル beforeAt・beforeId。nextCursor は data の外）
 import { defineHandler } from 'void';
 import { getAffiliateById, getAffiliateJourneys } from '../../../../src/server/affiliates';
 import { fail, ok } from '../../../../src/server/http';

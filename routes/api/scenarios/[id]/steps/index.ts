@@ -1,4 +1,3 @@
-// POST /api/scenarios/:id/steps（owner・admin。ステップを足す）
 import { defineHandler } from 'void';
 import { requireRole } from '../../../../../src/server/auth';
 import { ok } from '../../../../../src/server/http';

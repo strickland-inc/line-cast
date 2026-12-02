@@ -1,6 +1,3 @@
-// アカウントをまたぐトークン。形は line-harness-oss と同じ。
-// 形 `v1.<exp>.<userId>.<targetAccountId>.<HMAC-SHA256 base64url>`。鍵は env の LINE_CHANNEL_SECRET。既定の有効期限は 15 分。
-// 発行は `GET /api/liff/mileage/me`、検証は `POST /api/liff/link`。
 import { env } from 'void/env';
 
 const encoder = new TextEncoder();
@@ -27,7 +24,6 @@ export async function signCrossAccountToken(input: {
   return `${payload}.${await hmac(env.LINE_CHANNEL_SECRET, payload)}`;
 }
 
-/** 形・期限・署名が合えば中身を返す。比較は時間が一定 */
 export async function verifyCrossAccountToken(
   token: string,
   nowEpochSeconds = Math.floor(Date.now() / 1000),

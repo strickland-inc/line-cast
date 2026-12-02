@@ -1,5 +1,3 @@
-// サロン予約の API（/api/liff/booking/*）。応答は {success, data} で包まない素の JSON、失敗は `{ error: '<code>' }`
-// （src/server/booking/salon-liff.ts）なので、requestJson は使わない。
 import { apiCall, bearer, withLiffId } from "../api";
 import type { LiffPageContext } from "../session";
 
@@ -58,14 +56,12 @@ export interface BookingHistory {
 export interface CreateRequestBody {
   menu_id: string;
   staff_id: string;
-  /** UTC の ISO */
   starts_at: string;
   customer_note?: string;
 }
 
 export class SalonApiError extends Error {
   readonly status: number;
-  /** サーバーが返した `error` のコード（`slot_conflict` など）。読めなければ null */
   readonly code: string | null;
   constructor(status: number, code: string | null) {
     super(`API ${status}${code ? ` ${code}` : ""}`);

@@ -1,4 +1,3 @@
-// シナリオの表示名と、ステップの配信タイミングの書き方。
 import { formatMinutes } from '../format';
 
 export const DELIVERY_MODE_LABEL: Record<string, string> = {
@@ -26,7 +25,6 @@ export interface StepTiming {
   deliveryTime: string | null;
 }
 
-/** 「前のステップから1日2時間後」「登録から3日後の 09:00」「即時」 */
 export function describeTiming(mode: string, step: StepTiming): string {
   if (mode === 'elapsed') {
     const total = (step.offsetDays ?? 0) * 1440 + (step.offsetMinutes ?? 0);

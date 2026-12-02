@@ -33,7 +33,6 @@ describe('/api/account-settings/test-recipients', () => {
     expect(res.json()).toEqual({ success: true });
     expect((await stored(account.id, 'test_recipients'))!.value).toBe(JSON.stringify([a.id, b.id, 'missing']));
 
-    // 2 回目は上書き（UNIQUE(line_account_id, key) の UPSERT）
     res = await call('PUT', '/api/account-settings/test-recipients', { bearer: member.apiKey, json: { accountId: account.id, friendIds: [a.id] } });
     expect(res.status).toBe(200);
 

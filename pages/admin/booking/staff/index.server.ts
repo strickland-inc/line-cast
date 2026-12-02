@@ -1,5 +1,3 @@
-// /admin/booking/staff のサーバー側。予約を受けるスタッフ（指名なし枠を含む）の一覧、作成、編集、削除。
-// 管理 API と同じ関数（salon-admin.ts の listStaff・createStaff・updateStaff・deleteStaff）を呼ぶ。役割は全員。
 import { defineHandler, defineHead, type InferProps } from 'void';
 import { z } from 'zod';
 import { requirePageStaff } from '../../../../src/server/auth/page';

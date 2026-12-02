@@ -1,8 +1,3 @@
-// /admin/chats（個別チャット）。左が会話の一覧、中央がメッセージと送信欄、右が友だちの詳細。
-// query: status（unread・in_progress・resolved）、unanswered=1、friend=<友だちの id>、limit（300 から 1000 まで）、
-// beforeAt・beforeId（古い会話を見るときのカーソル）、richMenu=1（LINE からリッチメニューを読む）。
-// 一覧に無い友だちへも ?friend= で個別に送れる。新着は routes/admin/chats/updates.ts を数秒ごとに確かめ、
-// 変わったら loader を読み直す。役割は全員。
 import { HTTPException } from 'hono/http-exception';
 import { defineHead, defer, type InferProps } from 'void';
 import { defineHandler, ValidationError } from 'void/handler';
@@ -91,9 +86,6 @@ export const loader = defineHandler(async (c) => {
   };
 });
 
-// ─── 送信 ─────────────────────────────────────────────────────────────
-
-/** LINE の画像メッセージの元画像と同じ上限（プレビューにも同じ URL を使うので 1MB） */
 const MAX_CHAT_IMAGE_BYTES = 1024 * 1024;
 const CHAT_IMAGE_TYPES = ['image/jpeg', 'image/png'];
 const MAX_TEXT = 5000;
@@ -134,7 +126,6 @@ const send = defineHandler(async (c) => {
 
   const origin = new URL(c.req.url).origin;
   try {
-    // 画像と文字が両方あれば、画像を先に送る
     let url = imageUrl;
     if (file) {
       const baseUrl = env.WORKER_URL || origin;

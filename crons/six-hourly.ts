@@ -1,5 +1,3 @@
-// 6 時間ごとの定期実行（手順 14〜15 と、受信の重複除けの掃除）。UTC 0/6/12/18 時。
-// 5 分ごとのジョブはここでは走らせない。境界の分に同じジョブが2回走るのを避ける。順序は src/server/jobs/schedule.ts。
 import { defineScheduled } from 'void';
 import { createJobContext } from '../src/server/jobs/context';
 import { runSixHourly, throwIfFailed } from '../src/server/jobs/schedule';

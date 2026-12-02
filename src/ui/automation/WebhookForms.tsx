@@ -1,5 +1,3 @@
-// 受信と送信の Webhook の作成フォーム、シークレットの設定と更新のダイアログ、シークレットを一度だけ見せるダイアログ。
-// 誤りはサーバーが欄ごとの文で返し、欄の下に出す。
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Button } from '../Button';
 import { Dialog } from '../Dialog';
@@ -30,7 +28,6 @@ export function WebhookCreateForm({ kind, action, onCreated, onCancel }: CreateF
   const incoming = kind === 'incoming';
   const { fieldErrors } = action;
 
-  // 開いたら、最初の欄へフォーカスを移す
   useEffect(() => {
     root.current?.querySelector<HTMLInputElement>('input')?.focus();
   }, []);
@@ -116,7 +113,6 @@ export interface SecretDialogProps {
   onSaved: (issued: IssuedSecret | null) => void;
 }
 
-/** シークレットの設定（未設定の行）と更新（設定済みの行）。未設定から設定するときは、同時に有効にする */
 export function SecretDialog({ target, action, onClose, onSaved }: SecretDialogProps) {
   const [secret, setSecret] = useState('');
   const { reset } = action;
@@ -180,7 +176,6 @@ export interface IssuedSecretDialogProps {
   onClose: () => void;
 }
 
-/** 作成とシークレットの設定のあとに、シークレットを一度だけ見せる。閉じると、この画面からは二度と見えない */
 export function IssuedSecretDialog({ issued, onClose }: IssuedSecretDialogProps) {
   return (
     <Dialog

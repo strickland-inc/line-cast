@@ -1,4 +1,3 @@
-// タグ・運用 API・ユーザー・テンプレート・通知のテストのデータ作り。
 import { autoReplies, automations, broadcasts, friendTags, messagesLog, scenarioSteps, scenarios, tags, templates } from '@schema';
 import { createStaff, testDb } from '../helpers';
 
@@ -7,7 +6,6 @@ let seq = 0;
 export const OWNER_ADMIN_ONLY = { success: false, error: 'この操作にはowner権限が必要です' };
 export const UNAUTHORIZED = { success: false, error: 'Unauthorized' };
 
-/** 役割ごとのスタッフの API キー */
 export async function keys() {
   const [owner, admin, staff] = await Promise.all([
     createStaff({ role: 'owner' }),
@@ -81,9 +79,7 @@ export async function makeScenarioStep(templateId: string, stepOrder = 1) {
   return { scenario: scenario!, step: step! };
 }
 
-/** LINE のプロフィール画像の URL（同じ token なら同一人物とみなされる） */
 export function pictureUrl(token: string, cdn: 'sprofile' | 'profile' = 'sprofile'): string {
   const host = cdn === 'sprofile' ? 'https://sprofile.line-scdn.net/' : 'https://profile.line-scdn.net/';
-  // ホストの後ろの 10 字（チャネルごとに違う部分）を飛ばした所から 80 字が token
   return `${host}0h${'x'.repeat(8)}${token.padEnd(80, '0')}/suffix`;
 }

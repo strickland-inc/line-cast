@@ -1,5 +1,3 @@
-// GET /api/friends/:id/messages（新しい 200 件を古い順に、test 配信を除く）
-// POST /api/friends/:id/messages（1対1の push。messages_log に manual で残す）
 import { defineHandler } from 'void';
 import { sendFailure } from '../../../../src/server/chats';
 import { listFriendMessages, sendFriendMessage, sendFriendMessageBody } from '../../../../src/server/crm';

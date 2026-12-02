@@ -1,4 +1,3 @@
-// /admin/broadcasts の loader と action（認証、役割、入力の誤り、保存した条件での送信）と、画面の表示。
 import '../happy';
 import { broadcasts, friendTags, tags } from '@schema';
 import { eq } from 'void/db';

@@ -1,29 +1,19 @@
 import type { StaffRole } from './types';
 
-/**
- * Sidebar menu. Groups, order and labels follow the line-harness-oss admin, without its plugin market,
- * update news and update history.
- */
 export interface NavItem {
   label: string;
   href: string;
-  /** Roles that see the item. Omitted: everyone. Pages still check roles on the server. */
   roles?: StaffRole[];
-  /** Shows the unanswered count. */
   badge?: 'unanswered';
-  /** Drawn in the danger color (緊急コントロール). */
   danger?: boolean;
 }
 
 export interface NavGroup {
-  /** Visible group label; the first group has none. */
   label?: string;
-  /** Accessible name when there is no visible label. */
   a11yLabel: string;
   items: NavItem[];
 }
 
-/** ロゴのリンク先。いちばん上の「友だち管理」と同じ */
 export const ADMIN_HOME = '/admin/friends';
 
 export const adminNav: NavGroup[] = [
@@ -94,17 +84,11 @@ export const adminNav: NavGroup[] = [
   },
 ];
 
-/** Strip the query, hash and trailing slash. */
 export function normalizePath(path: string): string {
   const bare = path.split(/[?#]/)[0] || '/';
   return bare.length > 1 ? bare.replace(/\/+$/, '') : bare;
 }
 
-/**
- * How a menu item relates to the current path:
- * `page` on the item's own URL, `section` on a page under it
- * (e.g. /admin/scenarios/detail under シナリオ配信), else null.
- */
 export function navMatch(href: string, currentPath: string): 'page' | 'section' | null {
   const path = normalizePath(currentPath);
   if (path === href) return 'page';
@@ -117,7 +101,6 @@ export function visibleNav(role: StaffRole | undefined, groups: NavGroup[] = adm
     .filter((g) => g.items.length > 0);
 }
 
-/** 「99+」 above 99, like the current admin. */
 export function formatBadgeCount(count: number): string {
   return count > 99 ? '99+' : String(count);
 }

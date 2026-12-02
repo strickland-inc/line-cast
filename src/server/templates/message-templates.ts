@@ -1,4 +1,3 @@
-// 流入リンク・計測リンクの intro と特典に使うテンプレート（message_templates）の管理 API。
 import { messageTemplates } from '@schema';
 import { asc, db, eq } from 'void/db';
 import { z } from 'zod';
@@ -44,7 +43,6 @@ function checkFlexJson(type: string, content: string): void {
   }
 }
 
-/** 名前の順 */
 export async function listMessageTemplates(): Promise<MessageTemplateRow[]> {
   return db.select().from(messageTemplates).orderBy(asc(messageTemplates.name));
 }
@@ -72,7 +70,6 @@ export async function createMessageTemplate(body: Body): Promise<MessageTemplate
   return row!;
 }
 
-/** 送った項目だけ変える。更新のあとの型が flex なら、本文を JSON として確かめる */
 export async function updateMessageTemplate(id: string, body: Body): Promise<MessageTemplateRow> {
   const messageType = str(body.messageType);
   if (messageType) checkType(messageType);
@@ -90,7 +87,6 @@ export async function updateMessageTemplate(id: string, body: Body): Promise<Mes
   return row;
 }
 
-/** 削除。無ければ 404。参照（entry_routes、tracked_links）は FK の ON DELETE SET NULL */
 export async function deleteMessageTemplate(id: string): Promise<void> {
   const result = await db.delete(messageTemplates).where(eq(messageTemplates.id, id)).run();
   if ((result.meta?.changes ?? 0) === 0) throw new ApiError(404, 'Not found');

@@ -1,4 +1,3 @@
-// /admin/conversions: 認証、選択中のアカウントでの集計、作成と削除の入力の誤り、画面の主要な表示。
 import { conversionEvents, conversionPoints } from '@schema';
 import { describe, expect, it } from 'vite-plus/test';
 import { eq } from 'void/db';
@@ -42,7 +41,6 @@ describe('loader', () => {
     expect(one.props.accountName).toBe('本店');
     const two = await callPage<Props>(loader, { accountId: a2.id });
     expect(two.props.report.find((r) => r.conversionPointId === 'cp-buy')).toMatchObject({ totalCount: 1, totalValue: 3000 });
-    // CV が0件のポイントも0で出す
     expect(two.props.report.find((r) => r.conversionPointId === 'cp-form')).toMatchObject({ totalCount: 0, totalValue: 0 });
   });
 

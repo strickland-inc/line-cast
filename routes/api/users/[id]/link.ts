@@ -1,4 +1,3 @@
-// POST /api/users/:id/link（owner・admin）。友だちをユーザーに結ぶ
 import { defineHandler } from 'void';
 import { requireRole } from '../../../../src/server/auth';
 import { ok } from '../../../../src/server/http';

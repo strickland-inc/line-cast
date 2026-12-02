@@ -1,6 +1,3 @@
-// /admin/emergency のサーバー側。誤配信や BAN の兆候があるときに、自動で送る仕組みをまとめて止める。
-// page action から src/server/platform/emergency.ts の emergencyStop を呼び、種類ごとの止めた数と失敗をそのまま画面へ返す。
-// 見るのは全員、実行は owner と admin。対象は全アカウント（既定）か、選択中のアカウントだけ。
 import { defineHandler, defineHead, type InferProps } from 'void';
 import { z } from 'zod';
 import { readSelectedAccount } from '../../../src/server/admin-shell';

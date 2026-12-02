@@ -1,5 +1,3 @@
-// 友だち1人の詳細。友だち管理の詳細画面（/admin/friends/:id）と、個別チャットの右の欄で使う。
-// 中身は loadFriendPanel()（src/server/crm/admin-views.ts）の戻り値。LINE を呼ぶリッチメニューは、求められたときだけ出す。
 import { Suspense, use, useId, useState, type ReactNode } from 'react';
 import type { Href } from 'void/routes';
 import type { FriendPanel } from '../../server/crm/admin-views';
@@ -17,16 +15,11 @@ export type RichMenuState = { ok: true; id: string | null; name: string | null; 
 export interface FriendDetailPanelProps {
   panel: FriendPanel;
   allTags: TagOption[];
-  /** Page path whose actions handle tag changes (`addTag`, `removeTag`) and, when `notesEditable`, `saveNotes`. */
   actionPath: string;
-  /** Heading level of the section titles (2 on its own page, 3 in a side panel under an h2). */
   headingLevel?: 2 | 3;
   notesEditable?: boolean;
-  /** Rich menu being read from LINE (a deferred prop), or null when not requested yet. */
   richMenu: Promise<RichMenuState> | null;
-  /** Link that asks the page to read the rich menu from LINE. */
   richMenuHref: string;
-  /** Extra actions under the profile (e.g. 「チャットを開く」). */
   profileActions?: ReactNode;
 }
 

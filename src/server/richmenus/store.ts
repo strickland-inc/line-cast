@@ -1,6 +1,3 @@
-// rich_menu_groups・rich_menu_pages・rich_menu_areas の読み書き。
-// 1 グループ = タブ切替のメニュー 1 組、1 ページ = LINE のリッチメニュー 1 個、1 領域 = ページ内のタップ範囲。
-// alias は `lhx-<グループ ID の先頭 8 字>-<orderIndex>` と決まった名前にし、公開し直しても同じ名前を使う。
 import { richMenuAreas, richMenuGroups, richMenuPages } from '@schema';
 import { and, asc, db, desc, eq, inArray, isNull, lt, ne, or, sql } from 'void/db';
 import { jstNow, toJstString } from '../time';
@@ -18,18 +15,11 @@ export interface GroupWithPages extends GroupRow {
   pages: PageWithAreas[];
 }
 
-/**
- * 公開のロックの期限。公開の途中で Worker が落ちても 409 を返し続けないよう、
- * 10 分より古い publishing_at は、落ちた公開の残りとして取り直せる。
- * 1 回の公開はページ数ぶんの LINE 呼び出し（数秒）なので、10 分あれば動いている公開を奪わない。
- */
 export const PUBLISH_LOCK_TTL_MS = 10 * 60_000;
 
 export function buildAliasId(groupId: string, orderIndex: number): string {
   return `lhx-${groupId.slice(0, 8)}-${orderIndex}`;
 }
-
-// ─── 応答の形 ────────────────────────────────────────────────────────────────
 
 export function serializeGroup(row: GroupRow) {
   return {
@@ -72,8 +62,6 @@ export function serializeGroupWithPages(row: GroupWithPages) {
   };
 }
 
-// ─── 読む ────────────────────────────────────────────────────────────────────
-
 export async function getGroup(id: string): Promise<GroupRow | null> {
   const [row] = await db.select().from(richMenuGroups).where(eq(richMenuGroups.id, id)).limit(1);
   return row ?? null;
@@ -88,7 +76,6 @@ export async function getGroupWithPages(id: string): Promise<GroupWithPages | nu
     .where(eq(richMenuPages.groupId, id))
     .orderBy(asc(richMenuPages.orderIndex));
   if (pages.length === 0) return { ...group, pages: [] };
-  // 領域は入れた順に返す（UUID の順だと、保存のたびに順が入れ替わる）
   const areas = await db
     .select()
     .from(richMenuAreas)
@@ -108,7 +95,6 @@ export async function getGroupWithPages(id: string): Promise<GroupWithPages | nu
   return { ...group, pages: pages.map((page) => ({ ...page, areas: byPage.get(page.id) ?? [] })) };
 }
 
-/** アカウントのグループを更新の新しい順に。サムネイルは既定ページ（無ければ先頭ページ）の画像 */
 export async function listGroups(accountId: string) {
   const groups = await db
     .select()
@@ -142,7 +128,6 @@ export async function pageBelongsToGroup(groupId: string, pageId: string): Promi
   return !!row;
 }
 
-/** LINE の richMenuId を管理しているグループ（アカウント内）。無ければ null */
 export async function findManagingGroup(
   accountId: string,
   lineRichMenuId: string,
@@ -156,7 +141,6 @@ export async function findManagingGroup(
   return row ?? null;
 }
 
-/** アカウント内で LINE の ID が付いているページと、そのグループ */
 export async function listManagedLineMenus(accountId: string) {
   return db
     .select({
@@ -170,8 +154,6 @@ export async function listManagedLineMenus(accountId: string) {
     .innerJoin(richMenuGroups, eq(richMenuGroups.id, richMenuPages.groupId))
     .where(and(eq(richMenuGroups.accountId, accountId), sql`${richMenuPages.lineRichmenuId} IS NOT NULL`));
 }
-
-// ─── 書く ────────────────────────────────────────────────────────────────────
 
 interface PageRecord {
   id: string;
@@ -216,15 +198,12 @@ function pageStatements(groupId: string, records: PageRecord[], now: string) {
 }
 
 export interface CreateGroupOptions {
-  /** 取り込みのときに使う。ID を先に決めて画像を R2 に置いてから行を作る */
   groupId?: string;
   pageIds?: string[];
   status?: 'draft' | 'published';
-  /** ページごとの画像と LINE の ID（取り込み用。pages と同じ順） */
   pageExtras?: Array<{ imageR2Key?: string; imageContentType?: string; lineRichmenuId?: string }>;
 }
 
-/** グループを作る。ページの id は入力を信用せず新しくする（別グループの写しの id で主キーが衝突しないように） */
 export async function createGroup(input: CreateGroupInput, options: CreateGroupOptions = {}): Promise<GroupWithPages> {
   const groupId = options.groupId ?? crypto.randomUUID();
   const now = jstNow();
@@ -273,11 +252,6 @@ export async function updateGroupMeta(id: string, patch: GroupMetaPatch): Promis
     .where(eq(richMenuGroups.id, id));
 }
 
-/**
- * ページを全部置き換える。入力の id が今のグループのページと一致すれば、そのページの画像、LINE の ID、
- * created_at を引き継ぐ（タブ切替の targetPageId が PATCH をまたいでも解決できる）。
- * UNIQUE(group_id, order_index) に当たらないよう、一度全ページを消して入れ直す（領域は cascade で消える）。
- */
 export async function replacePages(groupId: string, pages: PageInput[]): Promise<void> {
   const now = jstNow();
   const existing = await db.select().from(richMenuPages).where(eq(richMenuPages.groupId, groupId));
@@ -328,11 +302,6 @@ export async function setPageRichMenuId(pageId: string, lineRichmenuId: string):
     .where(eq(richMenuPages.id, pageId));
 }
 
-/**
- * 公開のロックを取る。空いているか、期限（PUBLISH_LOCK_TTL_MS）を過ぎたロックなら取れる。
- * 条件付き UPDATE なので、同時に2つ来ても片方だけが取れる。
- * publishing_at は jstNow() の形（固定長）で書くので、文字列の大小で古さを比べられる。
- */
 export async function acquirePublishLock(groupId: string, now = new Date()): Promise<boolean> {
   const staleBefore = toJstString(new Date(now.getTime() - PUBLISH_LOCK_TTL_MS));
   const locked = await db
@@ -348,7 +317,6 @@ export async function acquirePublishLock(groupId: string, now = new Date()): Pro
   return locked.length > 0;
 }
 
-/** ロックが効いているか（期限内か） */
 export function isPublishLockHeld(publishingAt: string | null, now = new Date()): boolean {
   if (!publishingAt) return false;
   return publishingAt >= toJstString(new Date(now.getTime() - PUBLISH_LOCK_TTL_MS));
@@ -365,7 +333,6 @@ export async function markGroupPublished(groupId: string): Promise<void> {
     .where(eq(richMenuGroups.id, groupId));
 }
 
-/** 公開を解いた後。全ページの LINE の ID を消し、下書きに戻す（全体の既定も外れた前提） */
 export async function markGroupUnpublished(groupId: string): Promise<void> {
   const now = jstNow();
   await db.batch([
@@ -377,7 +344,6 @@ export async function markGroupUnpublished(groupId: string): Promise<void> {
   ]);
 }
 
-/** このグループだけを、アカウントの「全員の既定」にする */
 export async function markGroupDefaultForAll(groupId: string, accountId: string): Promise<void> {
   const now = jstNow();
   await db.batch([

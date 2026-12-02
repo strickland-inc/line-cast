@@ -1,4 +1,3 @@
-// 友だちの読み書き。
 import { friends } from '@schema';
 import { and, db, desc, eq, sql } from 'void/db';
 import { jstNow } from '../time';
@@ -15,10 +14,6 @@ export async function getFriendByLineUserId(lineUserId: string): Promise<FriendR
   return row ?? null;
 }
 
-/**
- * アカウントの行を優先して引き、無ければ line_user_id だけで引く
- * （通知の送信元をずらさないため）。
- */
 export async function getFriendByLineUserIdForAccount(
   lineUserId: string,
   lineAccountId: string | null,
@@ -35,11 +30,9 @@ export async function getFriendByLineUserIdForAccount(
 }
 
 export interface ListFriendsByAccountOptions {
-  /** true なら is_following=1 だけ */
   followingOnly?: boolean;
 }
 
-/** アカウントの友だち（新しい順） */
 export async function listFriendsByAccount(
   lineAccountId: string,
   options: ListFriendsByAccountOptions = {},
@@ -55,26 +48,14 @@ export interface FollowInput {
   displayName?: string | null;
   pictureUrl?: string | null;
   statusMessage?: string | null;
-  /**
-   * webhook の署名が一致したアカウント。あれば follow のたびに `line_account_id` を上書きする
-   * （同じプロバイダーの2アカウントで取り合う原因でもある）
-   */
   lineAccountId?: string | null;
 }
 
 export interface FollowResult {
   friend: FriendRow;
-  /** 行を新しく作った */
   created: boolean;
 }
 
-/**
- * follow を受けたときの作成か更新。
- * - 既存の行: 表示名・画像・ひとことを上書き、`first_followed_at` が空なら `created_at`、
- *   `is_following=0` だった行（または `current_follow_started_at` が空）だけ追従開始を今にする
- * - 新しい行: `first_followed_at`・`current_follow_started_at`・`last_followed_at` を今で入れる
- * - `lineAccountId` があれば `line_account_id` を上書き
- */
 export async function recordFollow(input: FollowInput): Promise<FollowResult> {
   const now = jstNow();
   const existing = await getFriendByLineUserId(input.lineUserId);
@@ -130,13 +111,6 @@ export async function recordFollow(input: FollowInput): Promise<FollowResult> {
   return { friend, created };
 }
 
-/**
- * 追従の状態だけを変える。
- * - false（unfollow）: `is_following=0`、`current_follow_started_at=NULL`、追従中だった行だけ
- *   `last_unfollowed_at` を今にして `unfollow_count+1`
- * - true: 追従していなかった行だけ追従開始と `last_followed_at` を今にする
- * 行が無ければ何もしない。シナリオは止めない（配信のときに completed にする）。
- */
 export async function updateFriendFollowStatus(lineUserId: string, isFollowing: boolean): Promise<void> {
   const now = jstNow();
   if (isFollowing) {
@@ -163,24 +137,16 @@ export async function updateFriendFollowStatus(lineUserId: string, isFollowing: 
      WHERE line_user_id = ${lineUserId}`);
 }
 
-/** unfollow を受けたとき */
 export async function recordUnfollow(lineUserId: string): Promise<void> {
   await updateFriendFollowStatus(lineUserId, false);
 }
 
 export interface WebhookUserInput {
   lineUserId: string;
-  /** webhook の署名が一致したアカウント */
   lineAccountId: string | null;
-  /** 行が無いときだけ呼ぶ。失敗したら null を返す（行は LINE の userId だけで作る） */
   fetchProfile: () => Promise<{ displayName?: string; pictureUrl?: string; statusMessage?: string } | null>;
 }
 
-/**
- * message・postback を受けたときに友だちの行を用意する。
- * 行が無ければプロフィールを取って作る。アカウントが分かり行の値と違えば
- * `line_account_id` と `is_following=1` を上書きする。
- */
 export async function ensureFriendForWebhookUser(input: WebhookUserInput): Promise<FriendRow> {
   let friend = await getFriendByLineUserId(input.lineUserId);
   if (!friend) {
@@ -208,14 +174,12 @@ export async function ensureFriendForWebhookUser(input: WebhookUserInput): Promi
   return friend;
 }
 
-/** `first_tracked_link_id` が空のときだけ入れる（入った値は書き換えない） */
 export async function setFriendFirstTrackedLinkIfNull(friendId: string, trackedLinkId: string): Promise<void> {
   await db.run(sql`
     UPDATE friends SET first_tracked_link_id = ${trackedLinkId}, updated_at = ${jstNow()}
      WHERE id = ${friendId} AND first_tracked_link_id IS NULL`);
 }
 
-/** API の応答の形（line-harness-oss と同じ。既存のクライアントが読む） */
 export function serializeFriend(row: FriendRow) {
   return {
     id: row.id,
@@ -233,7 +197,6 @@ export function serializeFriend(row: FriendRow) {
   };
 }
 
-/** `friends.metadata` の文字列を読む。空・不正・オブジェクト以外は `{}` */
 export function parseMetadata(raw: string | null | undefined): Record<string, unknown> {
   if (!raw) return {};
   try {

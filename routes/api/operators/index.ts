@@ -1,4 +1,3 @@
-// GET /api/operators（一覧、新しい順）、POST /api/operators（作成）
 import { defineHandler } from 'void';
 import { createOperator, createOperatorBody, listOperators, serializeOperator } from '../../../src/server/chats';
 import { ok } from '../../../src/server/http';

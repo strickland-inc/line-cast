@@ -1,6 +1,3 @@
-// LIFF から呼ぶフォームのルートの本人確認。
-// `Authorization: Bearer <LINE の ID トークン>` を、env の LINE_LOGIN_CHANNEL_ID と各アカウントの
-// login_channel_id（is_active を見ない、重複は除く）で順に LINE に照会する。body のユーザー ID は受けない。
 import { lineAccounts } from '@schema';
 import { db, isNotNull } from 'void/db';
 import { env } from 'void/env';
@@ -14,7 +11,6 @@ export async function loginChannelCandidates(): Promise<string[]> {
   return candidates;
 }
 
-/** 呼び出した人の LINE のユーザー ID。トークンが無いか、どのチャネルでも通らなければ null */
 export async function verifyCallerLineUserId(authorization: string | undefined | null): Promise<string | null> {
   if (!authorization || !authorization.startsWith('Bearer ')) return null;
   const idToken = authorization.slice('Bearer '.length).trim();

@@ -1,5 +1,3 @@
-// `?page=salon-book` の偽の API。応答は本物と同じく {success} で包まない素の JSON（src/server/booking/salon-liff.ts）。
-// 印: `empty` 一覧と枠が空、`nohours` 受付時間が未設定、`calendar` カレンダー同期の失敗、`conflict` 送信が 409。
 import type { MockRoute } from "../types";
 
 const MENUS = [
@@ -75,7 +73,6 @@ function jstDate(offsetDays: number): string {
   return new Date(Date.now() + JST_OFFSET_MS + offsetDays * DAY_MS).toISOString().slice(0, 10);
 }
 
-/** 今日から 14 日。3 日目と 8 日目は空きなし、今日は午後だけ */
 function slots(): Array<{ date: string; start: string; end: string }> {
   const out: Array<{ date: string; start: string; end: string }> = [];
   for (let i = 0; i < 14; i += 1) {

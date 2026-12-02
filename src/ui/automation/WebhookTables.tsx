@@ -1,5 +1,3 @@
-// 受信と送信の Webhook の表。シークレットは「設定済み / 未設定」だけを出し、値は出さない。
-// 状態の Switch は、シークレット未設定や URL が https でない行を有効にできない（理由を文で添える）。
 import { Button } from '../Button';
 import { DataTable, type DataTableColumn } from '../DataTable';
 import { StatusBadge } from '../feedback';
@@ -11,7 +9,6 @@ import { CopyButton } from './CopyButton';
 export type WebhookKind = 'incoming' | 'outgoing';
 
 export interface WebhookRowActions<Row> {
-  /** 動いている操作の印（`<操作>:<id>`）。同じ行のボタンを止める */
   pending: string | null;
   onToggle: (row: Row, next: boolean) => void;
   onSecret: (row: Row) => void;
@@ -40,7 +37,6 @@ function StateCell({
 }: {
   name: string;
   checked: boolean;
-  /** 有効にできない理由。あれば、無効の行で Switch を止めて文を出す */
   blockedReason: string | null;
   disabled: boolean;
   onChange: (next: boolean) => void;

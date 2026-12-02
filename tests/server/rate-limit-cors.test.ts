@@ -20,7 +20,6 @@ describe('レート制限', () => {
     expect(over.status).toBe(429);
     expect(over.json()).toEqual(TOO_MANY);
     expect(Number(over.headers.get('retry-after'))).toBeGreaterThanOrEqual(1);
-    // 別の IP は別に数える
     expect((await call('GET', '/api/health', { headers: { 'cf-connecting-ip': '198.51.100.2' } })).status).toBe(200);
   });
 
@@ -29,7 +28,6 @@ describe('レート制限', () => {
     const first = await call('GET', '/api/auth/session', { bearer: staff.apiKey });
     expect(first.headers.get('x-ratelimit-remaining')).toBe('999');
     const second = await call('GET', '/api/auth/session', { cookies: { lh_admin_session: staff.apiKey } });
-    // cookie と Bearer は同じ鍵（先頭 16 文字）で数える
     expect(second.headers.get('x-ratelimit-remaining')).toBe('998');
   });
 

@@ -1,5 +1,3 @@
-// GET /webinar-assets/:token/:slug/*（公開。URL の HMAC トークンを確かめて R2 の HLS を返す）。
-// /api の外なので認証の門は通らない。トークンの鍵は env LINE_CHANNEL_SECRET
 import { defineHandler } from 'void';
 import { env } from 'void/env';
 import { nowEpoch, serveWebinarAsset } from '../../../../src/server/webinars';

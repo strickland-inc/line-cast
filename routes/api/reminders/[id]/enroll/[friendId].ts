@@ -1,4 +1,3 @@
-// POST /api/reminders/:id/enroll/:friendId（基準日つきで登録。配信は cron。友だち1人の登録なので全員）
 import { defineHandler } from 'void';
 import { ok } from '../../../../../src/server/http';
 import { enrollFriendInReminder, readJsonObject } from '../../../../../src/server/reminders';

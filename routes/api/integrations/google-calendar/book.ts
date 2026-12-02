@@ -1,4 +1,3 @@
-// POST /api/integrations/google-calendar/book（旧来の予約。重なりの検査と Idempotency-Key は無い）
 import { defineHandler } from 'void';
 import { createLegacyBooking, readJsonObject, serializeBooking } from '../../../../src/server/calendar';
 import { fail, ok } from '../../../../src/server/http';

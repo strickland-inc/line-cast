@@ -1,4 +1,3 @@
-// POST /api/integrations/google-calendar/connect（旧来の接続の登録）。トークンは暗号化して保存する
 import { defineHandler } from 'void';
 import { createConnection, readJsonObject, TokenEncryptionUnavailableError } from '../../../../src/server/calendar';
 import { fail, ok } from '../../../../src/server/http';

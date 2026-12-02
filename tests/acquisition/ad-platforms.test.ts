@@ -118,7 +118,6 @@ describe('POST /api/ad-platforms/test', () => {
     const sent = JSON.parse(calls[0]!.body);
     expect(sent.access_token).toBe(META_CONFIG.access_token);
     expect(sent.test_event_code).toBe('TEST1');
-    // fbc の時刻はクリックの時刻（ref_tracking.created_at）
     expect(sent.data[0].user_data.fbc).toBe(`fb.1.${Date.parse('2026-11-20T03:00:00Z')}.FB123`);
     expect(sent.data[0].event_id).toEqual(expect.any(String));
     const logs = await testDb().select().from(adConversionLogs);

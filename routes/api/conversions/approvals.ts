@@ -1,4 +1,3 @@
-// GET /api/conversions/approvals（status 既定 pending、limit 1〜500 既定 200）
 import { defineHandler } from 'void';
 import { getConversionApprovalQueue, type ApprovalStatus } from '../../../src/server/affiliates';
 import { fail, ok, readLimitOffset } from '../../../src/server/http';

@@ -1,5 +1,3 @@
-// フォームと回答の読み書き、API の応答の形。
-// 時刻は jstNow() で書く（列の DEFAULT は datetime('now') だが、常に値を渡して JST にそろえる）。
 import { formOpens, formSubmissions, forms, webinarCtas } from '@schema';
 import { db, eq, sql } from 'void/db';
 import { resolveDefaultLineAccount } from '../line/accounts';
@@ -37,17 +35,14 @@ export function parseFormFields(row: Pick<FormRow, 'fields'>): unknown[] {
   return Array.isArray(value) ? value : [];
 }
 
-/** 公開 URL（LIFF）。LIFF ID が無いテナントでは null（ホスト直下の URL は liff.init が終わらず動かない） */
 export function formPublicUrl(liffId: string | null | undefined, formId: string): string | null {
   return liffId ? `https://liff.line.me/${liffId}?page=form&id=${formId}` : null;
 }
 
-/** 有効なアカウントがちょうど1つならその LIFF ID */
 export async function defaultLiffId(): Promise<string | null> {
   return (await resolveDefaultLineAccount())?.liffId ?? null;
 }
 
-/** 管理用の全項目 */
 export function serializeForm(
   row: FormRow,
   extra: { lastSubmittedAt?: string | null; usedByAccounts?: FormUsedByAccount[]; liffId?: string | null } = {},
@@ -78,7 +73,6 @@ export function serializeForm(
   };
 }
 
-/** LIFF に渡す外部 webhook の情報。保存した URL のパス・クエリ・ヘッダは出さず、origin だけ返す */
 function publicWebhookConfig(row: FormRow) {
   if (!row.onSubmitWebhookUrl) return { hasSubmitWebhook: false, webhookOrigin: null, webhookGateId: null };
   try {
@@ -98,7 +92,6 @@ function publicWebhookConfig(row: FormRow) {
   }
 }
 
-/** LIFF 用の公開形。非アクティブでも返す（送信のときに 400） */
 export function serializePublicForm(row: FormRow, consultationWebinarSlug: string | null) {
   return {
     id: row.id,
@@ -124,8 +117,6 @@ export function serializeSubmission(row: FormSubmissionRow, friendName: string |
   };
 }
 
-// ─── フォーム ─────────────────────────────────────────────────────────────────
-
 export async function getFormById(id: string): Promise<FormRow | null> {
   const [row] = await db.select().from(forms).where(eq(forms.id, id)).limit(1);
   return row ?? null;
@@ -137,7 +128,6 @@ interface FormWithStatsRow {
   used_by_accounts_json: string | null;
 }
 
-/** 一覧（最後の回答が新しい順、回答の無いものは後ろ）。回答のあったアカウントを display_order の順に付ける */
 export async function listFormsWithStats() {
   const stats = await db.all<FormWithStatsRow>(sql`
     SELECT f.id,
@@ -204,7 +194,6 @@ export async function createForm(input: FormInput & { name: string }): Promise<F
     onSubmitWebhookUrl: input.onSubmitWebhookUrl ?? null,
     onSubmitWebhookHeaders: input.onSubmitWebhookHeaders ?? null,
     onSubmitWebhookFailMessage: input.onSubmitWebhookFailMessage ?? null,
-    // 省略は保存する
     saveToMetadata: input.saveToMetadata !== false ? 1 : 0,
     isActive: 1,
     submitCount: 0,
@@ -217,7 +206,6 @@ export async function createForm(input: FormInput & { name: string }): Promise<F
   return (await getFormById(id))!;
 }
 
-/** 送られた項目だけを変える。無ければ null */
 export async function updateForm(id: string, input: FormInput): Promise<FormRow | null> {
   const existing = await getFormById(id);
   if (!existing) return null;
@@ -241,10 +229,6 @@ export async function updateForm(id: string, input: FormInput): Promise<FormRow 
   return getFormById(id);
 }
 
-/**
- * フォームを消す。参照しているウェビナーの CTA も同時に消す（宙吊りのカードを残さない）。
- * 回答は form_submissions の FK（ON DELETE CASCADE）に従う。form_opens は残る
- */
 export async function deleteForm(id: string): Promise<void> {
   await db.batch([
     db.delete(webinarCtas).where(eq(webinarCtas.formId, id)),
@@ -252,7 +236,6 @@ export async function deleteForm(id: string): Promise<void> {
   ]);
 }
 
-/** 進行中のウェビナーの個別相談の導線に入っているフォームなら、そのウェビナーの slug */
 export async function consultationWebinarSlugForForm(formId: string): Promise<string | null> {
   const row = await db.get<{ slug: string }>(sql`
     SELECT w.slug
@@ -266,9 +249,6 @@ export async function consultationWebinarSlugForForm(formId: string): Promise<st
   return row?.slug ?? null;
 }
 
-// ─── 回答と開封 ───────────────────────────────────────────────────────────────
-
-/** 回答一覧（新しい順、友だちの表示名つき。ページングなし） */
 export async function listFormSubmissions(formId: string) {
   const rows = await db.all<{
     id: string;
@@ -288,7 +268,6 @@ export async function listFormSubmissions(formId: string) {
   );
 }
 
-/** 回答を保存し、forms.submit_count を 1 増やす */
 export async function createFormSubmission(input: {
   formId: string;
   friendId: string | null;

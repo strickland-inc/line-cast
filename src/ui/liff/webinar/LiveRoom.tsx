@@ -1,4 +1,3 @@
-// ライブ・見逃し再生・プレビューの視聴画面。動画を上に置いたまま、コメントと CTA を下に流す。
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Button, Notification, StatusBadge, TextField, VisuallyHidden } from '../../index';
 import type { LiffPageContext } from '../session';
@@ -28,7 +27,6 @@ export interface LiveRoomProps {
   slug: string;
   state: LiveState;
   preview: boolean;
-  /** この state を受け取った時刻（performance.now()）。期待位置の起点 */
   receivedAt: number;
 }
 
@@ -81,7 +79,6 @@ export function LiveRoom({ ctx, slug, state, preview, receivedAt }: LiveRoomProp
     [ctx, slug, preview, state.sessionStartAt],
   );
 
-  // 1 秒ごと: 終了判定、ドリフト補正、台本のコメントと CTA カードの流し込み
   useEffect(() => {
     const timer = setInterval(() => {
       const video = videoRef.current;
@@ -109,17 +106,14 @@ export function LiveRoom({ ctx, slug, state, preview, receivedAt }: LiveRoomProp
         track('cta_impression', card);
         setActiveCta(card);
         setAnnounce(`案内が届きました：${card.title}`);
-        // autoOpen: カードが出ると同時にフォームを開く
         if (card.autoOpen && card.kind === 'form') openCtaRef.current(card);
       }
       if (feed.items.length > 0) setChat((prev) => appendChat(prev, feed.items));
-      // cta_json の下部ボタンは、CTA カードを持たないウェビナーだけが使う
       if ((state.ctas ?? []).length === 0 && state.cta && position >= state.cta.showAtSeconds) setLegacyCtaVisible(true);
     }, 1000);
     return () => clearInterval(timer);
   }, [state, preview, replay, ownsVideoClock, getPosition, track]);
 
-  // ハートビート。配信が終わったら止める。プレビューは送らない（分析を汚さない）
   useEffect(() => {
     if (ended || preview) return;
     const timer = setInterval(() => {
@@ -142,7 +136,6 @@ export function LiveRoom({ ctx, slug, state, preview, receivedAt }: LiveRoomProp
     api
       .fetchForm(formId)
       .then((def) => {
-        // 閉じられた・別のカードに替わったあとの遅れた応答で上書きしない
         setSheet((prev) => (prev && prev.phase === 'loading' && prev.cta.id === card.id ? { cta: card, phase: 'form', def } : prev));
       })
       .catch(() => {

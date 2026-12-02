@@ -1,8 +1,3 @@
-// /admin/affiliates。アフィリエイター・案件・成果承認の3つのタブ。
-// - アフィリエイターの編集と削除、リファラルリンクの削除、案件の削除ができる
-// - 成果の承認・却下は owner・admin だけ（ボタンも出さない）
-// - タブ・展開・ジャーニーのカーソル・友だち検索は URL の query に置き、loader がそのタブに要るものだけ読む
-// - アフィリエイター・案件・成果はアカウントに属さないので、全アカウント分を出す（見出しの説明でそう示す）
 import { defineHandler, defineHead, type InferProps } from 'void';
 import type { Href } from 'void/routes';
 import { z } from 'zod';
@@ -43,9 +38,7 @@ export const AFFILIATE_TABS = ['affiliates', 'offers', 'approvals'] as const;
 export type AffiliateTab = (typeof AFFILIATE_TABS)[number];
 const APPROVAL_STATUSES: readonly ApprovalStatus[] = ['pending', 'approved', 'rejected'];
 
-/** ジャーニーの1ページの件数 */
 export const JOURNEY_PAGE_SIZE = 30;
-/** 成果承認の上限（ページ送りなし） */
 export const APPROVAL_LIMIT = 200;
 
 type Report = NonNullable<Awaited<ReturnType<typeof getAffiliateReportV2>>>;
@@ -58,7 +51,6 @@ export interface AffiliateDetail {
   report: Report;
   links: AffiliateLinkView[];
   journeys: Journeys;
-  /** このページを読んだカーソル（無ければ先頭から） */
   cursor: { beforeAt: string; beforeId: string } | null;
 }
 
@@ -136,11 +128,8 @@ export const loader = defineHandler(async (c) => {
   return { tab, status, openId, friendSearch, canManage, loadFailed, ...data };
 });
 
-// ─── 入力の検査 ──────────────────────────────────────
-
 const id = (label: string) => z.string({ error: `${label}が指定されていません` }).min(1, { error: `${label}が指定されていません` });
 
-/** 空なら undefined。数でなければ、または負なら message */
 function nonNegative(message: string, integer: boolean) {
   return z
     .union([z.number(), z.string()])
@@ -201,7 +190,6 @@ const affiliateMessages = {
   'この友だちは既にアフィリエイターです': 'この友だちは既にアフィリエイターです。',
 };
 
-// 成果の承認・却下だけ owner・admin。ほかは全員
 export const actions = {
   createAffiliate: defineHandler(
     pageGuard(),

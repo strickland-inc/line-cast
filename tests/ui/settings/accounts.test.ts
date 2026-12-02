@@ -1,11 +1,9 @@
-// /admin/accounts の loader と action（認証、役割、入力の誤り、各操作）。
 import { sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vite-plus/test';
 import * as accountsPage from '../../../pages/admin/accounts/index.server';
 import { createFriend, createLineAccount, createStaff, lineApi, testDb } from '../../helpers';
 import { callPage, loadProps } from '../booking/page-app';
 
-// Void の action は値を返さないと 204 になる。shared に置いた結果を読むため、成功の 204 だけ値なしに戻す
 type Handler = (c: unknown) => unknown;
 const page = {
   loader: accountsPage.loader as Handler,

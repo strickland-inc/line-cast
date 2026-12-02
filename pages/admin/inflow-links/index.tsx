@@ -1,4 +1,3 @@
-// /admin/inflow-links。リファラルリンク（流入経路 URL）の一覧、作成・編集・登録・削除、ref ごとの友だち。
 import '../../../src/styles/pages/analytics.css';
 import { Link, useRouter } from '@void/react';
 import { useState } from 'react';

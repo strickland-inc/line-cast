@@ -9,7 +9,6 @@ type State = Omit<FollowerImportState, 'lockToken' | 'lockUntil'>;
 
 const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
 
-/** 止めずに回す上限。1段で LINE の 1ページ（最大1,000人）を読むので、200段で20万人まで */
 const MAX_STEPS = 200;
 
 function progressText(state: State): string {
@@ -22,11 +21,6 @@ function progressText(state: State): string {
   return `友だちID ${state.received}件を確認済み・プロフィール ${state.profilesProcessed}件を処理済み`;
 }
 
-/**
- * 既存友だちのワンタイム移行。LINE の followers/ids で友だちを取り込み、プロフィールを埋める。
- * 進めるのは画面（cron では進まない）。completed になるまで step の action を繰り返し呼び、busy なら1秒待つ。
- * 進み具合は live region で読み上げる。
- */
 export function FollowerImport({ accountId, accountName, initial }: { accountId: string; accountName: string; initial: State }) {
   const router = useRouter();
   const [state, setState] = useState<State>(initial);

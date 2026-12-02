@@ -1,14 +1,8 @@
-// テキスト以外の受信メッセージを messages_log の content にする。
-// - ラベル（`[スタンプ]`・`[画像]` など）が基本
-// - スタンプは表示用の JSON（line-harness-oss と同じ形。管理画面の履歴が読む）
-// - 画像は LINE の Content API から取り、R2 の IMAGES に置いて `{ originalContentUrl, previewImageUrl }` の JSON。
-//   失敗したらラベルのまま
 import type { LineClient } from '../line/client';
 import type { EventMessage } from '../line/types';
 
 export const STICKER_FALLBACK = '[スタンプ]';
 
-/** 受け取ったメッセージのうち、ここで読む項目（LINE は将来の型も送るので緩く持つ） */
 export type IncomingNonText = Exclude<EventMessage, { type: 'text' }> | { type: string; id: string; [key: string]: unknown };
 
 export function nonTextLabel(message: IncomingNonText): string {
@@ -41,7 +35,6 @@ export function lineStickerUrl(stickerId: string): string {
   return `https://stickershop.line-scdn.net/stickershop/v1/sticker/${encodeURIComponent(stickerId)}/iPhone/sticker@2x.png`;
 }
 
-/** スタンプの表示用の JSON。stickerId が無ければ null */
 export function stickerContent(message: Record<string, unknown>) {
   const stickerId = optionalString(message.stickerId ?? message.sticker_id);
   if (!stickerId) return null;
@@ -65,7 +58,6 @@ const IMAGE_EXTENSIONS: Record<string, string> = {
   'image/webp': 'webp',
 };
 
-/** R2 の IMAGES のうち、使う範囲 */
 export interface ImageBucket {
   put(key: string, value: ArrayBuffer, options?: { httpMetadata?: { contentType?: string } }): Promise<unknown>;
 }
@@ -73,14 +65,11 @@ export interface ImageBucket {
 export interface StoreIncomingImageInput {
   client: LineClient;
   bucket: ImageBucket;
-  /** `/images/<key>` の土台（末尾の `/` は外す） */
   workerUrl: string;
-  /** キーに入れるアカウント。分からなければ `unknown` */
   accountId: string | null;
   messageId: string;
 }
 
-/** 画像を R2 に置き、参照の URL を返す。どこかで失敗したら null（呼び出し側はラベルを使う） */
 export async function storeIncomingImage(
   input: StoreIncomingImageInput,
 ): Promise<{ originalContentUrl: string; previewImageUrl: string } | null> {
@@ -93,7 +82,6 @@ export async function storeIncomingImage(
       console.error('[webhook] incoming image has an unsupported content-type', contentType);
       return null;
     }
-    // キーに `/` などを入れない（/images/:key は `/` を含む key を拒む）
     const account = (input.accountId ?? 'unknown').replace(/[^a-zA-Z0-9-]/g, '_');
     const message = input.messageId.replace(/[^a-zA-Z0-9-]/g, '_');
     const key = `incoming-${account}-${message}.${ext}`;

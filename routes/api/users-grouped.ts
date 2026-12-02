@@ -1,4 +1,3 @@
-// GET /api/users-grouped（owner・admin）。アカウントをまたいで同一人物をまとめた一覧
 import { defineHandler } from 'void';
 import { requireRole } from '../../src/server/auth';
 import { ok } from '../../src/server/http';

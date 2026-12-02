@@ -1,23 +1,4 @@
-/*
- * LINE CAST design tokens.
- *
- * Every value below comes from the Digital Agency Design System (DADS), except
- * the LINE green ramp (`--color-primitive-line-green-*`), which is the key color
- * so the admin looks like LINE. Screens and components use only the semantic
- * `--lc-*` tokens at the bottom; the primitives are kept so the semantic layer
- * can be traced back.
- *
- * Do not write raw colors, sizes or radii in other CSS files. Add a semantic
- * token here (mapped to a DADS primitive) and use it.
- */
-
 :root {
-  /*
-   * Color primitives and neutrals.
-   * Source: @digital-go-jp/design-tokens v2.1.0 (Figma 2.0.4-2.18.1),
-   * https://github.com/digital-go-jp/design-tokens/blob/develop/examples/tokens.css
-   * (commit a96c667). Values copied verbatim.
-   */
   --color-primitive-blue-50: #e8f1fe;
   --color-primitive-blue-100: #d9e6ff;
   --color-primitive-blue-200: #c5d7fb;
@@ -71,13 +52,6 @@
   --color-primitive-green-1100: #08351f;
   --color-primitive-green-1200: #032213;
 
-  /*
-   * LINE green. 500 is the LINE brand green (#06C755). 500-700 are surfaces
-   * and carry gray-900 text (white text on #06C755 is only 2.26:1). 800-1000
-   * are for green text and lines on white and the light steps (800 on white
-   * 5.99:1, on 100 5.05:1). 700 is the darkest step that still takes gray-900
-   * text (4.73:1) and the lightest that works as a line on white (3.68:1).
-   */
   --color-primitive-line-green-50: #eaf9f0;
   --color-primitive-line-green-100: #d4f3e0;
   --color-primitive-line-green-200: #a9e7c1;
@@ -193,10 +167,6 @@
   --color-neutral-opacity-gray-800: rgba(0, 0, 0, 0.8);
   --color-neutral-opacity-gray-900: rgba(0, 0, 0, 0.9);
 
-  /*
-   * Semantic colors. Source: same file as above (`--color-semantic-*`).
-   * The key color is not the DADS Blue ramp but the LINE green ramp above.
-   */
   --color-semantic-success-1: var(--color-primitive-green-600);
   --color-semantic-success-2: var(--color-primitive-green-800);
   --color-semantic-error-1: var(--color-primitive-red-800);
@@ -206,13 +176,6 @@
   --color-semantic-warning-orange-1: var(--color-primitive-orange-600);
   --color-semantic-warning-orange-2: var(--color-primitive-orange-800);
 
-  /*
-   * Typography primitives.
-   * Source: https://github.com/digital-go-jp/design-tokens/blob/develop/examples/tokens.css
-   * (`--font-*`, `--line-height-*`). Letter spacing per text style is from
-   * https://github.com/digital-go-jp/design-system-example-components-html/blob/main/src/global.css
-   * (`.dads-u-std-*`, `.dads-u-dns-*`, commit bd70c65).
-   */
   --font-weight-400: 400;
   --font-weight-700: 700;
   --font-family-sans: 'Noto Sans JP', sans-serif;
@@ -241,11 +204,6 @@
   --line-height-170: 1.7;
   --line-height-175: 1.75;
 
-  /*
-   * Corner radius and elevation.
-   * Source: https://github.com/digital-go-jp/design-tokens/blob/develop/examples/tokens.css
-   * (`--border-radius-*`, `--elevation-*`).
-   */
   --border-radius-4: 0.25rem;
   --border-radius-6: 0.375rem;
   --border-radius-8: 0.5rem;
@@ -263,27 +221,11 @@
   --elevation-7: 0 12px 36px 7px rgba(0, 0, 0, 0.1), 0 3px 14px 0 rgba(0, 0, 0, 0.3);
   --elevation-8: 0 14px 40px 7px rgba(0, 0, 0, 0.1), 0 3px 16px 0 rgba(0, 0, 0, 0.3);
 
-  /* ------------------------------------------------------------------ */
-  /* Semantic tokens for LINE CAST. Use these in components and screens. */
-  /* ------------------------------------------------------------------ */
-
-  /*
-   * Text, surface and border roles.
-   * Source: the roles each DADS component uses for the same job, in
-   * https://github.com/digital-go-jp/design-system-example-components-html/tree/main/src/components
-   * (input-text.css: body gray-800, field border gray-600, hover black,
-   * disabled gray-300/50/420; form-control-label.css: support text gray-600;
-   * table.css: header gray-100, borders gray-420/500, header bottom black;
-   * menu-list.css: current key-100 + key-1000, here LINE green 100 + 800).
-   * Contrast rules (text 4.5:1, borders and non-text 3:1) are from
-   * https://design.digital.go.jp/dads/foundations/color/
-   */
   --lc-color-text: var(--color-neutral-solid-gray-800);
   --lc-color-text-strong: var(--color-neutral-solid-gray-900);
   --lc-color-text-muted: var(--color-neutral-solid-gray-600);
   --lc-color-text-disabled: var(--color-neutral-solid-gray-420);
   --lc-color-text-on-key: var(--color-neutral-solid-gray-900);
-  /* White text on the red, black and backdrop surfaces (danger buttons, count badges, video). */
   --lc-color-text-inverse: var(--color-neutral-white);
   --lc-color-bg: var(--color-neutral-white);
   --lc-color-bg-subtle: var(--color-neutral-solid-gray-50);
@@ -300,11 +242,6 @@
   --lc-color-fill-disabled: var(--color-neutral-solid-gray-300);
   --lc-color-backdrop: var(--color-neutral-opacity-gray-600);
 
-  /*
-   * Key color (LINE green). `key` and its hover/active are surfaces with
-   * text-on-key (gray-900). `key-line` is for borders and indicators on white
-   * (3.68:1). `key-text*` is for green text, outline and text buttons.
-   */
   --lc-color-key: var(--color-primitive-line-green-500);
   --lc-color-key-hover: var(--color-primitive-line-green-600);
   --lc-color-key-active: var(--color-primitive-line-green-700);
@@ -317,20 +254,11 @@
   --lc-color-key-text-hover-bg: var(--color-primitive-line-green-50);
   --lc-color-key-text-active-bg: var(--color-primitive-line-green-100);
 
-  /* Links. Roles from global.css `:where(a)` (commit bd70c65), colors in LINE green. */
   --lc-color-link: var(--color-primitive-line-green-800);
   --lc-color-link-visited: var(--color-primitive-magenta-900);
   --lc-color-link-hover: var(--color-primitive-line-green-1000);
-  /* Not DADS orange: orange-800 on the light green focus ring is only 4.09:1. */
   --lc-color-link-active: var(--color-primitive-line-green-1000);
 
-  /*
-   * Status colors. Source: notification-banner.css and chip-label.css
-   * (commit bd70c65): success uses success-2, error uses error-1, warning uses
-   * warning-yellow-2 with a yellow-400 chip, info uses LINE green 800, neutral uses
-   * gray-536. Danger buttons reuse the error banner's button mapping
-   * (red-800 / red-1000 / red-1200); DADS has no separate danger button.
-   */
   --lc-color-success: var(--color-semantic-success-2);
   --lc-color-success-bg: var(--color-primitive-green-50);
   --lc-color-error: var(--color-semantic-error-1);
@@ -350,13 +278,6 @@
   --lc-color-count-bg: var(--color-primitive-red-900);
   --lc-color-text-placeholder: var(--color-neutral-solid-gray-536);
 
-  /*
-   * Status badges. Source: chip-label.css `data-style="filled-1"` color
-   * mapping (commit bd70c65): border = non-text color, background = 50 step,
-   * text = the darker text step. Info is LINE green on white and success is
-   * the DADS green on a tint, so the two greens differ in hue and fill; each
-   * badge also has its own icon (clock or dot / check) and its own words.
-   */
   --lc-badge-neutral-border: var(--color-neutral-solid-gray-700);
   --lc-badge-neutral-bg: var(--color-neutral-solid-gray-50);
   --lc-badge-neutral-text: var(--color-neutral-solid-gray-800);
@@ -373,20 +294,9 @@
   --lc-badge-danger-bg: var(--color-primitive-red-50);
   --lc-badge-danger-text: var(--color-primitive-red-1000);
 
-  /*
-   * Chat bubbles. Not a DADS component: incoming uses the neutral surface,
-   * outgoing the LINE green like the LINE app; the text is gray-900 (7.71:1).
-   */
   --lc-color-chat-in-bg: var(--color-neutral-solid-gray-100);
   --lc-color-chat-out-bg: var(--color-primitive-line-green-500);
 
-  /*
-   * Focus ring. Two layers as in DADS global.css `:focus-visible` (commit
-   * bd70c65), in LINE green instead of black and Yellow-300: a dark green
-   * outline (10.06:1 on white, 8.48:1 on the ring) and a light green ring.
-   * The ring is also the background of focused text links; link text on it
-   * is 5.05:1.
-   */
   --lc-color-focus-outline: var(--color-primitive-line-green-1000);
   --lc-color-focus-ring: var(--color-primitive-line-green-100);
   --lc-focus-outline-width: calc(4 / 16 * 1rem);
@@ -394,11 +304,6 @@
   --lc-focus-ring-width: calc(2 / 16 * 1rem);
   --lc-focus-radius: var(--border-radius-4);
 
-  /*
-   * Typography roles. Body is DADS Std-16N-170 (16px, 1.7, 0.02em).
-   * Heading sizes follow heading.css (`data-size` 28/24/20/18/16, bold).
-   * Dense text (tables, menus) is Dns-16N-130. Nothing is smaller than 14px.
-   */
   --lc-font-family: var(--font-family-sans);
   --lc-font-family-mono: var(--font-family-mono);
   --lc-font-weight-normal: var(--font-weight-400);
@@ -420,13 +325,6 @@
   --lc-letter-spacing-heading: 0.01em;
   --lc-letter-spacing-none: 0;
 
-  /*
-   * Spacing. DADS sets no absolute spacing values; it recommends an 8px base
-   * unit and a scale of its multiples (example: 8, 24, 64).
-   * Source: https://design.digital.go.jp/dads/foundations/spacing/
-   * The 4px and 12px steps are the half steps the DADS component CSS uses
-   * (button gap 4px, input padding 12px).
-   */
   --lc-space-4: calc(4 / 16 * 1rem);
   --lc-space-8: calc(8 / 16 * 1rem);
   --lc-space-12: calc(12 / 16 * 1rem);
@@ -437,22 +335,16 @@
   --lc-space-48: calc(48 / 16 * 1rem);
   --lc-space-64: calc(64 / 16 * 1rem);
 
-  /* Radius roles. Source: button.css (8px md/lg, 6px sm), input-text.css (8px), notification-banner.css (12px). */
   --lc-radius-sm: var(--border-radius-4);
   --lc-radius-control-sm: var(--border-radius-6);
   --lc-radius-control: var(--border-radius-8);
   --lc-radius-card: var(--border-radius-12);
   --lc-radius-full: var(--border-radius-full);
 
-  /* Elevation roles. Source: modal-dialog.css uses elevation-3. */
   --lc-shadow-card: var(--elevation-1);
   --lc-shadow-popover: var(--elevation-2);
   --lc-shadow-dialog: var(--elevation-3);
 
-  /*
-   * Control sizes. Source: button.css (lg 56, md 48, sm 36 with a 44px hit
-   * area), input-text.css (sm 40, md 48, lg 56). 44px is the minimum target.
-   */
   --lc-size-target: calc(44 / 16 * 1rem);
   --lc-size-button-sm: calc(36 / 16 * 1rem);
   --lc-size-button-md: calc(48 / 16 * 1rem);
@@ -463,12 +355,6 @@
   --lc-size-icon: calc(24 / 16 * 1rem);
   --lc-size-checkbox: calc(24 / 16 * 1rem);
 
-  /*
-   * Shell layout. Not DADS values: they match the line-harness-oss admin
-   * (sidebar 240px, mobile drawer 288px, top bar 56px, content 1280px).
-   * The mobile breakpoint is 1024px (`64rem`), written in the media queries
-   * of components.css because custom properties cannot be used there.
-   */
   --lc-shell-sidebar-width: calc(240 / 16 * 1rem);
   --lc-shell-drawer-width: calc(288 / 16 * 1rem);
   --lc-shell-header-height: calc(56 / 16 * 1rem);

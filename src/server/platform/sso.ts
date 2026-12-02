@@ -1,22 +1,11 @@
-// 外部 SSO（GET /admin/sso）。外の発行元が作った短命の署名つきトークンを、owner の管理画面セッションに換える。
-// トークンの形は外部の発行元が実装しているので、一字も変えない:
-//
-//   token     = base64url(payloadJson) "." base64url(HMAC-SHA256(key=ADMIN_SSO_SECRET, msg=base64url(payloadJson)))
-//   payload   = { aud: 'admin-sso', exp, iat, jti, sub? }（exp と iat は unix 秒の整数）
-//
-// base64url は `=` なし、`-` と `_`。署名は JSON ではなく符号化した文字列に掛ける（JWS と同じ）。
-// 使い捨ては D1 の sso_jti（jti を主キー）で守る。ADMIN_SSO_SECRET を持つ者は owner のセッションを作れる。
 import { ssoJti } from '@schema';
 import { db, lte } from 'void/db';
 import { parseAllowedOrigins, type AdminAuthEnv } from '../auth/admin-config';
 import { timingSafeEqual } from '../auth/session';
 
 export const ADMIN_SSO_AUDIENCE = 'admin-sso';
-/** 有効期間（exp - iat）の上限。URL に載るので長くしない */
 export const ADMIN_SSO_MAX_TTL_SECONDS = 300;
-/** 発行元の時計が進んでいるときの許容 */
 export const ADMIN_SSO_MAX_CLOCK_SKEW_SECONDS = 60;
-/** ADMIN_SSO_SECRET の最短の長さ（文字） */
 export const ADMIN_SSO_MIN_SECRET_LENGTH = 32;
 
 const JTI_PATTERN = /^[A-Za-z0-9._:-]{8,128}$/u;
@@ -34,7 +23,6 @@ export interface AdminSsoPayload {
   sub?: string;
 }
 
-/** 断った理由。監査のログにだけ残し、利用者には返さない */
 export type AdminSsoRejection =
   | 'malformed'
   | 'bad_signature'
@@ -72,16 +60,11 @@ async function hmacBase64Url(secret: string, message: string): Promise<string> {
   return base64UrlEncode(await crypto.subtle.sign('HMAC', key, encoder.encode(message)));
 }
 
-/** 発行の参考実装（テストと、TypeScript で書く発行元のため） */
 export async function signAdminSsoToken(secret: string, payload: AdminSsoPayload): Promise<string> {
   const encoded = base64UrlEncode(encoder.encode(JSON.stringify(payload)));
   return `${encoded}.${await hmacBase64Url(secret, encoded)}`;
 }
 
-/**
- * 署名と中身を確かめる。順は 形 → 署名（時間一定の比較）→ JSON → aud → exp/iat が整数 → jti → sub →
- * iat が先すぎない → 有効期間 → 期限切れ。使い捨ての検査は consumeSsoJti で別に行う。
- */
 export async function verifyAdminSsoToken(secret: string, token: string, nowEpochSeconds: number): Promise<AdminSsoVerifyResult> {
   if (!secret) return { ok: false, reason: 'malformed' };
   const dot = token.indexOf('.');
@@ -92,7 +75,6 @@ export async function verifyAdminSsoToken(secret: string, token: string, nowEpoc
     return { ok: false, reason: 'malformed' };
   }
 
-  // 署名を確かめる前の値を JSON.parse に渡さない
   if (!timingSafeEqual(await hmacBase64Url(secret, encodedPayload), signature)) return { ok: false, reason: 'bad_signature' };
 
   const bytes = base64UrlDecode(encodedPayload);
@@ -123,10 +105,6 @@ export async function verifyAdminSsoToken(secret: string, token: string, nowEpoc
   return { ok: true, payload };
 }
 
-/**
- * jti を使い済みにする。期限の過ぎた行の削除と INSERT OR IGNORE を 1 回の batch で流す。
- * consumed が false ならリプレイ。例外（テーブルが無いなど）は呼び出し側が 500 で閉じる。
- */
 export async function consumeSsoJti(
   jti: string,
   expEpochSeconds: number,
@@ -144,10 +122,6 @@ function changes(result: unknown): number {
   return meta?.changes ?? 0;
 }
 
-/**
- * ADMIN_PUBLIC_URL を飛び先として正規化する。パスは残し、末尾の `/` を除く。パスが `/` だけなら origin だけ。
- * CORS 用の normalizeOrigin と違い、パスまで持つ。
- */
 export function normalizeAdminPublicUrl(value: string | undefined | null): string | null {
   if (!value) return null;
   try {
@@ -159,13 +133,6 @@ export function normalizeAdminPublicUrl(value: string | undefined | null): strin
   }
 }
 
-/**
- * セッションを張ったあとの飛び先。設定の値だけから決め、要求の値は使わない（開いたリダイレクトにしない）。
- * 1. ADMIN_ORIGIN の最初の origin と ADMIN_PUBLIC_URL の origin が同じなら ADMIN_PUBLIC_URL（パス込み）
- * 2. ADMIN_ORIGIN の最初の origin
- * 3. ADMIN_PUBLIC_URL
- * 4. `/`
- */
 export function adminHomeUrl(env: AdminAuthEnv & { ADMIN_PUBLIC_URL?: string }): string {
   const [firstAllowed] = parseAllowedOrigins(env);
   const publicUrl = normalizeAdminPublicUrl(env.ADMIN_PUBLIC_URL);
@@ -176,7 +143,6 @@ export function adminHomeUrl(env: AdminAuthEnv & { ADMIN_PUBLIC_URL?: string }):
   return publicUrl ?? '/';
 }
 
-/** 発行元が入れた文字を、ログの偽装ができない範囲と長さに収める */
 export function sanitizeForLog(value: string | undefined): string {
   if (!value) return '-';
   return value.replace(/[^\x20-\x7E]/gu, '?').slice(0, 100);

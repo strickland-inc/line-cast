@@ -1,5 +1,3 @@
-// 編集画面の「CTA・フォーム」タブ。指定した時間にチャット欄へ CTA のカードを出す。
-// 保存は全件の置き換え。最初の読み込みに失敗している間は、空で上書きして既存を消さないよう保存を止める。
 import { useState } from 'react';
 import { Button, Card, Checkbox, ErrorState, Notification, Select, TextField, Textarea } from '../../index';
 import type { RunOptions, RunResult } from '../useRunAction';
@@ -56,7 +54,6 @@ function toRow(cta: CtaRowData): Row {
 
 const emptyRow = (): Row => ({ time: '45:00', kind: 'form', formId: '', url: '', autoOpen: false, title: '', body: '', buttonLabel: '' });
 
-/** 全行を検査する。誤りの無い行は空のオブジェクト */
 export function checkCtaRows(rows: Row[]): RowErrors[] {
   return rows.map((row, i) => {
     const e: RowErrors = {};
@@ -74,12 +71,10 @@ export function checkCtaRows(rows: Row[]): RowErrors[] {
 
 export interface CtasPanelProps {
   webinarId: string;
-  /** 読み込めなかったときは null。その間は保存できない */
   ctas: CtaRowData[] | null;
   forms: FormOption[] | null;
   pending: boolean;
   run: (key: string, url: string, options?: RunOptions) => Promise<RunResult | null>;
-  /** owner・admin 以外は見るだけ。編集の入力と保存のボタンを出さない */
   readOnly?: boolean;
 }
 

@@ -1,4 +1,3 @@
-// アフィリエイト本人の画面（?page=affiliate）。偽の API（mock/fixtures/affiliate.ts）を fetch に差して、表示と送る中身を確かめる
 import '../happy';
 import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
@@ -83,7 +82,6 @@ describe('登録済みの画面', () => {
     expect(text()).toContain('参加中の案件');
     expect(text()).toContain('参加できる案件');
     expect(text()).toContain('その他のリンク');
-    // クリック 42 + 120、友だち追加 9 + 31、承認 2 + 6
     const stats = [...root().querySelectorAll('.lc-aff-stats--3 dd')].map((d) => d.textContent);
     expect(stats).toEqual(['162', '40', '8']);
     expect(text()).toContain('1件 ¥3,000');

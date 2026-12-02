@@ -1,4 +1,3 @@
-// 選んだ領域の位置と大きさ（数値）と、タップしたときの動作。
 import { useEffect, useState } from 'react';
 import { Select, TextField } from '../../form';
 import { IMAGE_DIMENSIONS, MIN_AREA, setRectField, type MenuSize, type Rect, type RectField } from './geometry';
@@ -8,7 +7,6 @@ export interface AreaPropertiesProps {
   area: EditorArea;
   index: number;
   size: MenuSize;
-  /** 切り替え先に選べるページ（保存済みのページだけ） */
   targets: Array<{ id: string; name: string }>;
   onChange: (next: EditorArea) => void;
   disabled?: boolean;

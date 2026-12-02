@@ -1,4 +1,3 @@
-// 管理画面の枠: ランドマーク、スキップリンク、メニューの aria-current、役割での出し分け、アカウントの切り替え。
 import './happy';
 import { describe, expect, it, vi } from 'vite-plus/test';
 import { AdminShell, adminNav, navMatch, visibleNav, type AdminShellData } from '../../src/ui';
@@ -66,7 +65,6 @@ describe('AdminShell markup', () => {
     expect(root.querySelector('main')!.id).toBe('main');
     expect(root.querySelector('main h1')!.textContent).toBe('友だちリスト');
     const navs = root.querySelectorAll('nav[aria-label="管理メニュー"]');
-    // sidebar + mobile drawer (only one is displayed at a time)
     expect(navs).toHaveLength(2);
   });
 

@@ -1,4 +1,3 @@
-// セグメントの条件（line-harness-oss と同じ規則）と、一斉配信の宛先の数え方。
 import { db } from 'void/db';
 import { rawSql } from '../mileage/raw';
 import type { BroadcastRow } from './repo';
@@ -29,10 +28,6 @@ function isMetadataValue(value: unknown): value is { key: string; value: string 
   );
 }
 
-/**
- * 条件を WHERE の1つの括弧にする。規則に合わない条件は例外。
- * 呼び出し側がアカウントや追従の条件を AND で足しても `account AND (a OR b)` の形が崩れない。
- */
 export function buildSegmentWhere(condition: SegmentCondition): SqlPart {
   if (!condition || typeof condition !== 'object' || !Array.isArray(condition.rules)) {
     throw new Error('conditions with operator and rules array is required');
@@ -81,7 +76,6 @@ export function buildSegmentWhere(condition: SegmentCondition): SqlPart {
   return { where: `(${clauses.length > 0 ? clauses.join(separator) : '1=1'})`, bindings };
 }
 
-/** 条件を確かめる。正しければ true */
 export function isValidSegmentCondition(condition: unknown): condition is SegmentCondition {
   try {
     buildSegmentWhere(condition as SegmentCondition);
@@ -101,7 +95,6 @@ function joinParts(parts: SqlPart[]): SqlPart {
   return { where: parts.map((p) => p.where).join(' AND '), bindings: parts.flatMap((p) => p.bindings) };
 }
 
-/** アカウントの絞り込み。queue と送信は厳密（NULL なら NULL の行だけ）、数えるだけのときは指定があるときだけ */
 export function accountPart(lineAccountId: string | null, strict: boolean): SqlPart | null {
   if (lineAccountId) return { where: 'f.line_account_id = ?', bindings: [lineAccountId] };
   return strict ? { where: 'f.line_account_id IS NULL', bindings: [] } : null;
@@ -133,12 +126,6 @@ export function tagPart(tagId: string): SqlPart {
   return { where: 'EXISTS (SELECT 1 FROM friend_tags ft WHERE ft.friend_id = f.id AND ft.tag_id = ?)', bindings: [tagId] };
 }
 
-/**
- * queue の宛先の条件。
- * - segment_conditions の条件に、アカウント（厳密）を足す
- * - 追従中（is_following=1）を必ず足す。ブロックした人に送ろうとして messages_log と自前の月間上限を水増ししないため
- * - 保存した条件と tag の対象が両方あれば、タグも AND で足す（管理画面で条件を絞った tag 配信）
- */
 export function queuedAudienceParts(broadcast: Pick<BroadcastRow, 'segmentConditions' | 'lineAccountId' | 'targetType' | 'targetTagId'>): SqlPart[] {
   const parts: SqlPart[] = [FOLLOWING];
   const account = accountPart(broadcast.lineAccountId, true);
@@ -148,10 +135,6 @@ export function queuedAudienceParts(broadcast: Pick<BroadcastRow, 'segmentCondit
   return parts;
 }
 
-/**
- * 個人宛て差し込みの宛先。アカウントは指定があるときだけ厳密に絞る。
- * tag で tag_id が無ければ null。
- */
 export function personalizedAudienceParts(broadcast: Pick<BroadcastRow, 'lineAccountId' | 'targetType' | 'targetTagId'>): SqlPart[] | null {
   const parts: SqlPart[] = [FOLLOWING];
   const account = accountPart(broadcast.lineAccountId, false);
@@ -163,7 +146,6 @@ export function personalizedAudienceParts(broadcast: Pick<BroadcastRow, 'lineAcc
   return parts;
 }
 
-/** queue に渡す条件を作る（差し込み・tag 501 人以上）。対象の種別から作る */
 export function markerConditions(broadcast: Pick<BroadcastRow, 'targetType' | 'targetTagId'>): SegmentCondition {
   return broadcast.targetType === 'tag' && broadcast.targetTagId
     ? {

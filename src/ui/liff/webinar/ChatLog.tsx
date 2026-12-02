@@ -7,10 +7,6 @@ export interface ChatLogProps {
   onOpenCta?: (card: CtaCard) => void;
 }
 
-/**
- * コメントの流れ。毎秒増えるので読み上げは切る（aria-live="off"）。
- * 利用者が必要とする CTA の到着は、親が別の live 領域で知らせる
- */
 export function ChatLog({ items, onOpenCta }: ChatLogProps) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {

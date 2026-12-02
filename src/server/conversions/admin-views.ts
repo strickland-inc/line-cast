@@ -1,4 +1,3 @@
-// /admin/conversions の読み取り。CV ポイントの定義は全アカウント共通、集計は選択中のアカウントの友だちの CV だけを数える。
 import { sql, db, type SQL } from 'void/db';
 
 export interface ConversionReportRow {
@@ -9,7 +8,6 @@ export interface ConversionReportRow {
   totalValue: number;
 }
 
-/** 期間の選択肢（query の `period`）。全期間が既定 */
 export const CONVERSION_PERIODS = ['all', '7d', '30d', '90d'] as const;
 export type ConversionPeriod = (typeof CONVERSION_PERIODS)[number];
 
@@ -17,7 +15,6 @@ export function parseConversionPeriod(raw: string | undefined): ConversionPeriod
   return (CONVERSION_PERIODS as readonly string[]).includes(raw ?? '') ? (raw as ConversionPeriod) : 'all';
 }
 
-/** 期間の始まり（JST の `YYYY-MM-DDTHH:MM:SS`）。全期間は null */
 export function periodStart(period: ConversionPeriod, now: Date = new Date()): string | null {
   if (period === 'all') return null;
   const days = Number(period.replace('d', ''));
@@ -25,10 +22,6 @@ export function periodStart(period: ConversionPeriod, now: Date = new Date()): s
   return jst.toISOString().slice(0, 19);
 }
 
-/**
- * CV ポイントごとの件数と売上。`getConversionReport` と同じ数え方（CV の行だけ金額を足す）で、
- * 友だちの line_account_id で絞る。CV が0件のポイントも 0 で出す。
- */
 export async function conversionReportForAccount(lineAccountId: string | null, since: string | null): Promise<ConversionReportRow[]> {
   const on: SQL[] = [];
   if (since) on.push(sql` AND ce.created_at >= ${since}`);

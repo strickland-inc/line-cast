@@ -64,7 +64,6 @@ describe('メニュー', () => {
     const tagId = crypto.randomUUID();
     await testDb().run(sql`INSERT INTO tags (id, name) VALUES (${tagId}, 'カラー客')`);
     await testDb().run(sql`UPDATE menus SET auto_tag_id = ${tagId} WHERE id = ${id}`);
-    // auto_tag_id を送らない PUT は、既存の自動タグを消さない
     const put = await call('PUT', path(`/api/booking/admin/menus/${id}`), {
       bearer: key,
       json: { name: 'カラー2', duration_minutes: 60, base_price: 7000, is_active: false },
@@ -178,7 +177,6 @@ describe('シフト', () => {
   it('週の型から作る。inserted は試みた件数', async () => {
     const p = path(`/api/booking/admin/staff/${f.staffId}/shifts/generate`);
     const tpl = { sun: null, mon: { start: '10:00', end: '18:00' }, tue: null, wed: null, thu: null, fri: null, sat: { start: '09:00', end: '12:00' } };
-    // 2030-01-06 は日曜
     const res = await call('POST', p, { bearer: key, json: { from_date: '2030-01-06', weeks: 2, weekly_template: tpl } });
     expect(res.json()).toEqual({ inserted: 4 });
     expect(await rows(sql`SELECT work_date FROM staff_shifts WHERE staff_id = ${f.staffId} ORDER BY work_date`)).toEqual([

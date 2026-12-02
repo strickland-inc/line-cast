@@ -1,4 +1,3 @@
-// /admin/scenarios/detail?id=。集計、基本情報、ステップ一覧（到達率、本文のプレビュー、並べ替え、編集、削除）、一括プレビュー。
 import '../../../src/styles/pages/delivery.css';
 import { useState } from 'react';
 import type { Href } from 'void/routes';

@@ -1,4 +1,3 @@
-// UUID のユーザー（users）。複数アカウントの友だちを1人に束ねる。
 import { friends, users } from '@schema';
 import { db, desc, eq } from 'void/db';
 import { z } from 'zod';
@@ -20,7 +19,6 @@ export function serializeUser(row: UserRow) {
   };
 }
 
-/** 文字列か null。文字列でも null でもない値は「送られなかった」とみなす */
 const nullableString = z.unknown().optional().transform((v) => (typeof v === 'string' || v === null ? v : undefined));
 
 export const userBody = z.object(
@@ -66,7 +64,6 @@ export async function createUser(input: UserInput): Promise<UserRow> {
   return row!;
 }
 
-/** 送られた項目だけを書く。ユーザーが居なければ 404 */
 export async function updateUser(id: string, input: UserInput): Promise<UserRow> {
   const set: Partial<typeof users.$inferInsert> = {};
   if (input.email !== undefined) set.email = input.email;
@@ -79,10 +76,6 @@ export async function updateUser(id: string, input: UserInput): Promise<UserRow>
   return requireUser(id);
 }
 
-/**
- * 削除。存在しなくても成功。マイルの行動・台帳は users を CASCADE なしで参照するので、
- * 参照が残っていれば 409（外部キーの誤りを 500 にしない）。
- */
 export async function deleteUser(id: string): Promise<void> {
   try {
     await db.delete(users).where(eq(users.id, id));
@@ -99,7 +92,6 @@ export const linkBody = z.object(
   { error: 'friendId is required' },
 );
 
-/** 友だちをユーザーに結ぶ。ユーザーと友だちの存在は確かめない */
 export async function linkFriendToUser(userId: string, friendId: unknown): Promise<void> {
   if (typeof friendId !== 'string' || !friendId) throw new ApiError(400, 'friendId is required');
   await db.update(friends).set({ userId, updatedAt: jstNow() }).where(eq(friends.id, friendId));
@@ -118,7 +110,6 @@ export const matchBody = z.object(
   { error: 'Invalid JSON body' },
 );
 
-/** email を先に、無ければ phone で探す。見つからなければ 404 */
 export async function matchUser(input: z.infer<typeof matchBody>): Promise<UserRow> {
   let user: UserRow | undefined;
   if (typeof input.email === 'string' && input.email) {

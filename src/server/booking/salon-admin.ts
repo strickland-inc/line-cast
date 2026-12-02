@@ -1,5 +1,3 @@
-// サロン予約の管理 API（/api/booking/admin/*）。応答は素の JSON（{success} で包まない）。
-// どのルートも、まず query の account_id がそのスタッフの扱えるアカウントかを確かめる。
 import type { Context } from 'hono';
 import { staffAvailabilityRules, staffMenus, staffShifts } from '@schema';
 import { db, eq, sql } from 'void/db';
@@ -33,7 +31,6 @@ export function salonAdmin(handler: AdminHandler): (c: Context) => Promise<Respo
   };
 }
 
-/** account_id に加え、パスの :id がそのアカウントのスタッフかを確かめる */
 export function salonStaffAdmin(handler: StaffHandler): (c: Context) => Promise<Response> {
   return salonAdmin(async (c, accountId) => {
     const staffId = c.req.param('id')!;
@@ -56,12 +53,9 @@ async function tagExists(tagId: string): Promise<boolean> {
   return Boolean(await db.get(sql`SELECT 1 AS ok FROM tags WHERE id = ${tagId}`));
 }
 
-/** auto_tag_id の値。空文字と null は「付けない」 */
 function autoTagValue(value: unknown): string | null {
   return typeof value === 'string' && value.trim() !== '' ? value : null;
 }
-
-// ─── メニュー ───────────────────────────────────────────────────────────────
 
 export const listMenus = salonAdmin(async (c, accountId) => {
   const menus = await db.all(sql`
@@ -72,7 +66,6 @@ export const listMenus = salonAdmin(async (c, accountId) => {
   return c.json({ menus });
 });
 
-/** メニューの本文。name・duration_minutes・base_price が無ければ null（NOT NULL の違反を 500 にしない） */
 function readMenuBody(b: Record<string, unknown>) {
   const name = str(b.name);
   const duration = num(b.duration_minutes);
@@ -104,7 +97,6 @@ export const createMenu = salonAdmin(async (c, accountId) => {
   return c.json({ id }, 201);
 });
 
-/** 全項目の更新。auto_tag_id は key があるときだけ書く（古い画面が送らないので、消さない） */
 export const updateMenu = salonAdmin(async (c, accountId) => {
   const b = (await readJsonBody(c)) ?? {};
   const menu = readMenuBody(b);
@@ -130,9 +122,6 @@ export const deleteMenu = salonAdmin(async (c, accountId) => {
 
 export const adminMenuStaff = salonAdmin(async (c, accountId) => c.json({ staff: await listMenuStaff(accountId, c.req.param('id')!) }));
 
-// ─── 空き枠と代理予約 ───────────────────────────────────────────────────────
-
-/** 管理側はリードタイム 0 分（電話を受けながら、利用者が選べない近い枠も取れる） */
 export const adminAvailability = salonAdmin(async (c, accountId) => {
   const q = readAvailabilityQuery(c);
   if (!q.ok) return q.response;
@@ -150,7 +139,6 @@ export const adminAvailability = salonAdmin(async (c, accountId) => {
   );
 });
 
-/** 代理予約。最初から confirmed で作り、リマインダ・Google・確定の通知まで行う。冪等キーは使わない */
 export const createProxyBooking = salonAdmin(async (c, accountId) => {
   const b = (await readJsonBody(c)) ?? {};
   const friendId = str(b.friend_id);
@@ -217,8 +205,6 @@ export const createProxyBooking = salonAdmin(async (c, accountId) => {
   return c.json({ booking_id: bookingId, status: 'confirmed', calendar_sync: calendarSync }, 201);
 });
 
-// ─── スタッフ ───────────────────────────────────────────────────────────────
-
 export const listStaff = salonAdmin(async (c, accountId) => {
   const staff = await db.all(sql`
     SELECT s.id, s.name, s.display_name, s.role, s.profile_image_url, s.bio,
@@ -275,8 +261,6 @@ export const deleteStaff = salonAdmin(async (c, accountId) => {
   return c.json({ ok: true });
 });
 
-// ─── スタッフ × メニュー ───────────────────────────────────────────────────
-
 export const getStaffMenus = salonStaffAdmin(async (c, accountId, staffId) => {
   const matrix = await db.all(sql`
     SELECT m.id AS menu_id, m.name, COALESCE(sm.is_offered, 0) AS is_offered,
@@ -288,10 +272,6 @@ export const getStaffMenus = salonStaffAdmin(async (c, accountId, staffId) => {
   return c.json({ matrix });
 });
 
-/**
- * 提供表の総入れ替え。同じアカウントの未削除メニュー以外は黙って捨てる。
- * DELETE と INSERT は1つの batch にして原子的にする。
- */
 export const putStaffMenus = salonStaffAdmin(async (c, accountId, staffId) => {
   const b = (await readJsonBody(c)) ?? {};
   if (!Array.isArray(b.menus)) return c.json({ error: 'invalid_menus' }, 400);
@@ -313,8 +293,6 @@ export const putStaffMenus = salonStaffAdmin(async (c, accountId, staffId) => {
   ]);
   return c.json({ ok: true });
 });
-
-// ─── 曜日の受付時間 ────────────────────────────────────────────────────────
 
 export const getAvailabilityRules = salonStaffAdmin(async (c, _accountId, staffId) => {
   const rules = await db.all(sql`
@@ -359,8 +337,6 @@ export const putAvailabilityRules = salonStaffAdmin(async (c, _accountId, staffI
   return c.json({ ok: true, count: rules.length });
 });
 
-// ─── シフト ─────────────────────────────────────────────────────────────────
-
 export const listShifts = salonStaffAdmin(async (c, _accountId, staffId) => {
   const from = c.req.query('from');
   const to = c.req.query('to');
@@ -375,7 +351,6 @@ export const listShifts = salonStaffAdmin(async (c, _accountId, staffId) => {
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-/** シフトの upsert。日付と HH:MM の形でないものは 422 */
 export const putShifts = salonStaffAdmin(async (c, _accountId, staffId) => {
   const b = (await readJsonBody(c)) ?? {};
   if (!Array.isArray(b.shifts)) return c.json({ error: 'invalid_shifts' }, 400);
@@ -401,10 +376,8 @@ export const deleteShift = salonStaffAdmin(async (c, _accountId, staffId) => {
 });
 
 const DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
-/** 一度に作る週の上限（1年あれば足りる） */
 const MAX_GENERATE_WEEKS = 53;
 
-/** 週の型からシフトを一括で作る。`inserted` は試みた件数（衝突で入らなかった分も数える。line-harness-oss と同じ） */
 export const generateShifts = salonStaffAdmin(async (c, _accountId, staffId) => {
   const b = (await readJsonBody(c)) ?? {};
   const fromDate = str(b.from_date);
@@ -427,9 +400,6 @@ export const generateShifts = salonStaffAdmin(async (c, _accountId, staffId) => 
   return c.json({ inserted: values.length });
 });
 
-// ─── 予約 ───────────────────────────────────────────────────────────────────
-
-/** 一覧。status 省略は requested、`all` は全件（requested_at 降順）、それ以外は starts_at 降順。500 件まで */
 export const listRequests = salonAdmin(async (c, accountId) => {
   const status = c.req.query('status');
   const select = `SELECT b.*, m.name AS menu_name, s.display_name AS staff_name, f.display_name AS friend_name
@@ -444,9 +414,6 @@ export const listRequests = salonAdmin(async (c, accountId) => {
   return c.json({ requests });
 });
 
-/**
- * 状態を変える。`WHERE status = <読んだ値>` の条件付き UPDATE で、同時の操作は 409 `concurrent_update`。
- */
 export const patchRequest = salonAdmin(async (c, accountId) => {
   const id = c.req.param('id')!;
   const b = (await readJsonBody(c)) ?? {};

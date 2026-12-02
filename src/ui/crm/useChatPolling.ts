@@ -1,6 +1,3 @@
-// 個別チャットの新着の自動更新。GET /admin/chats/updates を数秒ごとに呼び、loader が返した版と違えば
-// router.refresh() で loader を読み直す。タブが隠れると止め（hidden）、
-// 5分間操作が無いと止める（idle）。前の確認が返るまで次を出さず、止めるときは AbortController で中断する。
 import { useRouter } from '@void/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -80,7 +77,6 @@ export function useChatPolling(versions: ChatVersions | null, friendId: string |
       } catch (error) {
         if ((error as { name?: string }).name === 'AbortError') return;
         failures.current += 1;
-        // 3回続けて失敗したら止め、画面に出す（黙って止まらない）
         if (failures.current >= 3) setState('error');
       } finally {
         if (inFlight.current === controller) inFlight.current = null;

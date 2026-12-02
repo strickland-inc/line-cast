@@ -4,30 +4,19 @@ import { cx } from './cx';
 export interface TabItem {
   id: string;
   label: ReactNode;
-  /** e.g. a count shown after the label: 「配信 (12)」. */
   badge?: ReactNode;
   panel: ReactNode;
 }
 
 export interface TabsProps {
-  /** Name of the tab list. Required. */
   label: string;
   tabs: TabItem[];
-  /** Controlled selection. Pair with `onSelect` (e.g. to sync `?tab=`). */
   selectedId?: string;
   defaultSelectedId?: string;
   onSelect?: (id: string) => void;
   className?: string;
 }
 
-/**
- * WAI-ARIA tabs with automatic activation.
- * ← → move between tabs (wrapping), Home and End jump to the ends,
- * and only the selected tab is in the Tab order (roving tabindex).
- *
- * For filters that change the URL and reload data (「全部 / 単アカ / 複アカ」),
- * prefer links with `aria-current` over tabs.
- */
 export function Tabs({ label, tabs, selectedId, defaultSelectedId, onSelect, className }: TabsProps) {
   const baseId = `tabs${useId()}`;
   const [internal, setInternal] = useState(defaultSelectedId ?? tabs[0]?.id);

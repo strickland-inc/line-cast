@@ -1,4 +1,3 @@
-// /admin/webinars/new。ウェビナーを作る。作成は owner・admin（POST /api/webinars と同じ）。画面もその役割だけ。
 import { defineHandler, defineHead, type InferProps } from 'void';
 import type { Href } from 'void/routes';
 import { MANAGER_ROLES, pageContext, readActionBody } from '../../../src/server/delivery-admin/page';

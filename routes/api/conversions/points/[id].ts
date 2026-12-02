@@ -1,4 +1,3 @@
-// DELETE /api/conversions/points/:id（無い id でも 200）
 import { defineHandler } from 'void';
 import { deleteConversionPoint } from '../../../../src/server/conversions';
 import { ok } from '../../../../src/server/http';

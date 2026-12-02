@@ -1,4 +1,3 @@
-// line_accounts の登録・更新・削除。
 import {
   accountSettings,
   affiliateLinks,
@@ -33,17 +32,12 @@ export async function findLineAccount(id: string): Promise<LineAccountRow | null
   return row ?? null;
 }
 
-/** 見つからなければ 404 `LINE account not found` */
 export async function requireLineAccount(id: string): Promise<LineAccountRow> {
   const row = await findLineAccount(id);
   if (!row) throw new ApiError(404, 'LINE account not found');
   return row;
 }
 
-/**
- * 画面からの任意の文字列を揃える。
- * undefined は「触らない」、null と空文字は「消す」（null）、文字列は trim。文字列でない値は黙って捨てる。
- */
 export function normalizeOptionalString(value: unknown): string | null | undefined {
   if (value === undefined) return undefined;
   if (value === null) return null;
@@ -52,10 +46,6 @@ export function normalizeOptionalString(value: unknown): string | null | undefin
   return trimmed === '' ? null : trimmed;
 }
 
-/**
- * LINE ログインのチャネル ID と secret は対で設定する。片方だけだと /auth/line と /auth/callback が
- * 別のチャネルを使って友だち追加が壊れる。undefined は保存済みの値を使って判定する。
- */
 export function validateLoginChannelPair(
   next: { loginChannelId?: string | null; loginChannelSecret?: string | null },
   current: Pick<LineAccountRow, 'loginChannelId' | 'loginChannelSecret'> | null,
@@ -71,10 +61,6 @@ export function validateLoginChannelPair(
     : 'loginChannelId must be provided when loginChannelSecret is set';
 }
 
-/**
- * login_channel_id と liff_id はアカウントをまたいで重複させない。/auth/callback と /api/liff/config が
- * 最初の1行で引くので、重複すると別アカウントに結び付く。DB に UNIQUE は無いのでここで見る。
- */
 export async function checkUniqueLoginAndLiff(
   values: { loginChannelId?: string | null; liffId?: string | null },
   excludeId: string | null,
@@ -90,7 +76,6 @@ export async function checkUniqueLoginAndLiff(
   return null;
 }
 
-/** 対と重複の検査。触る項目があるときだけ現在の行を読む。失敗は ApiError */
 async function validateLoginAndLiff(
   id: string,
   input: { loginChannelId?: string | null; loginChannelSecret?: string | null; liffId?: string | null },
@@ -100,7 +85,6 @@ async function validateLoginAndLiff(
   if (!touchesLogin && input.liffId === undefined) return;
   const current = await findLineAccount(id);
   if (!current) throw new ApiError(404, notFoundMessage);
-  // 対の検査は、要求が Login の項目に触るときだけ（LIFF だけの保存を、既存の片方だけの設定で止めない）
   if (touchesLogin) {
     const pairError = validateLoginChannelPair(input, current);
     if (pairError) throw new ApiError(400, pairError);
@@ -108,8 +92,6 @@ async function validateLoginAndLiff(
   const dupError = await checkUniqueLoginAndLiff(input, id);
   if (dupError) throw new ApiError(409, dupError);
 }
-
-// ─── 登録 ───────────────────────────────────────────────────────────────────
 
 export interface CreateLineAccountInput {
   channelId: string;
@@ -134,10 +116,6 @@ function isForeignKeyViolation(err: unknown): boolean {
   return /FOREIGN KEY constraint failed/i.test(message);
 }
 
-/**
- * アカウントを登録する。display_order は最大 + 1、is_active = 1。
- * 登録のあとに、followers/ids を使えるかの確認と、メインプールへの登録を行う（どちらも失敗しても登録は成功）。
- */
 export async function createLineAccount(input: CreateLineAccountInput): Promise<LineAccountRow> {
   const loginChannelId = normalizeOptionalString(input.loginChannelId) ?? null;
   const loginChannelSecret = normalizeOptionalString(input.loginChannelSecret) ?? null;
@@ -161,7 +139,6 @@ export async function createLineAccount(input: CreateLineAccountInput): Promise<
       loginChannelSecret,
       liffId,
       isActive: 1,
-      // 空の表なら 0
       displayOrder: sql`(SELECT COALESCE(MAX(${lineAccounts.displayOrder}), -1) + 1 FROM ${lineAccounts})`,
       ogSiteName: normalizeOptionalString(input.ogSiteName) ?? null,
       ogDefaultImageUrl: normalizeOptionalString(input.ogDefaultImageUrl) ?? null,
@@ -170,7 +147,6 @@ export async function createLineAccount(input: CreateLineAccountInput): Promise<
       updatedAt: now,
     });
   } catch (err) {
-    // 再試行する呼び出し側が「登録済み」を見分けられるよう 409 にする
     if (isUniqueViolation(err)) throw new ApiError(409, 'channelId already registered');
     throw err;
   }
@@ -190,10 +166,6 @@ export async function createLineAccount(input: CreateLineAccountInput): Promise<
   return account;
 }
 
-/**
- * 新しいアカウントをメインプール（slug `main`）に入れる。無ければ作る。
- * 無効な `main` が残っていれば、それを有効に戻してから入れる（新規作成は slug の UNIQUE で失敗する）。
- */
 export async function enrollIntoMainPool(lineAccountId: string): Promise<void> {
   const now = jstNow();
   const [main] = await db.select().from(trafficPools).where(eq(trafficPools.slug, MAIN_POOL_SLUG)).limit(1);
@@ -223,8 +195,6 @@ export async function enrollIntoMainPool(lineAccountId: string): Promise<void> {
     .values({ id: crypto.randomUUID(), poolId: main.id, lineAccountId, isActive: 1, createdAt: now })
     .onConflictDoNothing();
 }
-
-// ─── 更新 ───────────────────────────────────────────────────────────────────
 
 export interface UpdateLineAccountInput {
   name?: string;
@@ -275,10 +245,6 @@ async function applyUpdate(id: string, set: LineAccountUpdate): Promise<LineAcco
   return row ?? null;
 }
 
-/**
- * PATCH（owner・admin）。メタ情報と Login・LIFF・OGP の部分更新。チャネルのトークンと secret は受けない。
- * 全部を 1 回の UPDATE で書く。404 の文は line-harness-oss と同じく、`name` を送ったときだけ `LINE account not found`。
- */
 export async function patchLineAccount(
   id: string,
   input: Omit<UpdateLineAccountInput, 'channelAccessToken' | 'channelSecret'>,
@@ -290,10 +256,6 @@ export async function patchLineAccount(
   return updated;
 }
 
-/**
- * PUT（owner）。名前は PUT だが部分更新。トークンと secret の差し替えを含む。
- * `channel_id` は変えられない（送っても無視する）。空の本文なら今の行を返す。
- */
 export async function putLineAccount(id: string, input: UpdateLineAccountInput): Promise<LineAccountRow> {
   const set = buildUpdate(input);
   await validateLoginAndLiff(id, set, 'LINE account not found');
@@ -302,7 +264,6 @@ export async function putLineAccount(id: string, input: UpdateLineAccountInput):
   return updated;
 }
 
-/** 表示順をまとめて変える。1 件でも失敗すれば全部戻る（D1 の batch） */
 export async function updateLineAccountOrder(ordered: Array<{ id: string; displayOrder: number }>): Promise<void> {
   const now = jstNow();
   const [first, ...rest] = ordered.map(({ id, displayOrder }) =>
@@ -311,9 +272,6 @@ export async function updateLineAccountOrder(ordered: Array<{ id: string; displa
   if (first) await db.batch([first, ...rest]);
 }
 
-// ─── 削除 ───────────────────────────────────────────────────────────────────
-
-/** 削除を止める参照（ON DELETE の指定が無い外部キー）。pool_accounts と rich_menu_groups は CASCADE で消える */
 const BLOCKING_REFERENCES = [
   { label: 'friends', table: friends, column: friends.lineAccountId },
   { label: 'bookings', table: bookings, column: bookings.lineAccountId },
@@ -331,14 +289,6 @@ export interface DeleteBlocker {
   count: number;
 }
 
-/**
- * アカウントを消す。存在しなくても成功。外部キーの誤りを理由の分からない 500 にしないため、次のとおりにする。
- * - プールの稼働中アカウント（traffic_pools.active_account_id）は、同じプールの別の有効なアカウントへ付け替える。
- *   付け替え先が無いプールは削除を止める
- * - 友だち・予約・イベント・メニュー・予約スタッフ・アフィリエイト・ウェビナーが参照していれば消さない。
- *   何件あるかを 409 の文に入れ、無効化を勧める（友だちの履歴を消さないため）
- * - このアカウントの account_settings（外部キーが無い）も一緒に消す
- */
 export async function deleteLineAccount(id: string): Promise<void> {
   const account = await findLineAccount(id);
   if (!account) return;
@@ -385,7 +335,6 @@ export async function deleteLineAccount(id: string): Promise<void> {
     const [first, ...rest] = statements;
     await db.batch([first!, ...rest]);
   } catch (err) {
-    // 確かめてから消すまでの間に参照が増えた場合
     if (isForeignKeyViolation(err)) throw new ApiError(409, deleteBlockedMessage([]));
     throw err;
   }

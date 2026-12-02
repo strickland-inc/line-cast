@@ -17,7 +17,6 @@ export interface EventDetailScreenProps {
 type Loaded = { event: EventDetail; slots: EventSlot[]; activeCount: number };
 type State = { kind: 'loading' } | { kind: 'error'; message: string } | { kind: 'ready'; data: Loaded };
 
-/** このイベントの有効な予約の数。予約上限の判定に使う。取れなくても詳細は出す */
 async function countMyActive(ctx: LiffPageContext, eventId: string): Promise<number> {
   try {
     const [upcoming, past] = await Promise.all([listMine(ctx, 'upcoming'), listMine(ctx, 'past')]);
@@ -64,7 +63,6 @@ export function EventDetailScreen({ ctx, eventId, focusTitle, onPickSlot, onGoHi
   const { event, slots, activeCount } = state.data;
   const max = event.max_bookings_per_friend;
   const existing = event.my_existing_booking;
-  // 上限が 1 件のときは、予約済みなら枠を選ばせない。2 件以上や上限なしは、予約済みを示しつつ選べる
   const alreadyBooked = Boolean(existing) && max === 1;
   const overLimit = max != null && activeCount >= max;
 

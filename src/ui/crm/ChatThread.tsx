@@ -1,5 +1,3 @@
-// 個別チャットの中央。名前と対応状況、状態を変えるボタン、メッセージ（日付の区切りつき）、送信欄。
-// 新しいメッセージが届いたら一番下までスクロールする（自分が上を読んでいるときは動かさない）。
 import { Link } from '@void/react';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import type { Href } from 'void/routes';
@@ -26,7 +24,6 @@ type Item =
   | { kind: 'message'; key: string; message: ThreadMessage }
   | { kind: 'switch'; key: string; count: number; at: string };
 
-/** 日付の区切りを入れ、同じ日に続いたリッチメニュー切替を1行にまとめる */
 export function threadItems(messages: ThreadMessage[]): Item[] {
   const items: Item[] = [];
   let lastDate = '';
@@ -63,7 +60,6 @@ export interface ChatThreadProps {
   pictureUrl: string | null;
   status: string;
   messages: ThreadMessage[];
-  /** 「次の未対応」 link when the list shows only unanswered conversations. */
   nextHref?: string | null;
   backHref: string;
 }
@@ -77,7 +73,6 @@ export function ChatThread({ friendId, friendName, pictureUrl, status, messages,
   const items = useMemo(() => threadItems(messages), [messages]);
   const lastId = messages[messages.length - 1]?.id;
 
-  // 開いたときと、新しいメッセージが来たときに下へ。読んでいる途中（下から離れている）なら動かさない
   useLayoutEffect(() => {
     const el = scroller.current;
     if (el && atBottom.current) el.scrollTop = el.scrollHeight;

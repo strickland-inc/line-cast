@@ -1,5 +1,3 @@
-// /admin/webinars/edit?id=&tab=。ウェビナー1件の分析と設定。タブは概要・分析、配信設定、CTA・フォーム、コメント演出。
-// 設定の保存、削除、動画のアップロードは owner・admin。CTA とコメントの保存も owner・admin。分析の閲覧は全員（API と同じ）。
 import { defineHandler, defineHead, type InferProps } from 'void';
 import type { Href } from 'void/routes';
 import { MANAGER_ROLES, actionError, pageContext, readActionBody, requireId, setActionResult } from '../../../src/server/delivery-admin/page';
@@ -79,7 +77,6 @@ export const actions = {
     await saveComments(requireId(body), body.comments);
   }),
 
-  /** HLS のファイルを 1 つ置く（multipart: id, revision, path, file） */
   uploadAsset: defineHandler(async (c) => {
     await requirePageStaff(c, ...MANAGER_ROLES);
     const body = await readActionBody(c);

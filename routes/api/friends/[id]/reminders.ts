@@ -1,4 +1,3 @@
-// GET /api/friends/:friendId/reminders
 import { defineHandler } from 'void';
 import { ok } from '../../../../src/server/http';
 import { listFriendReminders } from '../../../../src/server/reminders';

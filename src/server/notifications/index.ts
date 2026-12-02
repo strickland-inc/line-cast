@@ -1,5 +1,3 @@
-// 通知ルール（notification_rules）と通知（notifications）の管理 API。
-// 通知の行を書くのは送信量の警告（src/server/platform/quota-alert.ts）。ここは読むだけ。
 import { notificationRules, notifications } from '@schema';
 import { and, db, desc, eq } from 'void/db';
 import { z } from 'zod';
@@ -8,7 +6,6 @@ import { jstNow } from '../time';
 
 export type NotificationRuleRow = typeof notificationRules.$inferSelect;
 
-/** JSON の列を読む。壊れていれば fallback */
 function parseJson<T>(raw: string | null, fallback: T): T {
   if (raw == null) return fallback;
   try {
@@ -29,7 +26,6 @@ function base(row: NotificationRuleRow) {
   };
 }
 
-/** 新しい順。`lineAccountId` を渡すとそのアカウントの行だけ（未割当の行は含めない） */
 export async function listNotificationRules(lineAccountId?: string) {
   const rows = await db
     .select()
@@ -44,7 +40,6 @@ async function getRule(id: string): Promise<NotificationRuleRow | null> {
   return row ?? null;
 }
 
-/** 1件。updatedAt は返さない */
 export async function getNotificationRule(id: string) {
   const row = await getRule(id);
   if (!row) throw new ApiError(404, 'Not found');
@@ -79,7 +74,6 @@ function channelsOf(value: unknown): string[] | undefined {
   return value;
 }
 
-/** 作成。line_account_id は設定できない */
 export async function createNotificationRule(body: RuleBody) {
   if (typeof body.name !== 'string' || !body.name || typeof body.eventType !== 'string' || !body.eventType) {
     throw new ApiError(400, 'name and eventType are required');
@@ -101,7 +95,6 @@ export async function createNotificationRule(body: RuleBody) {
   return { id: r.id, name: r.name, eventType: r.eventType, channels: r.channels, createdAt: row!.createdAt };
 }
 
-/** 送った項目だけ更新する。更新のあとで存在を見て 404 */
 export async function updateNotificationRule(id: string, body: RuleBody) {
   const set: Partial<typeof notificationRules.$inferInsert> = {};
   if (typeof body.name === 'string') set.name = body.name;
@@ -120,7 +113,6 @@ export async function updateNotificationRule(id: string, body: RuleBody) {
   return { id: r.id, name: r.name, eventType: r.eventType, channels: r.channels, isActive: r.isActive };
 }
 
-/** 削除。存在しなくても成功 */
 export async function deleteNotificationRule(id: string): Promise<void> {
   await db.delete(notificationRules).where(eq(notificationRules.id, id));
 }
@@ -131,7 +123,6 @@ export interface ListNotificationsInput {
   lineAccountId?: string;
 }
 
-/** 新しい順。limit は既定 100、上限なし（数でなければ既定値） */
 export async function listNotifications(input: ListNotificationsInput) {
   const parsed = Number(input.limit ?? '100');
   const limit = Number.isFinite(parsed) && parsed >= 0 ? Math.trunc(parsed) : 100;

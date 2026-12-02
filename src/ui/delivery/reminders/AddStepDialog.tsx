@@ -1,4 +1,3 @@
-// ステップの追加。送る時刻は「日、時間、分」と「前、後」で入れ、保存は分の整数（負なら前）で送る。
 import { useEffect, useState } from 'react';
 import { Button } from '../../Button';
 import { Dialog } from '../../Dialog';

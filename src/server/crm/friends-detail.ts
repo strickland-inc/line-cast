@@ -1,4 +1,3 @@
-// 友だち1件、metadata、メッセージ履歴と1対1の送信、マイル。
 import { formSubmissions, forms, messagesLog } from '@schema';
 import { and, db, desc, eq, isNull, ne, or, sql } from 'void/db';
 import { env } from 'void/env';
@@ -27,7 +26,6 @@ function parseJson<T>(raw: string | null | undefined, fallback: T): T {
   }
 }
 
-/** `GET /api/friends/:id`。タグ（名前の順）と直近 10 件のフォームの回答つき */
 export async function getFriendDetail(id: string) {
   const friend = await requireFriend(id);
   const [tags, submissions] = await Promise.all([
@@ -61,14 +59,12 @@ export async function getFriendDetail(id: string) {
   };
 }
 
-/** metadata に浅くマージする。値が null の項目は消す */
 export async function updateFriendMetadata(id: string, patch: Record<string, unknown>) {
   const updated = await mergeFriendMetadata(id, patch, { nullDeletes: true });
   if (!updated) throw new ApiError(404, 'Friend not found');
   return { ...serializeFriend(updated), tags: (await getFriendTags(id)).map(serializeTag) };
 }
 
-/** 新しい 200 件を古い順に（test 配信を除く）。友だちが居なくても空の配列 */
 export async function listFriendMessages(friendId: string) {
   const rows = await db
     .select({
@@ -95,11 +91,6 @@ export const sendFriendMessageBody = z.object(
   { error: 'content is required' },
 );
 
-/**
- * 1対1の送信。URL を計測リンクにし（`trackLinks: false` で止める）、`/t` に友だちの印を付けて push する。
- * 送信元は友だちのアカウント。割り当てたアカウントが無効かトークンが空なら LineSenderError で止める。
- * 記録は sendAndLog が、送った本文で `source='manual'`・`line_account_id` つきで残す。
- */
 export async function sendFriendMessage(friendId: string, body: z.infer<typeof sendFriendMessageBody>, requestOrigin: string) {
   const friend = await requireFriend(friendId);
   const sender = await resolveSenderForFriend(friend);
@@ -119,9 +110,6 @@ export async function sendFriendMessage(friendId: string, body: z.infer<typeof s
   return { messageId: result.logIds[0] ?? null };
 }
 
-// ─── マイル ───────────────────────────────────────────────────────────────
-
-/** friends.user_id があれば、同じ人の別アカウントの行と users 宛ての分も含める */
 const WALLET_SCOPE = sql.raw(`(
   ml.beneficiary_friend_id = identity.friend_id
   OR (identity.user_id IS NOT NULL AND (
@@ -135,7 +123,6 @@ export function readMileageLimit(raw: string | undefined): number {
   return Number.isFinite(n) ? Math.min(100, Math.max(1, n)) : 10;
 }
 
-/** `GET /api/friends/:id/mileage` の data（残高と直近の履歴） */
 export async function getFriendMileage(friendId: string, limit: number) {
   await requireFriend(friendId);
   const programId = DEFAULT_MILEAGE_PROGRAM_ID;

@@ -1,5 +1,3 @@
-// /admin/webhooks: 認証と役割（owner・admin だけ）、一覧にシークレットを出さないこと、受信 URL の組み立て、
-// 作成・切替・シークレットの設定・削除の動きと誤りの文、画面の主要な表示。
 import { incomingWebhooks, outgoingWebhooks } from '@schema';
 import { describe, expect, it } from 'vite-plus/test';
 import { eq } from 'void/db';
@@ -24,7 +22,6 @@ async function seed() {
   ]);
 }
 
-/** action を呼び、shared に置かれた結果（一度だけ返すシークレット）も取り出す */
 function withShared(action: (c: never) => unknown) {
   return async (c: { get: (key: string) => unknown }) => {
     await action(c as never);

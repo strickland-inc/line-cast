@@ -1,4 +1,3 @@
-// GET /api/scoring-rules（一覧）と POST /api/scoring-rules（owner・admin。作成）
 import { defineHandler } from 'void';
 import { requireRole } from '../../../src/server/auth';
 import { ok } from '../../../src/server/http';

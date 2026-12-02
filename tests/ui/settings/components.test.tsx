@@ -1,4 +1,3 @@
-// 設定の画面の部品（src/ui/settings）の主要な表示。
 import '../happy';
 import { act } from 'react';
 import { describe, expect, it } from 'vite-plus/test';

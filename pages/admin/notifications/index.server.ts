@@ -1,6 +1,3 @@
-// /admin/notifications。名前は通知だが、中身は「未対応インボックス」（最新の受信メッセージに人間がまだ返していない友だち）。
-// 全員が見られる。サイドバーで選んだアカウントでは絞らず、全アカウント横断で出す。
-// 絞り込み（名前、1時間以上のみ、アカウント）とページ（50件ごと）は URL の query。30秒ごとの自動更新は画面が loader を動かし直す。
 import { defineHandler, defineHead, type InferProps } from 'void';
 import { loadSafely } from '../../../src/server/analytics/page';
 import { requirePageStaff } from '../../../src/server/auth/page';

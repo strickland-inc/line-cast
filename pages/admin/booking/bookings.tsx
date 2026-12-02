@@ -1,5 +1,3 @@
-// /admin/booking/bookings。サロン予約の申込を、今日・今後・過去に分けて確認し、承認・拒否・完了などを付ける。
-// 予約は日時の表（行の見出しが日時、列の見出しが項目）で出す。キーボードとスクリーンリーダーで読める。
 import '../../../src/styles/pages/booking.css';
 import { Link } from '@void/react';
 import { useState } from 'react';

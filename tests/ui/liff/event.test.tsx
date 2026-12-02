@@ -1,4 +1,3 @@
-// イベント予約の画面（?page=event・event-me）。偽の API（mock/fixtures/event.ts）を fetch に差して、表示と送る中身を確かめる
 import '../happy';
 import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
@@ -124,7 +123,6 @@ describe('予約する', () => {
   });
 
   it('承認制のイベントは、その旨を知らせ、受付しましたと出す。備考が空なら null を送る', async () => {
-    // 上限に達していない状態にするため、上限の無い ev-mock の画面を承認制の応答に差し替える
     install('1', (url, method) => {
       if (method === 'POST' && url.pathname.endsWith('/bookings')) return new Response(JSON.stringify({ id: 'x', status: 'requested' }), { status: 201 });
       return null;

@@ -1,5 +1,3 @@
-/* scenarios の画面だけの見た目。値は tokens.css の変数だけを使う。 */
-
 .lc-scenario-grid {
   list-style: none;
   margin: 0;
@@ -30,7 +28,6 @@
   overflow-wrap: anywhere;
 }
 
-/* 友だち追加時設定 */
 .lc-fas-channel {
   margin: 0;
   color: var(--lc-color-text-muted);
@@ -74,7 +71,6 @@
   overflow-wrap: anywhere;
 }
 
-/* シナリオの詳細 */
 .lc-scenario-section-title {
   margin: 0;
   font-size: var(--lc-font-size-h3);

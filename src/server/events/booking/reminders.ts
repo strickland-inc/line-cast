@@ -1,7 +1,3 @@
-// イベント予約のリマインダ。
-// - 前日は「開始日（JST）の前日 18:00 JST」、N 時間前は開始の N 時間前。過去になるものは作らない
-// - cron（*/5 と 0 */6 の両方）は、送る前に retry_count の条件付き UPDATE で行を確保する。
-//   2つの cron が同じ行を読んでも、確保できた1つだけが送る。retry key は行の id（LINE 側でも二重にならない）
 import { db, sql } from 'void/db';
 import type { JobContext } from '../../jobs/context';
 import { pushToFriend } from '../../booking/push';
@@ -12,7 +8,6 @@ const JST_OFFSET_MS = 9 * 3600_000;
 
 export interface ComputedReminder {
   kind: EventReminderKind;
-  /** UTC の ISO（Z） */
   scheduled_at: string;
 }
 
@@ -27,7 +22,6 @@ export function computeRemindersForBooking(input: {
   const nowMs = (input.now ?? new Date()).getTime();
   if (input.reminder_day_before_enabled) {
     const startJst = new Date(startMs + JST_OFFSET_MS);
-    // 前日 18:00 JST = 前日 09:00 UTC
     const dayBefore = Date.UTC(startJst.getUTCFullYear(), startJst.getUTCMonth(), startJst.getUTCDate() - 1, 9, 0, 0);
     if (dayBefore > nowMs) out.push({ kind: 'day_before', scheduled_at: new Date(dayBefore).toISOString() });
   }
@@ -46,14 +40,12 @@ export async function insertRemindersForBooking(bookingId: string, reminders: Co
   }
 }
 
-/** 未送信（pending と再試行待ちの failed）のリマインダを取り消す */
 export async function cancelPendingRemindersFor(bookingId: string): Promise<void> {
   await db.run(sql`
     UPDATE event_booking_reminders SET status = 'cancelled'
      WHERE booking_id = ${bookingId} AND status IN ('pending','failed')`);
 }
 
-/** confirmed にしたときのリマインダを、イベントの設定と枠の開始時刻から作る */
 export async function scheduleRemindersForConfirmed(bookingId: string): Promise<void> {
   const row = await db.get<{ starts_at: string; reminder_day_before_enabled: number; reminder_hours_before: number | null }>(sql`
     SELECT s.starts_at, e.reminder_day_before_enabled, e.reminder_hours_before
@@ -79,13 +71,11 @@ async function rebuild(bookingIds: string[]): Promise<void> {
   }
 }
 
-/** イベントのリマインダ設定が変わったとき、confirmed の予約のリマインダを作り直す */
 export async function rebuildRemindersForEvent(eventId: string): Promise<void> {
   const rows = await db.all<{ id: string }>(sql`SELECT id FROM event_bookings WHERE event_id = ${eventId} AND status = 'confirmed'`);
   await rebuild(rows.map((r) => r.id));
 }
 
-/** 枠の開始時刻が変わったとき、その枠の confirmed の予約のリマインダを作り直す */
 export async function rebuildRemindersForSlot(slotId: string): Promise<void> {
   const rows = await db.all<{ id: string }>(sql`SELECT id FROM event_bookings WHERE slot_id = ${slotId} AND status = 'confirmed'`);
   await rebuild(rows.map((r) => r.id));
@@ -107,9 +97,6 @@ interface DueReminder {
   line_user_id: string;
 }
 
-// 期限の来たリマインダを送る。5 分ごとと 6 時間ごとの両方で走る。
-// 対象は pending と failed、scheduled_at が過ぎ、予約が confirmed で、枠がまだ始まっていないもの（100件まで）。
-// 失敗は failed、3回目の失敗で failed_permanent。
 export async function processDueEventReminders(ctx: Pick<JobContext, 'now' | 'logger'>): Promise<{ sent: number; failed: number }> {
   const nowIso = ctx.now.toISOString();
   const due = await db.all<DueReminder>(sql`
@@ -131,7 +118,6 @@ export async function processDueEventReminders(ctx: Pick<JobContext, 'now' | 'lo
   let sent = 0;
   let failed = 0;
   for (const row of due) {
-    // retry_count を確保の印に使う。同じ行を読んだ別の cron は 0 行になって飛ばす
     const claim = await db.run(sql`
       UPDATE event_booking_reminders SET retry_count = retry_count + 1
        WHERE id = ${row.id} AND retry_count = ${row.retry_count} AND status IN ('pending','failed')`);

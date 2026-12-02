@@ -1,4 +1,3 @@
-// GET /api/webhooks/incoming（一覧。secret は返さない）、POST（owner・admin。作成。secret はこの応答でだけ返す）
 import { defineHandler } from 'void';
 import { requireRole } from '../../../../src/server/auth';
 import { ok } from '../../../../src/server/http';

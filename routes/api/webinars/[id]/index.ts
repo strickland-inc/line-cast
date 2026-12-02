@@ -1,5 +1,3 @@
-// GET /api/webinars/:id、PUT（owner・admin。部分更新）、DELETE（owner・admin）。
-// DELETE も作成・更新と同じく owner・admin だけ
 import { defineHandler } from 'void';
 import { requireRole } from '../../../../src/server/auth';
 import { ok } from '../../../../src/server/http';

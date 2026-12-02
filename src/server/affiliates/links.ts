@@ -1,5 +1,3 @@
-// アフィリエイトのリンク。
-// `/r/:ref` と applyRefAttribution（src/server/liff）もここを使う。関数の形を変えるときは呼び出し側も直す。
 import { affiliateLinks, affiliateOffers, affiliates } from '@schema';
 import { db, eq, sql } from 'void/db';
 import { jstNow } from '../time';
@@ -10,7 +8,6 @@ export type AffiliateOfferRow = typeof affiliateOffers.$inferSelect;
 
 const BASE62 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 
-/** base62 の ref コード。偏りを避けるため 248 以上のバイトは捨てる */
 export function generateRefSlug(length = 6): string {
   let result = '';
   while (result.length < length) {
@@ -28,11 +25,9 @@ export interface CreateAffiliateLinkInput {
   affiliateId: string;
   label?: string | null;
   lineAccountId?: string | null;
-  /** 案件。無ければ汎用リンク */
   offerId?: string | null;
 }
 
-/** ref コードが重なったら作り直す（3 回までは 6 文字、それ以降は 8 文字） */
 export async function createAffiliateLink(input: CreateAffiliateLinkInput, slug: (len: number) => string = generateRefSlug): Promise<AffiliateLinkRow> {
   const id = crypto.randomUUID();
   const now = jstNow();
@@ -65,7 +60,6 @@ export async function getAffiliateLinkByRefCode(refCode: string): Promise<Affili
   return row ?? null;
 }
 
-/** `/r/:ref` がアフィリエイトのリンクに当たったときのクリック数 */
 export async function incrementAffiliateLinkClick(refCode: string): Promise<void> {
   await db
     .update(affiliateLinks)

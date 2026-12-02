@@ -1,4 +1,3 @@
-// 編集画面の「概要・分析」タブ。loader が読んだ集計を、表と数字で出す（グラフは色だけに頼らず、数も必ず書く）。
 import { useRouter } from '@void/react';
 import { Avatar } from './Avatar';
 import { Button, Card, DataTable, EmptyState, ErrorState, StatCard, StatusBadge, type DataTableColumn } from '../../index';
@@ -82,7 +81,6 @@ interface StageRow {
   key: string;
   label: string;
   value: number;
-  /** 割合の分母の説明 */
   base: number;
 }
 

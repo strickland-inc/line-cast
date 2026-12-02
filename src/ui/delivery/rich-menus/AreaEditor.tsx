@@ -1,6 +1,3 @@
-// 領域の編集。画像の上のキャンバス（マウスで描く、動かす、大きさを変える）と、
-// キーボードだけで同じことができる領域の一覧（Tab で選び、矢印で動かし、Alt + 矢印で大きさを変え、Delete で消し、Escape で選択を外す）。
-// 変更は読み上げ用の領域（role="status"）に「領域 2：x 0, y 843, 幅 1250, 高さ 843」の形で知らせる。
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { Button } from '../../Button';
 import { cx } from '../../cx';
@@ -33,7 +30,6 @@ export interface AreaEditorProps {
   selectedId: string | null;
   onSelect: (id: string | null) => void;
   onAreasChange: (areas: EditorArea[]) => void;
-  /** プレビュー中は、領域を押すと動作を知らせる（編集はしない） */
   preview?: boolean;
   onPreviewAction?: (area: EditorArea, index: number) => void;
   disabled?: boolean;

@@ -1,4 +1,3 @@
-// GET /api/affiliates/:id/links（ここだけ snake_case の行に offer_name を足して返す）
 import { defineHandler } from 'void';
 import { getAffiliateById, listAffiliateLinkRowsWithOfferName } from '../../../../src/server/affiliates';
 import { fail, ok } from '../../../../src/server/http';

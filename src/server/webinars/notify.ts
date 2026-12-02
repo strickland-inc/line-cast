@@ -1,5 +1,3 @@
-// ウェビナーの LINE 送信: 予約の受付確認と、開始リマインド（cron）。
-// pushToFriend（sendAndLog）で直接送り、messages_log に `source='webinar'`、`delivery_type='push'`（プロキシの記録と同じ数え方）で残す。
 import { db, sql } from 'void/db';
 import { env } from 'void/env';
 import { pushToFriend } from '../booking/push';
@@ -14,19 +12,16 @@ export function buildWebinarUrl(liffId: string, slug: string, sessionStartAt: nu
   return `https://liff.line.me/${liffId}/?page=webinar&slug=${encodeURIComponent(slug)}&sessionStartAt=${sessionStartAt}&liffId=${liffId}`;
 }
 
-/** `5月3日(土) 9:30` の形（JST） */
 export function formatJstDateTime(epochSeconds: number): string {
   const d = new Date((epochSeconds + 9 * 3600) * 1000);
   const days = ['日', '月', '火', '水', '木', '金', '土'];
   return `${d.getUTCMonth() + 1}月${d.getUTCDate()}日(${days[d.getUTCDay()]}) ${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
 }
 
-/** env の LIFF_URL から LIFF ID を抜く（アカウントの liff_id が無いときの代わり） */
 export function defaultLiffId(): string | null {
   return /liff\.line\.me\/([^/?]+)/.exec(env.LIFF_URL ?? '')?.[1] ?? null;
 }
 
-/** 送信元のアカウントの LIFF ID。アカウントに無ければ env の LIFF_URL の ID */
 export async function liffIdForAccount(accountId: string | null): Promise<string | null> {
   if (accountId) {
     const row = await db.get<{ liff_id: string | null }>(sql`SELECT liff_id FROM line_accounts WHERE id = ${accountId}`);
@@ -48,10 +43,6 @@ async function loadFriend(friendId: string): Promise<FriendTarget | null> {
   );
 }
 
-/**
- * ウェビナーの送信。送信元はウェビナーのアカウント、無ければ友だちのアカウント。
- * どちらも無いときは env のトークン（cron では ctx.defaultLineClient）。
- */
 export async function pushWebinarMessage(
   friend: FriendTarget,
   accountId: string | null,
@@ -69,7 +60,6 @@ export async function pushWebinarMessage(
   });
 }
 
-/** 予約直後の受付確認。失敗しても予約は成り立つので、ログだけ残す。retry key は毎回の UUID */
 export async function sendRegistrationConfirmation(
   webinar: { account_id: string | null; title: string; slug: string },
   friendId: string,
@@ -101,11 +91,6 @@ interface DueRegistration {
   account_id: string | null;
 }
 
-/**
- * 開始リマインド（5 分ごと）。開始 5 分前〜回の終わりまでの、未通知の予約に1回だけ送る。
- * 送ってから notified_at を書くと、cron が重なったときに2本とも送りうる（retry key で弾かれても2回記録される）。
- * そのため送る前に `notified_at IS NULL` の条件付き UPDATE で行を取り、失敗したら NULL に戻して次の回で再試行する。
- */
 export async function processWebinarReminders(ctx: JobContext): Promise<{ sent: number; failed: number }> {
   const now = Math.floor(ctx.now.getTime() / 1000);
   const due = await db.all<DueRegistration>(sql`
@@ -124,13 +109,11 @@ export async function processWebinarReminders(ctx: JobContext): Promise<{ sent: 
     try {
       const friend = await loadFriend(reg.friend_id);
       if (!friend?.is_following) {
-        // ブロック中などは送らずに消化する（毎回積み直さない）
         await db.run(sql`UPDATE webinar_registrations SET notified_at = ${jstNow()} WHERE id = ${reg.id} AND notified_at IS NULL`);
         continue;
       }
       const liffId = await liffIdForAccount(reg.account_id);
       if (!liffId) {
-        // 何も書かない。回が終わるまで毎回試す
         failed++;
         continue;
       }

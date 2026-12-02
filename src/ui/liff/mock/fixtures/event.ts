@@ -1,5 +1,3 @@
-// `?page=event` と `?page=event-me` の偽の API。本物と同じく封筒なしの本文を返す（routes/api/liff/events/**）。
-// 印: `empty` は枠と予約を空にする。イベント ID `ev-limit` は予約済みで上限 1、`ev-approval` は承認制で上限 2、`ev-missing` は 404
 import { fail, type MockReply, type MockRoute } from '../types';
 
 const HOUR = 3600_000;
@@ -23,7 +21,6 @@ const EVENTS: Record<string, { name: string; requires_approval: number; max: num
 
 let bookings: MockBooking[] | null = null;
 
-/** 画面の操作（キャンセル）で書き換えた予約を最初の状態へ戻す。試験が使う */
 export function resetEventMock(): void {
   bookings = null;
 }

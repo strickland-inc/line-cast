@@ -100,7 +100,6 @@ describe('台本のコメントと CTA', () => {
       expect((await call('PUT', `/api/webinars/${w.id}/${path}`, { json })).status).toBe(401);
       expect((await call('PUT', `/api/webinars/${w.id}/${path}`, { bearer: admin.apiKey, json })).json().data).toEqual({ count: 1 });
     }
-    // 視聴者のコメントと分析は読み取りだけなので、staff も読める
     expect((await call('GET', `/api/webinars/${w.id}/analytics`, { bearer: member.apiKey })).status).toBe(200);
     expect((await call('GET', `/api/webinars/${w.id}/user-comments`, { bearer: member.apiKey })).status).toBe(200);
   });

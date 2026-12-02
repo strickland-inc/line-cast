@@ -1,4 +1,3 @@
-// POST /api/liff/send-form-link（LIFF。本文の idToken の sub と lineUserId の一致を確かめる）。フォームの案内を push する
 import { defineHandler } from 'void';
 import { deferFor, sendLiffFormLink, type SendFormLinkBody } from '../../../src/server/liff';
 

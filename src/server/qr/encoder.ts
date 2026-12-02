@@ -1,8 +1,5 @@
-// QR コードの符号化（JIS X 0510 / ISO/IEC 18004）。バイトモードだけを持つ。
-
 export type EccLevel = 'L' | 'M' | 'Q' | 'H';
 
-// 型番ごとのブロックあたりの誤り訂正コード語数と、ブロック数（添字 0 は使わない）
 const ECC_CODEWORDS_PER_BLOCK: Record<EccLevel, readonly number[]> = {
   L: [-1, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28, 28, 28, 30, 30, 26, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
   M: [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28],
@@ -15,7 +12,6 @@ const NUM_ERROR_CORRECTION_BLOCKS: Record<EccLevel, readonly number[]> = {
   Q: [-1, 1, 1, 2, 2, 4, 4, 6, 6, 8, 8, 8, 10, 12, 16, 12, 17, 16, 18, 21, 20, 23, 23, 25, 27, 29, 34, 34, 35, 38, 40, 43, 45, 48, 51, 53, 56, 59, 62, 65, 68],
   H: [-1, 1, 1, 2, 4, 4, 4, 5, 6, 8, 8, 11, 11, 16, 16, 18, 16, 19, 21, 25, 25, 25, 34, 30, 32, 35, 37, 40, 42, 45, 48, 51, 54, 57, 60, 63, 66, 70, 74, 77, 81],
 };
-/** 形式情報に入れる誤り訂正レベルの2ビット */
 const ECC_FORMAT_BITS: Record<EccLevel, number> = { L: 1, M: 0, Q: 3, H: 2 };
 
 export class QrDataTooLongError extends Error {
@@ -29,11 +25,9 @@ export interface QrCode {
   version: number;
   size: number;
   mask: number;
-  /** modules[y][x] が true なら暗いモジュール */
   modules: boolean[][];
 }
 
-/** 型番の全モジュールのうち、データとコード語に使える数（ビット） */
 function rawDataModules(ver: number): number {
   let result = (16 * ver + 128) * ver + 64;
   if (ver >= 2) {
@@ -47,8 +41,6 @@ function rawDataModules(ver: number): number {
 function dataCodewords(ver: number, ecl: EccLevel): number {
   return Math.floor(rawDataModules(ver) / 8) - ECC_CODEWORDS_PER_BLOCK[ecl][ver]! * NUM_ERROR_CORRECTION_BLOCKS[ecl][ver]!;
 }
-
-// ─── リード・ソロモン ───────────────────────────────────────────────────────
 
 function gfMultiply(x: number, y: number): number {
   let z = 0;
@@ -85,7 +77,6 @@ function rsRemainder(data: readonly number[], divisor: readonly number[]): numbe
   return result;
 }
 
-/** データ語をブロックに分け、誤り訂正語を付けて交互に並べる */
 function addEccAndInterleave(data: readonly number[], ver: number, ecl: EccLevel): number[] {
   const numBlocks = NUM_ERROR_CORRECTION_BLOCKS[ecl][ver]!;
   const blockEccLen = ECC_CODEWORDS_PER_BLOCK[ecl][ver]!;
@@ -104,14 +95,11 @@ function addEccAndInterleave(data: readonly number[], ver: number, ecl: EccLevel
   const result: number[] = [];
   for (let i = 0; i < blocks[0]!.length; i++) {
     blocks.forEach((block, j) => {
-      // 短いブロックの埋め草は飛ばす
       if (i !== shortBlockLen - blockEccLen || j >= numShortBlocks) result.push(block[i]!);
     });
   }
   return result;
 }
-
-// ─── 図形の配置 ────────────────────────────────────────────────────────────
 
 class Matrix {
   readonly modules: boolean[][];
@@ -201,7 +189,6 @@ function drawFunctionPatterns(m: Matrix, ver: number, ecl: EccLevel): void {
   const n = align.length;
   for (let i = 0; i < n; i++) {
     for (let j = 0; j < n; j++) {
-      // 位置検出パターンと重なる3隅には置かない
       if (!((i === 0 && j === 0) || (i === 0 && j === n - 1) || (i === n - 1 && j === 0))) drawAlignment(m, align[i]!, align[j]!);
     }
   }
@@ -256,8 +243,6 @@ function applyMask(m: Matrix, mask: number): void {
     }
   }
 }
-
-// ─── マスクの評価（失点の規則 1〜4） ─────────────────────────────────────────
 
 const PENALTY_N1 = 3;
 const PENALTY_N2 = 3;
@@ -328,17 +313,12 @@ function penaltyScore(modules: boolean[][], size: number): number {
   return result;
 }
 
-// ─── 入口 ──────────────────────────────────────────────────────────────────
-
 export interface EncodeOptions {
   ecl?: EccLevel;
-  /** 型番を決める（試験で他の実装と比べるため）。省略すると入る最小の型番 */
   version?: number;
-  /** マスクを決める（試験用）。省略すると失点の最も低いもの */
   mask?: number;
 }
 
-/** バイト列を QR コードにする。入らなければ QrDataTooLongError */
 export function encodeQr(data: Uint8Array, options: EncodeOptions = {}): QrCode {
   const ecl = options.ecl ?? 'M';
   let ver = options.version ?? 0;
@@ -360,7 +340,7 @@ export function encodeQr(data: Uint8Array, options: EncodeOptions = {}): QrCode 
   const append = (value: number, len: number) => {
     for (let i = len - 1; i >= 0; i--) bits.push((value >>> i) & 1);
   };
-  append(0b0100, 4); // バイトモード
+  append(0b0100, 4);
   append(data.length, countBits);
   for (const b of data) append(b, 8);
   append(0, Math.min(4, capacityBits - bits.length));
@@ -390,7 +370,7 @@ export function encodeQr(data: Uint8Array, options: EncodeOptions = {}): QrCode 
         best = score;
         mask = candidate;
       }
-      applyMask(m, candidate); // XOR なので2回で元に戻る
+      applyMask(m, candidate);
     }
   }
   applyMask(m, mask);

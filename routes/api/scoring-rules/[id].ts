@@ -1,5 +1,3 @@
-// GET /api/scoring-rules/:id（updatedAt を返さない）
-// PUT・DELETE /api/scoring-rules/:id（owner・admin。DELETE は無くても 200）
 import { defineHandler } from 'void';
 import { requireRole } from '../../../src/server/auth';
 import { fail, ok } from '../../../src/server/http';

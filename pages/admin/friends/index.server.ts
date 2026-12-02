@@ -1,5 +1,3 @@
-// /admin/friends（友だちリスト）。選択中の LINE アカウントの友だちを、名前の検索・タグ・対応マーク・並び順で絞り、20件ずつ出す。
-// 行の「タグ編集」で付け外しができる（役割は全員）。
 import { defineHead, type InferProps } from 'void';
 import { defineHandler } from 'void/handler';
 import { readSelectedAccount } from '../../../src/server/admin-shell';
@@ -33,7 +31,6 @@ export const loader = defineHandler(async (c) => {
   await requirePageStaff(c);
   const filters = readFriendFilters(new URL(c.req.url));
   const account = await readSelectedAccount(c);
-  // タグの候補はアカウントで絞らない（タグは全アカウント共通）。読めなくても一覧は出す
   const tags = await listAdminTags(false).catch((error: unknown) => {
     console.error('[admin-friends] tags failed', error);
     return [];

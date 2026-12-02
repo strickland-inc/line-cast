@@ -1,4 +1,3 @@
-// PATCH /api/conversions/events/:id/approval（owner・admin。アフィリエイトの CV の承認と却下）
 import { defineHandler } from 'void';
 import { approvalBody } from '../../../../../src/server/affiliates';
 import { requireRole } from '../../../../../src/server/auth';

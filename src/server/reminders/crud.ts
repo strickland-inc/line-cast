@@ -1,9 +1,3 @@
-// 日付基準のリマインダの作成・変更・削除、ステップ、友だちの登録。
-//
-// - POST /api/reminders は line_account_id を同じ INSERT で書く
-// - ステップの追加と登録で、リマインダ・友だちが無ければ 404（外部キーの誤りを 500 にしない）
-// - messageType と targetDate の不正は 400（日付が不正だと、配信されないまま残る）
-// - ステップの削除は `:reminderId` でも絞る（別のリマインダのステップを消さない）
 import { friendReminders, friends, reminderSteps, reminders } from '@schema';
 import { and, asc, db, desc, eq } from 'void/db';
 import { ApiError } from '../http';
@@ -47,7 +41,6 @@ export function serializeReminderStep(row: ReminderStepRow) {
   };
 }
 
-/** 新しい順。lineAccountId を渡すと、そのアカウントの行だけ（NULL の行は含めない） */
 export async function listReminders(lineAccountId?: string): Promise<ReminderRow[]> {
   return db
     .select()
@@ -61,7 +54,6 @@ export async function getReminder(id: string): Promise<ReminderRow | null> {
   return row ?? null;
 }
 
-/** ステップは offset_minutes の順 */
 export async function getReminderSteps(reminderId: string): Promise<ReminderStepRow[]> {
   return db.select().from(reminderSteps).where(eq(reminderSteps.reminderId, reminderId)).orderBy(asc(reminderSteps.offsetMinutes));
 }
@@ -85,7 +77,6 @@ export async function createReminder(body: Record<string, unknown>): Promise<Rem
   return row!;
 }
 
-/** name・description・isActive だけを変える（lineAccountId は変えない）。無ければ null */
 export async function updateReminder(id: string, body: Record<string, unknown>): Promise<ReminderRow | null> {
   const patch: Partial<typeof reminders.$inferInsert> = {};
   if (body.name !== undefined) {
@@ -104,7 +95,6 @@ export async function updateReminder(id: string, body: Record<string, unknown>):
   return getReminder(id);
 }
 
-/** 存在しなくても成功。ステップと登録は ON DELETE CASCADE で消える */
 export async function deleteReminder(id: string): Promise<void> {
   await db.delete(reminders).where(eq(reminders.id, id));
 }
@@ -135,15 +125,10 @@ export async function addReminderStep(reminderId: string, body: Record<string, u
   return row!;
 }
 
-/** 存在しなくても成功。ほかのリマインダのステップは消さない */
 export async function deleteReminderStep(reminderId: string, stepId: string): Promise<void> {
   await db.delete(reminderSteps).where(and(eq(reminderSteps.id, stepId), eq(reminderSteps.reminderId, reminderId)));
 }
 
-/**
- * 友だちを基準日つきで登録する。配信は cron（processReminderDeliveries）。重複登録は止めない。
- * targetDate は Date として読める文字列（`2026-12-01` や `2026-12-01T10:00:00+09:00`）。
- */
 export async function enrollFriendInReminder(reminderId: string, friendId: string, body: Record<string, unknown>): Promise<FriendReminderRow> {
   if (!body.targetDate) throw new ApiError(400, 'targetDate is required');
   if (typeof body.targetDate !== 'string' || Number.isNaN(new Date(body.targetDate).getTime())) {
@@ -160,12 +145,10 @@ export async function enrollFriendInReminder(reminderId: string, friendId: strin
   return row!;
 }
 
-/** 友だちの登録（基準日の順） */
 export async function listFriendReminders(friendId: string): Promise<FriendReminderRow[]> {
   return db.select().from(friendReminders).where(eq(friendReminders.friendId, friendId)).orderBy(asc(friendReminders.targetDate));
 }
 
-/** 行は消さず `cancelled` にする。存在しなくても成功 */
 export async function cancelFriendReminder(id: string): Promise<void> {
   await db.update(friendReminders).set({ status: 'cancelled', updatedAt: jstNow() }).where(eq(friendReminders.id, id));
 }

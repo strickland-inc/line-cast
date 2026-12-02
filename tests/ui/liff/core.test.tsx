@@ -1,5 +1,3 @@
-// LIFF の入口の土台: URL の読み方、起動（ログインとやり直し）、友だち追加の流れ、友だちの関門、
-// `?page=book`、開発用の偽物、head（SDK の読み込み）。
 import '../happy';
 import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
@@ -59,7 +57,6 @@ interface Call {
   body: unknown;
 }
 
-/** fetch を差し替え、呼ばれた中身を残す。応答は path ごとに決める */
 function stubFetch(reply: (call: Call) => { status?: number; body: unknown } = () => ({ body: { success: true, data: {} } })): Call[] {
   const calls: Call[] = [];
   vi.stubGlobal('fetch', async (input: string, init?: RequestInit) => {
@@ -238,7 +235,6 @@ describe('友だち追加の流れ（?page= 無し）', () => {
     expect(links[1]?.body).toMatchObject({ crossAccountToken: 'v1.tok' });
     expect(calls.filter((c) => c.path === '/api/liff/send-form-link')).toHaveLength(1);
     expect(mounted.container.querySelector('h1')?.textContent).toBe('登録完了');
-    // もう一度戻ってきても二重に送らない
     await act(async () => {
       document.dispatchEvent(new Event('visibilitychange'));
     });
@@ -323,7 +319,6 @@ describe('友だちの関門', () => {
 
 describe('?page=book', () => {
   it('月を週の行にし、過ぎた日と今日を印す', () => {
-    // 2026 年 12 月 1 日は火曜。日・月の 2 つが空く
     const weeks = buildMonth(2026, 11, new Date(2026, 11, 15));
     expect(weeks[0]?.slice(0, 3).map((d) => d?.day ?? null)).toEqual([null, null, 1]);
     expect(weeks.every((w) => w.length === 7)).toBe(true);
@@ -396,7 +391,6 @@ describe('開発用の偽物と head', () => {
     expect(liffEntryHead({ ...base, devMock: null }).script).toEqual([{ src: LIFF_SDK_URL, charset: 'utf-8' }]);
     expect(liffEntryHead({ ...base, devMock: '1' }).script).toEqual([]);
     expect(liffEntryHead({ ...base, devMock: null }).title).toBe('フォーム');
-    // 拡大を止める viewport（user-scalable=no）は入れない
     expect(liffEntryHead({ ...base, devMock: null }).meta.find((m) => m.name === 'viewport')?.content).not.toContain('user-scalable');
   });
 });

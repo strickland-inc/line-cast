@@ -1,4 +1,3 @@
-// GET・PUT /api/affiliate-offers/:id
 import { defineHandler } from 'void';
 import { getAffiliateOfferById, readJsonObject, serializeOffer, updateAffiliateOffer } from '../../../src/server/affiliates';
 import { fail, ok } from '../../../src/server/http';

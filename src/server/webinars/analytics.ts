@@ -1,5 +1,3 @@
-// GET /api/webinars/:id/analytics の集計。
-// 視聴完了は長さの 90%。参加者は 200 人まで。
 import { db, sql } from 'void/db';
 
 type Row = Record<string, unknown>;
@@ -14,7 +12,6 @@ async function sessionStats(id: string) {
      GROUP BY session_start_at ORDER BY session_start_at DESC`);
 }
 
-/** 離脱の位置。10 分（600 秒）刻み */
 async function dropoff(id: string) {
   return db.all<Row>(sql`
     SELECT (last_position_seconds / 600) * 600 AS bucket_start, COUNT(*) AS viewers
@@ -22,7 +19,6 @@ async function dropoff(id: string) {
      GROUP BY bucket_start ORDER BY bucket_start`);
 }
 
-/** 友だちごと。回数は全回、位置・CTA・フォームは最新の回だけ */
 async function participants(id: string, limit: number) {
   return db.all<Row>(sql`
     WITH ranked AS (
@@ -75,7 +71,6 @@ async function summary(id: string, completion: number) {
   );
 }
 
-/** 日ごと。JST の保存文字列の先頭 10 字で日付を取る */
 async function daily(id: string) {
   return db.all<Row>(sql`
     WITH regs AS (SELECT friend_id, created_at FROM webinar_registrations WHERE webinar_id = ${id}),
@@ -100,7 +95,6 @@ async function daily(id: string) {
      ORDER BY d.stat_date ASC`);
 }
 
-/** CTA → フォームのファネル。追客の設定の enabled_at より後だけを数える（設定が無ければ 0 が多くなる） */
 async function formFunnel(id: string) {
   const row =
     (await db.get<Row>(sql`
@@ -168,7 +162,6 @@ export async function getWebinarAnalytics(webinar: { id: string; duration_second
       firstJoinedAt: p.first_joined_at,
       latestJoinedAt: p.latest_joined_at,
       latestWatchedSeconds: p.latest_watched_seconds,
-      // 古い管理画面のための互換の項目
       maxWatchedSeconds: p.latest_watched_seconds,
       ctaClickedAt: p.cta_clicked_at,
       registered: Boolean(p.registered),

@@ -18,7 +18,6 @@ interface WeeklyFormData {
   days: DayHours[];
 }
 
-/** 毎週の受付時間。受付する曜日にチェックを付け、開始と終了の時刻を決める。保存すると、先の日付すべてに適用される */
 export function WeeklyHoursForm({ staffId, weekly }: WeeklyHoursFormProps) {
   const form = useForm('/admin/booking/staff/shifts?saveWeekly', { staff_id: staffId, days: weekly } as never, {
     throwOnError: false,

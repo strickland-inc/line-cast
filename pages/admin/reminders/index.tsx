@@ -1,4 +1,3 @@
-// /admin/reminders。リマインダーの一覧。行を開くと、有効の切り替えと削除、ステップの一覧と追加が出る。
 import '../../../src/styles/pages/delivery.css';
 import { Fragment, useState } from 'react';
 import { Button, ConfirmDialog, EmptyState, Icon, Notification, PageHeader, StatusBadge, Switch } from '../../../src/ui';

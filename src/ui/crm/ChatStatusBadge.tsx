@@ -18,7 +18,6 @@ export function asChatStatus(value: string | null | undefined): ChatStatus {
   return value === 'unread' || value === 'in_progress' ? value : 'resolved';
 }
 
-/** 個別チャットの状態（未読・対応中・解決済）。`mark` は友だち一覧の対応マーク（未対応・対応中・対応済み） */
 export function ChatStatusBadge({ status, variant = 'chat' }: { status: string | null | undefined; variant?: 'chat' | 'mark' }) {
   const entry = (variant === 'mark' ? markLabel : chatLabel)[asChatStatus(status)];
   return <StatusBadge tone={entry.tone}>{entry.label}</StatusBadge>;

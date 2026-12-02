@@ -1,10 +1,7 @@
-// アカウント間の友だちの重複の統計。
-// 結果を isolate のメモリに 5 分持つ（`refresh=1` で取り直す。0 件の結果は持たない）。
 import { db } from 'void/db';
 import { rawSql } from '../mileage/raw';
 import { identityKeySql } from './identity';
 
-/** 1 通の単価（円）。固定値 */
 const MSG_UNIT_YEN = 3;
 const CACHE_TTL_MS = 5 * 60 * 1000;
 
@@ -68,7 +65,6 @@ export async function computeDuplicatesStats(options: { forceRefresh?: boolean }
                 la.name ASC`),
   );
 
-  // 重なりの表は SQL の自己結合だと D1 の CPU の上限に当たる。組を取って JS で数える
   const pairs = await db.all<{ ident_key: string; line_account_id: string }>(
     rawSql(`
       WITH ${IDENT_CTE},

@@ -7,7 +7,6 @@ const RISK: Record<string, { label: string; tone: BadgeTone; icon: IconName }> =
   danger: { label: '危険', tone: 'danger', icon: 'error' },
 };
 
-/** BAN risk as text plus icon (never color alone). */
 export function RiskBadge({ level }: { level: string }) {
   const risk = RISK[level] ?? { label: level, tone: 'neutral' as const, icon: 'dot' as const };
   return (

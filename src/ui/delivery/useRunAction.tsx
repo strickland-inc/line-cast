@@ -1,21 +1,16 @@
-// ページの action を呼ぶ小さな道具。押したボタンの処理中、誤りの文、完了の文を持つ。
-// 呼び先は `/admin/<画面>?<action 名>`（Void の named actions）。成功すると Void が loader を呼び直し、画面が新しい値になる。
 import { action, isVoidActionError } from '@void/react';
 import { useCallback, useState } from 'react';
 import { Notification } from '../feedback';
 
-/** src/server/delivery-admin/page.ts の DELIVERY_RESULT_KEY と同じ */
 export const DELIVERY_RESULT_KEY = 'deliveryResult';
 
 export interface RunOptions {
   data?: Record<string, unknown>;
   method?: 'POST' | 'PUT' | 'PATCH' | 'DELETE';
-  /** 成功したときに出す文 */
   success?: string;
 }
 
 export interface RunResult {
-  /** action が setActionResult() で置いた値 */
   result: unknown;
 }
 
@@ -34,9 +29,6 @@ export function useRunAction() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  /**
-   * `key` は押したボタンの名前（処理中の表示に使う）。成功なら RunResult、失敗なら null を返し、文は error に入る。
-   */
   const run = useCallback(async (key: string, url: string, options: RunOptions = {}): Promise<RunResult | null> => {
     setPending(key);
     setError(null);
@@ -68,10 +60,6 @@ export function useRunAction() {
 
 type Run = ReturnType<typeof useRunAction>['run'];
 
-/**
- * MessageEditor の onUploadImage に渡す関数。`url` は uploadImageFromAction() を呼ぶ action
- * （例 `/admin/broadcasts?uploadImage`）。成功なら画像の公開 URL を返す。
- */
 export function imageUploader(run: Run, url: string) {
   return async (file: File): Promise<string | null> => {
     const res = await run('upload-image', url, { data: { file } });
@@ -84,11 +72,9 @@ export interface ActionFeedbackProps {
   error: string | null;
   notice: string | null;
   onDismiss?: () => void;
-  /** 誤りの見出し。既定は「操作を完了できませんでした」 */
   errorTitle?: string;
 }
 
-/** 操作の結果の通知。誤りは role="alert"、完了は role="status" で読み上げる */
 export function ActionFeedback({ error, notice, onDismiss, errorTitle = '操作を完了できませんでした' }: ActionFeedbackProps) {
   if (error) {
     return (

@@ -1,4 +1,3 @@
-// POST /api/admin/content-leak-check（owner・admin）。タグの友だちのうち、その文字列を含む送信を受けた人数
 import { defineHandler } from 'void';
 import { requireRole } from '../../../src/server/auth';
 import { contentLeakCheck, tagContentBody } from '../../../src/server/crm/admin-ops';

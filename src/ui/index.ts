@@ -1,8 +1,3 @@
-/**
- * Shared admin UI. Screens import from here, e.g.
- *   import { PageHeader, DataTable, Button } from '../../src/ui';
- * Styles: src/styles/tokens.css, base.css, components.css (loaded by the admin layouts).
- */
 export {
   Button,
   LinkButton,

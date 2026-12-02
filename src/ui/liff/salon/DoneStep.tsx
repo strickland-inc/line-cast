@@ -8,14 +8,12 @@ export interface DoneStepProps {
 
 export default function DoneStep({ ctx, onHistory }: DoneStepProps) {
   const close = () => {
-    // LINE アプリの外では liff.closeWindow が動かないので window.close
     try {
       if (ctx.session.liff.isInClient()) {
         ctx.session.liff.closeWindow();
         return;
       }
     } catch {
-      // 閉じられなければ、ブラウザの window.close に任せる
     }
     window.close();
   };

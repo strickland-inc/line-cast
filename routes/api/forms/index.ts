@@ -1,5 +1,3 @@
-// GET /api/forms（一覧。最後の回答の時刻と、回答のあったアカウントつき）
-// POST /api/forms（作成。201）
 import { defineHandler } from 'void';
 import { createForm, createFormBody, defaultLiffId, listFormsWithStats, serializeForm } from '../../../src/server/forms';
 import { ok } from '../../../src/server/http';

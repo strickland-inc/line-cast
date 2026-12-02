@@ -1,8 +1,6 @@
-// LINE ログイン（認可の URL、認可コードの交換）と LIFF のトークンの検証、チャネルアクセストークンの発行。
 import { LINE_API_ORIGIN } from './client';
 import { LineApiError } from './errors';
 
-/** LINE ログインの認可画面。ブラウザをここへ転送する（API の呼び出しではない） */
 export const LINE_LOGIN_AUTHORIZE_URL = 'https://access.line.me/oauth2/v2.1/authorize';
 
 export interface LoginTokens {
@@ -10,10 +8,6 @@ export interface LoginTokens {
   id_token: string;
 }
 
-/**
- * 認可コードをトークンに替える（POST /oauth2/v2.1/token）。通らなければ null（理由はログに残す）。
- * `/auth/callback` が使う。
- */
 export async function exchangeLoginCode(input: {
   code: string;
   redirectUri: string;
@@ -39,7 +33,6 @@ export async function exchangeLoginCode(input: {
   return tokens?.access_token && tokens.id_token ? { access_token: tokens.access_token, id_token: tokens.id_token } : null;
 }
 
-/** ID トークンを検証した中身（https://developers.line.biz/ja/reference/line-login/#verify-id-token） */
 export interface VerifiedIdToken {
   iss: string;
   sub: string;
@@ -53,10 +46,6 @@ export interface VerifiedIdToken {
   email?: string;
 }
 
-/**
- * ID トークンを LINE に照会する（POST /oauth2/v2.1/verify）。通らなければ null。
- * `clientId` は LINE ログインのチャネル ID。
- */
 export async function verifyIdToken(
   idToken: string,
   clientId: string,
@@ -78,10 +67,6 @@ export async function verifyIdToken(
   return verified?.sub ? verified : null;
 }
 
-/**
- * ID トークンを、候補のチャネルで順に照会する。最初に通ったものの sub（LINE のユーザー ID）を返す。
- * 候補は env LINE_LOGIN_CHANNEL_ID と各アカウントの login_channel_id。
- */
 export async function verifyIdTokenForChannels(idToken: string, channelIds: string[]): Promise<VerifiedIdToken | null> {
   for (const channelId of new Set(channelIds.filter(Boolean))) {
     const verified = await verifyIdToken(idToken, channelId);
@@ -92,12 +77,10 @@ export async function verifyIdTokenForChannels(idToken: string, channelIds: stri
 
 export interface VerifiedAccessToken {
   scope: string;
-  /** トークンを発行した LINE ログインのチャネル ID。自分のチャネルかを必ず確かめる */
   client_id: string;
   expires_in: number;
 }
 
-/** アクセストークンを LINE に照会する（GET /oauth2/v2.1/verify）。通らなければ null */
 export async function verifyAccessToken(accessToken: string): Promise<VerifiedAccessToken | null> {
   const res = await fetch(`${LINE_API_ORIGIN}/oauth2/v2.1/verify?access_token=${encodeURIComponent(accessToken)}`);
   if (!res.ok) {
@@ -108,7 +91,6 @@ export async function verifyAccessToken(accessToken: string): Promise<VerifiedAc
   return verified?.client_id ? verified : null;
 }
 
-/** LINE ログインのアクセストークンでプロフィールを取る（GET /v2/profile）。通らなければ null */
 export async function getLoginProfile(
   accessToken: string,
 ): Promise<{ userId: string; displayName: string; pictureUrl?: string; statusMessage?: string } | null> {
@@ -122,15 +104,10 @@ export async function getLoginProfile(
 
 export interface IssuedChannelToken {
   access_token: string;
-  /** 秒。短期のトークンは 30 日 */
   expires_in: number;
   token_type: string;
 }
 
-/**
- * チャネルアクセストークンを発行する（POST /v2/oauth/accessToken、client_credentials）。
- * cron が、期限の 7 日前から取り直すのに使う。
- */
 export async function issueChannelAccessToken(channelId: string, channelSecret: string): Promise<IssuedChannelToken> {
   const path = '/v2/oauth/accessToken';
   const res = await fetch(`${LINE_API_ORIGIN}${path}`, {

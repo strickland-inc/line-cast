@@ -1,5 +1,3 @@
-// /admin/automations。イベント駆動の自動化ルールの一覧。
-// 選択中のアカウントで作る、編集の画面がある、権限の無い操作を出さない。
 import '../../../src/styles/pages/analytics.css';
 import { Link } from '@void/react';
 import { useState } from 'react';
@@ -50,7 +48,6 @@ export default function AutomationsPage({ automations, loadFailed, canManage, ac
   };
 
   const onToggle = (rule: Automation, next: boolean) => {
-    // 全アカウント共通のルールは、すべてのアカウントに効くので確かめてから変える
     if (rule.lineAccountId === null) setPending({ kind: 'toggle', rule, next });
     else void toggle(rule, next);
   };

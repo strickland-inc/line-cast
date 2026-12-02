@@ -7,7 +7,6 @@ import { FAKE_ENV_KEY } from '../helpers/env';
 import { mockGoogle, TEST_TOKEN_KEY, type GoogleMock } from './helpers';
 import { adminPath, insertSalonStaff, rows, salonFixture, type SalonFixture } from './salon-fixtures';
 
-/** テストの中で作った鍵を PEM にする */
 const PEM_LABEL = ['PRIVATE', 'KEY'].join(' ');
 function toPem(b64: string): string {
   return `-----BEGIN ${PEM_LABEL}-----\n${b64}\n-----END ${PEM_LABEL}-----`;
@@ -86,7 +85,6 @@ describe('GET /api/booking/google-calendar/oauth/callback', () => {
     expect(row!.access_token).toMatch(/^enc:v1:/);
     expect(JSON.stringify(row)).not.toContain('refresh-secret');
 
-    // 保存した接続で空き枠を引くと、復号した refresh token で access token を取り直す
     const day = new Date(Date.now() + 9 * 3600_000 + 86400_000).toISOString().slice(0, 10);
     await call('GET', path(`/api/booking/admin/availability?menu_id=${f.menuId}&from=${day}&to=${day}`), { bearer: key });
     const refresh = google.calls('POST', '/token').map((r) => r.form()).find((form) => form.get('grant_type') === 'refresh_token');

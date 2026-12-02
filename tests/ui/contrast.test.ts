@@ -1,6 +1,3 @@
-// src/styles/tokens.css の色の組み合わせのコントラスト比を数えて確かめる（WCAG 2.x の相対輝度）。
-// 文字は 4.5:1 以上、部品の境界と意味を持つアイコンは 3:1 以上（デジタル庁デザインシステムの色の規則）。
-// 強調色は LINE の緑。面の緑（key）には墨の文字を載せ、白地の文字と線には濃い緑（key-text、key-line）を使う。
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vite-plus/test';
@@ -12,7 +9,6 @@ for (const m of css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/(--[\w-]+)\s*:\s*
   raw.set(m[1]!, m[2]!.trim());
 }
 
-/** Resolve a token through var() chains to a #rrggbb color. */
 export function resolve(name: string, seen = new Set<string>()): string {
   if (seen.has(name)) throw new Error(`cycle at ${name}`);
   seen.add(name);
@@ -43,7 +39,6 @@ const TEXT = 4.5;
 const UI = 3;
 
 export const pairs: Pair[] = [
-  // text
   ['--lc-color-text', '--lc-color-bg', TEXT, '本文'],
   ['--lc-color-text', '--lc-color-bg-subtle', TEXT, '本文（薄い背景）'],
   ['--lc-color-text-strong', '--lc-color-bg-muted', TEXT, '表の見出し'],
@@ -86,7 +81,6 @@ export const pairs: Pair[] = [
   ['--lc-color-link-visited', '--lc-color-focus-ring', TEXT, 'フォーカス中の訪問済みリンク'],
   ['--lc-color-link-active', '--lc-color-focus-ring', TEXT, 'フォーカス中の押下中リンク'],
   ['--lc-color-link-active', '--lc-color-bg', TEXT, '押下中のリンク'],
-  // boundaries and meaningful icons
   ['--lc-color-border-field', '--lc-color-bg', UI, '入力欄・チェックボックスの枠'],
   ['--lc-color-border-field', '--lc-color-bg-subtle', UI, '入力欄の枠（薄い背景）'],
   ['--lc-color-border', '--lc-color-bg', UI, '区切り線・カードの枠・タブの線'],

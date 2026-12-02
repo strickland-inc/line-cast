@@ -1,10 +1,3 @@
-// 広告プラットフォームと CV 送信。
-//
-// - POST・PUT・GET のどの応答でも config を伏せる
-// - `/api/ad-platforms/test` は指定したプラットフォームにだけ送る
-// - Meta の fbc の時刻はクリック（ref_tracking の行）の時刻にする。event_id を付ける
-// - Google の conversion_date_time は JST の `yyyy-mm-dd hh:mm:ss+09:00`（UTC の Z を置き換えるだけだと9時間ずれる）
-// - X は OAuth 1.0a の署名が要るので送らず、failed として記録する
 import { adConversionLogs, adPlatforms, refTracking } from '@schema';
 import { and, db, desc, eq, isNotNull, or } from 'void/db';
 import { ApiError } from '../http';
@@ -41,7 +34,6 @@ function parseConfig(raw: string): AdPlatformConfig {
   }
 }
 
-/** 9 文字以上の文字列は先頭4と末尾4だけ残す */
 export function maskConfig(config: Record<string, unknown>): Record<string, unknown> {
   return Object.fromEntries(
     Object.entries(config).map(([key, value]) =>
@@ -80,7 +72,6 @@ export async function getAdPlatform(id: string): Promise<AdPlatformRow | null> {
   return row ?? null;
 }
 
-/** 有効な、その名前の最初の1行（name に UNIQUE は無い） */
 export async function getActiveAdPlatformByName(name: string): Promise<AdPlatformRow | null> {
   const [row] = await db
     .select()
@@ -113,7 +104,6 @@ export async function createAdPlatform(input: unknown) {
   return serializeAdPlatform(row!);
 }
 
-/** PUT は name の許可リストを見ない。config は丸ごと置き換える */
 export async function updateAdPlatform(id: string, input: unknown) {
   const body = asRecord(input);
   if (body.config !== undefined && !isConfigObject(body.config)) throw new ApiError(400, 'config must be an object');
@@ -153,7 +143,6 @@ export async function listAdConversionLogs(platformId: string, limit: number) {
   }));
 }
 
-/** `POST /api/ad-platforms/test`。friendId があれば、指定したプラットフォームにだけ実際に送る */
 export async function testAdPlatform(input: unknown): Promise<{ message: string }> {
   const body = asRecord(input);
   if (!body.platform || !body.eventName || typeof body.platform !== 'string' || typeof body.eventName !== 'string') {
@@ -168,12 +157,8 @@ export async function testAdPlatform(input: unknown): Promise<{ message: string 
   return { message: `Platform "${body.platform}" is configured and active. Provide friendId to send a test conversion.` };
 }
 
-// ─── CV 送信 ─────────────────────────────────────────────────────────────────
-
 export interface SendAdConversionOptions {
-  /** 送るプラットフォームを絞る（ad_platforms.id）。省略すると有効な全部 */
   platformIds?: string[];
-  /** 媒体側の重複排除に使う ID。省略すると送るたびに作る */
   eventId?: string;
   now?: Date;
 }
@@ -205,10 +190,6 @@ async function latestClickRef(friendId: string): Promise<RefTrackingRow | null> 
   return row ?? null;
 }
 
-/**
- * 友だちの最新のクリック ID 付き ref_tracking を1件取り、有効な媒体ごとに、対応するクリック ID があれば送る。
- * 結果は ad_conversion_logs に `sent` / `failed` で残す。例外は投げない。
- */
 export async function sendAdConversions(
   friendId: string,
   eventName: string,
@@ -282,7 +263,6 @@ interface SendInput {
   now: Date;
 }
 
-/** ref_tracking.created_at（`YYYY-MM-DD HH:MM:SS` の UTC か、`…+09:00` の JST）をミリ秒にする */
 export function refCreatedAtMs(createdAt: string | null | undefined, fallback: number): number {
   if (!createdAt) return fallback;
   const iso = /[zZ]|[+-]\d\d:\d\d$/.test(createdAt) ? createdAt : `${createdAt.replace(' ', 'T')}Z`;
@@ -290,7 +270,6 @@ export function refCreatedAtMs(createdAt: string | null | undefined, fallback: n
   return Number.isFinite(ms) ? ms : fallback;
 }
 
-/** Google Ads の形 `yyyy-mm-dd hh:mm:ss+09:00`（JST） */
 export function googleConversionDateTime(date: Date): string {
   const jst = new Date(date.getTime() + 9 * 60 * 60_000).toISOString();
   return `${jst.slice(0, 10)} ${jst.slice(11, 19)}+09:00`;

@@ -1,4 +1,3 @@
-// イベントバスの第2段: オートメーション。eventData.currentScore は第1段のあとのスコア。
 import { processAutomations } from '../../automations/run';
 import type { EventHandler } from '../bus';
 

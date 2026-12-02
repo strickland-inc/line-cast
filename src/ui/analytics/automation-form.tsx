@@ -1,5 +1,3 @@
-// /admin/automations/new と /admin/automations/edit のフォーム。
-// アクションと条件は JSON で書く。JSON の誤りはサーバーが欄ごとの日本語の文で返し、欄の下に出す。
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Button } from '../Button';
 import { Card } from '../layout';
@@ -32,16 +30,11 @@ export const DEFAULT_AUTOMATION_VALUES: AutomationFormValues = {
 
 export interface AutomationFormProps {
   mode: 'create' | 'edit';
-  /** 送り先の action（'/admin/automations/new' や '/admin/automations/edit?id=…&update'） */
   actionUrl: string;
   initial: AutomationFormValues;
-  /** 選択中のアカウントの名前（作成時の「このアカウントだけ」の説明） */
   accountName: string | null;
-  /** 欄のほかに送る値（編集の id） */
   extraData?: Record<string, unknown>;
-  /** 編集時: 保存したら呼ぶ */
   onSaved?: () => void;
-  /** 取り消しの行き先（一覧へのリンク） */
   cancel: ReactNode;
 }
 

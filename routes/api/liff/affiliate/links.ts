@@ -1,4 +1,3 @@
-// POST /api/liff/affiliate/links（LIFF。リンクを足す。1人 20 本まで）
 import { defineHandler } from 'void';
 import { issueSelfLink, readJsonObject, resolveFriendFromLineToken } from '../../../../src/server/affiliates';
 

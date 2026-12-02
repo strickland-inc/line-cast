@@ -1,5 +1,3 @@
-// 設定の画面の action を呼び、action が shared に置いた結果（settingsResult）も受け取る。
-// tests/ui/booking/page-app.ts の callPage は成功の 204 をそのまま返すので、shared を読むときはこちらを使う。
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { ValidationError } from 'void/handler';
@@ -9,9 +7,7 @@ type Handler = (c: unknown) => unknown;
 
 export interface ActionResult {
   status: number;
-  /** 失敗の文（HTTPException の message）か、検査の失敗の本文 */
   error: string | null;
-  /** action が setSettingsResult() で置いた値 */
   result: any;
 }
 

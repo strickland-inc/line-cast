@@ -86,7 +86,6 @@ describe('LIFF の本人確認', () => {
     expect(await verifyLiffCaller('Bearer bad-token', 'narrow')).toBeNull();
     expect(await verifyLiffCaller(undefined, 'narrow')).toBeNull();
     expect(await verifyLiffCaller('Basic x', 'narrow')).toBeNull();
-    // 検証前のトークンの aud は候補に入れない（偽造した aud を信じない）
     const forged = `x.${btoa(JSON.stringify({ aud: '9999999999' }))}.y`;
     await verifyLiffCaller(`Bearer ${forged}`, 'wide');
     expect(lineApi.calls('POST', '/oauth2/v2.1/verify').map((r) => r.form().get('client_id'))).not.toContain('9999999999');

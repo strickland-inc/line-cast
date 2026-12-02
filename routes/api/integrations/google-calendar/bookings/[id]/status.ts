@@ -1,4 +1,3 @@
-// PUT /api/integrations/google-calendar/bookings/:id/status（cancelled なら Google の予定を消す。行が無くても成功）
 import { defineHandler } from 'void';
 import { LEGACY_BOOKING_STATUSES, readJsonObject, updateLegacyBookingStatus, type LegacyBookingStatus } from '../../../../../../src/server/calendar';
 import { fail, ok } from '../../../../../../src/server/http';

@@ -1,6 +1,3 @@
-// マイルの台帳（mileage_ledger）へ1行を1回だけ書く。
-// 062/063 の移行で入った過去の付与（idempotency_key が `history-mile:` の行）と重ならないよう、
-// 同じ行動の過去の付与があれば書かずにそれを返す。
 import { db } from 'void/db';
 import { jstNow } from '../time';
 import { DEFAULT_MILEAGE_PROGRAM_ID, ensureBuiltInProgram } from './events';
@@ -47,7 +44,6 @@ export interface PostMileageEntryInput {
   occurredAt?: string;
 }
 
-/** 062/063 が移した組み込みルール。過去の付与と照らし合わせる対象 */
 export const HISTORICAL_MILEAGE_RULES: ReadonlyMap<string, { eventType: string; sources: string[]; prefix: string; subject?: string }> =
   new Map(
     Object.entries({
@@ -68,7 +64,6 @@ interface SqlFragment {
   values: unknown[];
 }
 
-/** 今の実行時のキーと同じ形の付与だけを、過去の付与と照らし合わせる */
 function legacyMileageCounterpart(input: PostMileageEntryInput, programId: string, occurredAt: string): SqlFragment | null {
   const rule = input.mileageRuleId ? HISTORICAL_MILEAGE_RULES.get(input.mileageRuleId) : undefined;
   const meta = input.metadata;
@@ -95,7 +90,6 @@ function legacyMileageCounterpart(input: PostMileageEntryInput, programId: strin
   const uniqueDay = subject !== null && input.idempotencyKey === `${subjectPrefix}:day:${occurredAt.slice(0, 10)}:subject:${subject}`;
   if (!uniqueSubject && !uniqueDay && input.idempotencyKey !== `${prefix}:event:${input.engagementEventId}`) return null;
 
-  // 過去の台帳は、対象を行動の側だけに持っていることがある
   const metadataValue = (key: string) => `COALESCE(
     json_extract(CASE WHEN json_valid(legacy.metadata) THEN legacy.metadata END, '$.${key}'),
     json_extract(CASE WHEN json_valid(event.metadata) THEN event.metadata END, '$.${key}'))`;
@@ -138,7 +132,6 @@ function legacyMileageCounterpart(input: PostMileageEntryInput, programId: strin
   };
 }
 
-/** 1日の上限。INSERT の条件に入れ、同時に走っても上限を越えない */
 export interface MileageDailyCap {
   sql: string;
   values: unknown[];
@@ -152,7 +145,6 @@ export class MileageDailyCapReached extends Error {
   }
 }
 
-/** 台帳に1行を1回だけ書く。同じ冪等キーの行があれば、それを返す */
 export async function postMileageEntry(input: PostMileageEntryInput, dailyCap?: MileageDailyCap): Promise<MileageLedgerRow> {
   if (!Number.isInteger(input.amount) || input.amount === 0) {
     throw new Error('Mileage amount must be a non-zero integer');

@@ -1,4 +1,3 @@
-// /admin/scenarios の loader と action（認証、役割、選択中のアカウント、入力の誤り）と、一覧の表示。
 import '../happy';
 import { scenarios } from '@schema';
 import { describe, expect, it } from 'vite-plus/test';

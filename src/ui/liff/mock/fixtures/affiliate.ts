@@ -1,7 +1,3 @@
-// `?page=affiliate` の偽の API。応答は `{ success, data }` で包まない。
-// 印: `empty` 未登録でマイルも案件も空、`unregistered` 未登録（マイルと案件はある）、
-//     `maxlinks` リンクが上限の 20 本、`nooffers` 案件が 0 件、`fail` 全部 500。
-// 状態はページを読み込み直すと初期に戻る。
 import type { MockReply, MockRequest, MockRoute } from '../types';
 
 interface MockLink {
@@ -47,7 +43,6 @@ interface State {
 
 let state: State | null = null;
 
-/** 試験で、前の試験の登録とリンクを持ち越さない */
 export function resetAffiliateMock(): void {
   state = null;
 }
@@ -69,7 +64,6 @@ function notRegistered(): MockReply {
   return { status: 404, body: { success: false, error: 'Not registered as an affiliate' } };
 }
 
-/** 一覧は新しい順で返る（サーバーと同じ） */
 function newestFirst(links: MockLink[]): MockLink[] {
   return [...links].reverse();
 }

@@ -1,4 +1,3 @@
-// POST /api/admin/refresh-profiles（owner・admin）。フォロー中の友だちのプロフィールを LINE から取り直す
 import { defineHandler } from 'void';
 import { requireRole } from '../../../src/server/auth';
 import { refreshProfiles } from '../../../src/server/crm/admin-ops';

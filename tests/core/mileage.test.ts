@@ -58,7 +58,6 @@ describe('processPendingMileageEvents', () => {
     const ctx = await jobContext();
     expect(await processPendingMileageEvents(ctx)).toEqual({ claimed: 1, processed: 1, failed: 0, granted: 1 });
     expect(await processPendingMileageEvents(ctx)).toEqual({ claimed: 0, processed: 0, failed: 0, granted: 0 });
-    // 同じ行動をもう一度積んでも（webhook の再送）、行動もキューも増えない
     await enqueueEngagementEvent({ eventType: 'message_received', source: 'line', sourceEventId: 'm1', friendId: f.id });
     expect(await processPendingMileageEvents(ctx)).toMatchObject({ claimed: 0 });
     const rows = await ledger();
@@ -103,13 +102,11 @@ describe('processPendingMileageEvents', () => {
   it('失敗した行は failed にして後回しにし、10 分止まった processing は戻す', async () => {
     const f = await createFriend();
     const event = await enqueueEngagementEvent({ eventType: 'x', source: 's', sourceEventId: '1', friendId: f.id });
-    // 行動の source_event_id を消して、処理を失敗させる
     await testDb().update(engagementEvents).set({ sourceEventId: null }).where(eq(engagementEvents.id, event.id));
     const now = new Date();
     expect(await processPendingMileageEvents(await jobContext(now))).toMatchObject({ claimed: 1, failed: 1 });
     const [failed] = await testDb().select().from(mileageEventQueue);
     expect(failed).toMatchObject({ status: 'failed', attempts: 1, lastError: 'Queued mileage event has no friend or source event' });
-    // 5 分後までは拾わない
     expect(await processPendingMileageEvents(await jobContext(new Date(now.getTime() + 60_000)))).toMatchObject({ claimed: 0 });
     expect(await processPendingMileageEvents(await jobContext(new Date(now.getTime() + 6 * 60_000)))).toMatchObject({ claimed: 1 });
 
@@ -162,7 +159,6 @@ describe('enqueueFollowingMileageMilestones', () => {
     await createFriend({ firstFollowedAt: started, currentFollowStartedAt: null, isFollowing: 0 });
     const ctx = await jobContext(now);
     const first = await enqueueFollowingMileageMilestones(ctx);
-    // 追従中の1人: 登録・7日・30日（31日経過）
     expect(first).toEqual({ eventsCreated: 3, queued: 3 });
     expect(await enqueueFollowingMileageMilestones(ctx)).toEqual({ eventsCreated: 0, queued: 0 });
     const types = (await testDb().select().from(engagementEvents)).map((e) => e.eventType).sort();

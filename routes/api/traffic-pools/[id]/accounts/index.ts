@@ -1,4 +1,3 @@
-// GET /api/traffic-pools/:id/accounts（staff）と POST（owner・admin。応答は snake_case の生の行）
 import { defineHandler } from 'void';
 import { z } from 'zod';
 import { addPoolAccount, listPoolAccounts, rawPoolAccount } from '../../../../../src/server/acquisition';

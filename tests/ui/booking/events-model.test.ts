@@ -1,4 +1,3 @@
-// イベントの画面の純粋な関数（枠の一括作成、入力の検査、URL）。
 import { describe, expect, it } from 'vite-plus/test';
 import {
   draftFromEvent,
@@ -11,7 +10,6 @@ import { MAX_BULK_SLOTS, generateBulkSlots, jstSlotIso } from '../../../src/ui/b
 
 describe('generateBulkSlots', () => {
   it('期間の中の選んだ曜日だけ、時刻ごとに JST を UTC にして作る', () => {
-    // 2030-01-07 は月曜
     const slots = generateBulkSlots({
       startDate: '2030-01-06',
       endDate: '2030-01-08',

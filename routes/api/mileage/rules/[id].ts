@@ -1,4 +1,3 @@
-// PUT・DELETE /api/mileage/rules/:id（owner・admin。無ければ 404）
 import { defineHandler } from 'void';
 import { requireRole } from '../../../../src/server/auth';
 import { fail, ok } from '../../../../src/server/http';

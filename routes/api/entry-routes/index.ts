@@ -1,4 +1,3 @@
-// GET /api/entry-routes（一覧）と POST /api/entry-routes（作成）。staff
 import { defineHandler } from 'void';
 import { z } from 'zod';
 import { createEntryRoute, entryRouteFields, isReservedRef, listEntryRoutes, reservedRefError, serializeEntryRoute } from '../../../src/server/acquisition';

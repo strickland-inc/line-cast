@@ -1,4 +1,3 @@
-// 画面の部品を、Void の router の代わり（RouterContext）と shared の中でサーバー描画して DOM にする。
 import '../happy';
 import { RouterContext, SharedContext } from '@void/react';
 import type { ReactElement } from 'react';
@@ -25,7 +24,6 @@ export function ssrPage(element: ReactElement, { path = '/admin/test', shared = 
   );
 }
 
-/** h1 の数と、見出しの順が飛んでいないか */
 export function headingCheck(root: ParentNode): { h1: string[]; ordered: boolean } {
   const all = Array.from(root.querySelectorAll('h1,h2,h3,h4,h5,h6'));
   const levels = all.map((h) => Number(h.tagName.slice(1)));

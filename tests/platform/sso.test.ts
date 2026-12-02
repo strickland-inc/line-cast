@@ -13,7 +13,6 @@ function claims(overrides: Record<string, unknown> = {}) {
   return { aud: 'admin-sso', iat: t, exp: t + 60, jti: `jti-test-${++seq}-0000`, sub: 'ops@example.test', ...overrides };
 }
 
-// 発行元の手順を、sign 関数を使わずに書いた版（外部の発行元との互換を確かめる）
 const b64url = (bytes: ArrayBuffer | Uint8Array) =>
   btoa(String.fromCharCode(...new Uint8Array(bytes as ArrayBuffer)))
     .replaceAll('+', '-')
@@ -53,7 +52,6 @@ describe('GET /admin/sso', () => {
     expect(session.attributes).toEqual({ path: '/', httponly: true, secure: true, samesite: 'Lax', 'max-age': '604800' });
     expect(res.setCookie('lh_csrf')!.value).toMatch(/^[0-9a-f-]{36}$/);
 
-    // 張った cookie でそのまま API を呼べる
     const me = await call('GET', '/api/staff/me', { cookies: { lh_admin_session: session.value } });
     expect(me.json().data.id).toBe('env-owner');
   });

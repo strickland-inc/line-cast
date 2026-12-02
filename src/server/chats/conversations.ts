@@ -1,5 +1,3 @@
-// 要対応の会話（MCP の list_conversations・get_conversation が呼ぶ）。
-// 最後の受信（postback を除く）が最後の手動送信より新しく、最新の chats が resolved でない、フォロー中の友だち。
 import { db, sql } from 'void/db';
 import { ApiError } from '../http';
 import { rawSql } from '../mileage/raw';
@@ -12,7 +10,6 @@ export interface ConversationListOptions {
   offset: number;
 }
 
-/** query は Number() で読む（line-harness-oss と同じ）。limit は 200 まで */
 export function readConversationListQuery(query: (name: string) => string | undefined): ConversationListOptions {
   const max = query('maxHoursSince');
   return {
@@ -89,7 +86,6 @@ async function tagNamesByFriend(friendIds: string[]): Promise<Map<string, string
   return map;
 }
 
-/** 一覧。最後の受信が古い順 */
 export async function listConversations(opts: ConversationListOptions) {
   const where = whereClause(opts);
   const rows = await db.all<ConversationRow>(
@@ -156,7 +152,6 @@ interface HistoryRow {
   created_at: string;
 }
 
-/** source が NULL の古い行は、向き・ステップ・配信・delivery_type から推す（既存データの埋め方と同じ） */
 function inferSource(m: HistoryRow): string {
   if (m.source) return m.source;
   if (m.direction === 'incoming') return 'user';
@@ -166,7 +161,6 @@ function inferSource(m: HistoryRow): string {
   return 'manual';
 }
 
-/** 1人とのやり取り。`before`（ISO 8601）より前の新しい `limit` 件を古い順に */
 export async function getConversation(friendId: string, opts: { limit: number; before: string | null }) {
   const friend = await db.get<{
     id: string;
@@ -184,7 +178,6 @@ export async function getConversation(friendId: string, opts: { limit: number; b
     await db.all<{ name: string }>(sql`SELECT t.name FROM friend_tags ft JOIN tags t ON t.id = ft.tag_id WHERE ft.friend_id = ${friendId}`)
   ).map((r) => r.name);
 
-  // julianday で比べ、秒未満と時差の書き方の違いを吸収する
   const columns = sql.raw('id, direction, message_type, content, delivery_type, source, broadcast_id, scenario_step_id, created_at');
   const rows = opts.before
     ? await db.all<HistoryRow>(sql`

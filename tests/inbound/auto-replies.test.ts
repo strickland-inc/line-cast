@@ -5,7 +5,6 @@ import { createTemplate } from '../core/fixtures';
 import { call, cookieSession, createLineAccount, createStaff, testDb } from '../helpers';
 import { FAKE_ENV_KEY } from '../helpers/env';
 
-/** baseline が入れる組み込みの行（マイルの残高） */
 const BUILTIN = 'builtin-mileage-wallet-keyword';
 const ADMIN_ONLY = { success: false, error: 'この操作にはowner権限が必要です' };
 

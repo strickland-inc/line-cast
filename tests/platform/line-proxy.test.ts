@@ -162,7 +162,6 @@ describe('ALL /line-api/*', () => {
     expect(allowed.status).toBe(200);
     expect(lineApi.last()!.json()).toEqual({ endpoint: 'https://ok.example/webhook' });
 
-    // チャネルトークンの持ち主は LINE を直接呼べるので、役割は問わない
     const byToken = await call('POST', '/line-api/v2/bot/channel/webhook/test', { bearer: account.channelAccessToken, json: {} });
     expect(byToken.status).toBe(200);
   });

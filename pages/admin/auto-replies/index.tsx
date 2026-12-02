@@ -1,4 +1,3 @@
-// /admin/auto-replies。キーワードの自動返信ルール。
 import '../../../src/styles/pages/analytics.css';
 import { Link } from '@void/react';
 import { useMemo, useState } from 'react';

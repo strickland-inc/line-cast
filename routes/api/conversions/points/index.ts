@@ -1,4 +1,3 @@
-// GET・POST /api/conversions/points
 import { defineHandler } from 'void';
 import { createPointBody } from '../../../../src/server/affiliates';
 import { createConversionPoint, listConversionPoints, serializePoint } from '../../../../src/server/conversions';

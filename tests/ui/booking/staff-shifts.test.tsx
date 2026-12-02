@@ -1,6 +1,3 @@
-// /admin/booking/staff/shifts の loader と action、描画。
-// 約束: 別のアカウントのスタッフは ID を直しても開けない。連携の解除と応急枠の削除の失敗は画面に出る。
-// Google のトークンと暗号化の鍵は、画面の値にも応答にも出さない。
 import '../happy';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vite-plus/test';
@@ -378,7 +375,6 @@ describe('描画', () => {
     expect(root.querySelectorAll('input[type=time]')).toHaveLength(12);
     expect(root.textContent).toContain('受付時間を保存');
     expect(root.textContent).toContain('受付時間がまだ保存されていません');
-    // 応急枠が1件あれば、予約枠は出るので注意は出さない
     await addShift(w.a, jstDay(2));
     expect((await render(w, w.a)).textContent).not.toContain('受付時間がまだ保存されていません');
   });

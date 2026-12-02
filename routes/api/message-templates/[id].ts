@@ -1,4 +1,3 @@
-// /api/message-templates/:id。GET は全員、PUT と DELETE は owner・admin。DELETE の応答は data を持たない `{ success: true }`
 import { defineHandler } from 'void';
 import { requireRole } from '../../../src/server/auth';
 import { ok } from '../../../src/server/http';
