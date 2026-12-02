@@ -1,6 +1,6 @@
 # API の互換
 
-line-harness-oss 向けの MCP サーバー、外部のスクリプト、LINE の Webhook、友だちに配った URL（`/t/:linkId`、`/r/:ref`、`/auth/line`）がこの API を呼んでいる。**パス、メソッド、リクエストとレスポンスの形、状態コードを変えない。**形の正は、既存のルートとテスト（`tests/`）。line-harness-oss v0.24.1 と同じ形にしている。
+line-harness-oss 向けの MCP サーバー、外部のスクリプト、LINE の Webhook、友だちに配った URL（`/t/:linkId`、`/r/:ref`、`/auth/line`）がこの API を呼んでいる。形の正は、既存のルートとテスト（`tests/`）。line-harness-oss v0.24.1 と同じ形にしている。
 
 | するとき | 守ること |
 |---|---|
@@ -9,7 +9,7 @@ line-harness-oss 向けの MCP サーバー、外部のスクリプト、LINE �
 | 認証 | `middleware/` の認証が `c.get('staff')` を入れる。Bearer（staff の `api_key`、env の `API_KEY`・`LEGACY_API_KEY`）と、cookie `lh_admin_session` の両方を受ける。cookie のときは GET・HEAD・OPTIONS 以外で `X-CSRF-Token` と cookie `lh_csrf` を照合する。失敗は 401 `Unauthorized`、403 `CSRF token mismatch` |
 | 権限 | 役割（owner・admin・staff）の検査は `src/server/auth/` の `requireRole()` をルートに付ける。どのルートに何を要るかは `security.md` の権限の表 |
 | 公開のルート | 認証を外すのは、外から呼ばれる口（Webhook、LIFF、計測リンクなど）だけ。外すなら、そのルートの中で署名、トークン、HMAC のどれかを必ず確かめる |
-| 入力の検査 | `defineHandler.withValidator()` と zod。検査の失敗は `{success:false,error}` の 400 で返す。Void の既定の 400 の形をそのまま使わない |
+| 入力の検査 | `defineHandler.withValidator()` と zod。検査の失敗は `{success:false,error}` の 400 で返す |
 | 処理を書く | ルートのファイルは薄く保ち、処理は `src/server/<領域>/` に書いてテストする |
 | テスト | `tests/` に置き、`tests/helpers/` の D1 の代わり（db/migrations を全部当てたメモリ上の SQLite）を使う。ルートごとに、成功、認証なし、入力の誤りを最低1本 |
 
@@ -21,15 +21,15 @@ line-harness-oss 向けの MCP サーバー、外部のスクリプト、LINE �
 | 失敗を返す | ルートでは `fail(c, status, '文')`。`src/server/` の処理からは `throw new ApiError(status, '文')` |
 | 例外が漏れたとき | `middleware/02.api-errors.ts` が /api の下だけ 500 `Internal server error` に変える。ページと /webhook は変えない |
 | どのルートにも当たらない /api | `routes/api/[...path].ts` が 404 `Not found` を返す。メソッドが合わない要求も同じ |
-| 入力を検査する | `defineHandler.withValidator({ body, query, params })` と zod。失敗は 02 が `{ success:false, error:<最初の issue の文> }` の 400 に変える。文は zod の `error:` で決める。既存の文は変えない（`z.string({ error: 'name is required' })`） |
-| 一覧の paging | `readLimitOffset()`・`readPage()` に、そのルートの既定値と上限を渡す（既存の値を変えない）。`GET /api/friends` の形は `pageEnvelope()` |
+| 入力を検査する | `defineHandler.withValidator({ body, query, params })` と zod。失敗は 02 が `{ success:false, error:<最初の issue の文> }` の 400 に変える。文は zod の `error:` で決める（`z.string({ error: 'name is required' })`） |
+| 一覧の paging | `readLimitOffset()`・`readPage()` に、そのルートの既定値と上限を渡す。`GET /api/friends` の形は `pageEnvelope()` |
 | スタッフを読む | staff 認証のルートは `currentStaff(c)`。任意認証と公開のルートは `optionalStaff(c)`。型は `c.get('staff')` |
 | 役割を要る | `defineHandler(requireRole('owner', 'admin'), handler)`。失敗は 403 `この操作には<先頭の役割>権限が必要です` |
 | 管理画面のページを守る | loader と action の先頭で `await requirePageStaff(c, ...roles)`。未ログインは `/admin/login` へ転送する |
 | 公開のルートを足す | `src/server/auth/guard.ts` の `PUBLIC_API_RULES` に足し、ルートの中で署名かトークンを確かめる |
-| LINE に送る | `sendAndLog(client, { type, to, messages, retryKey? }, { source, deliveryType?, lineAccountId, broadcastId? })` だけを使う。`client.push()` などを直接呼ばない |
+| LINE に送る | `sendAndLog(client, { type, to, messages, retryKey? }, { source, deliveryType?, lineAccountId, broadcastId? })` だけを使う |
 | 送信元を決める | 1人宛ては `resolveSenderForFriend(friend)`、一斉配信は `resolveBroadcastSender(lineAccountId)`。止めるときは `LineSenderError` |
-| 送信の失敗を分ける | 月間上限の 429 は `LineMonthlyLimitError`（再試行しない）。ほかは `LineApiError` の `status` と `responseBody` |
+| 送信の失敗を分ける | 月間上限の 429 は `LineMonthlyLimitError`。ほかは `LineApiError` の `status` と `responseBody` |
 | 時刻を書く | `jstNow()`（`src/server/time.ts`）。形は `…+09:00` |
 | テストでルートを呼ぶ | `call(method, path, { json, bearer, cookies, headers })`。cookie で変更系を呼ぶなら `...cookieSession(apiKey)` |
 | テストのデータ | `createStaff()`・`createLineAccount()`・`createFriend()`。DB は `testDb()`（`void/db` の `db` と同じもの）で読む |
@@ -38,7 +38,7 @@ line-harness-oss 向けの MCP サーバー、外部のスクリプト、LINE �
 
 ## 業務の共通関数
 
-ルート、webhook、cron からは次を呼ぶ。同じ処理を書き直さない。cron のジョブ関数は `createJobContext()`（`src/server/jobs/`）の文脈を受ける。
+ルート、webhook、cron からは次を呼ぶ。cron のジョブ関数は `createJobContext()`（`src/server/jobs/`）の文脈を受ける。
 
 | するとき | 使うもの |
 |---|---|
@@ -66,5 +66,5 @@ line-harness-oss 向けの MCP サーバー、外部のスクリプト、LINE �
 | マイルの行動を残す | `enqueueEngagementEvent(input)`、止めたくない経路は `awardActivityMileage`（`mileage/`） |
 | cron でマイルを反映する | `processPendingMileageEvents(ctx, { limit: 100 })`・6時間ごとに `enqueueFollowingMileageMilestones(ctx)`（`mileage/`） |
 | 友だちのマイルの残高と履歴を読む | `getFriendMileage(friendId, { limit })`（`mileage/`）。財布は `user_id` で束ねる。SQL で財布を絞るときは `mileageWalletScope(friendId)` |
-| cron にジョブを足す | `src/server/jobs/schedule.ts` の `TickJobs`（`*/5`、5 分ごと）か `SixHourlyJobs`（`0 */6`、6 時間ごとの集計と掃除）に足す。`crons/` のファイルは増やさない |
+| cron にジョブを足す | `src/server/jobs/schedule.ts` の `TickJobs`（`*/5`、5 分ごと）か `SixHourlyJobs`（`0 */6`、6 時間ごとの集計と掃除）に足す |
 | LINE ログインの認可コードを替える | `exchangeLoginCode()`、認可画面は `LINE_LOGIN_AUTHORIZE_URL`（`line/`） |
