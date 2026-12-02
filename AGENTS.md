@@ -10,6 +10,6 @@
 
 - Read `CLAUDE.md` and the rules in `.claude/rules/` before changing code. They are written in Japanese and apply to every agent.
 - Keep the API (paths, methods, request and response shapes, status codes) compatible with line-harness-oss v0.24.1. MCP servers and external scripts depend on it.
-- Database migrations only add tables, columns, and indexes. Never rename, retype, or drop.
-- Every send to LINE goes through `src/server/line/`. Tests mock the LINE API; never call the real LINE API or use real tokens.
+- Database migrations only add tables, columns, and indexes.
+- Every send to LINE goes through `src/server/line/`. Tests mock the LINE API.
 - Run `npm test`, `npm run typecheck`, and `npm run build` before proposing a change. There is no CI.
