@@ -1,7 +1,7 @@
 import { accountSettings, broadcastInsights, broadcasts, friendTags, messagesLog, notifications, tags } from '@schema';
 import { eq } from 'drizzle-orm';
 import { describe, expect, it } from 'vite-plus/test';
-import { createJobContext } from '../../src/server/jobs';
+import { createJobContext } from '../../src/server/jobs/context';
 import {
   processInsightFetch,
   processQueuedBroadcasts,

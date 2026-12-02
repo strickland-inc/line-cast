@@ -2,7 +2,7 @@ import { eventBookingIdempotencyKeys, eventBookingReminders, eventBookings, mess
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vite-plus/test';
 import { computeRemindersForBooking, processDueEventReminders, runEventBookingExpirer } from '../../src/server/events/booking';
-import type { JobLogger } from '../../src/server/jobs';
+import type { JobLogger } from '../../src/server/jobs/context';
 import { lineApi, testDb } from '../helpers';
 import { hoursFromNow, insertBooking, insertEvent, insertReminder, insertSlot, setupEventWorld } from './events-fixtures';
 

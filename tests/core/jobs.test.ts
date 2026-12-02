@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { createJobContext, jobClientForAccount, type JobFunction } from '../../src/server/jobs';
+import { createJobContext, jobClientForAccount, type JobFunction } from '../../src/server/jobs/context';
 import { processStepDeliveries } from '../../src/server/scenarios';
 import { processPendingMileageEvents } from '../../src/server/mileage';
 import { createLineAccount, lineApi } from '../helpers';

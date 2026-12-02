@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vite-plus/test';
-import { processDueReminders, runExpirer } from '../../src/server/booking';
-import { createJobContext, type JobContext } from '../../src/server/jobs';
+import { processDueReminders, runExpirer } from '../../src/server/booking/salon-jobs';
+import { createJobContext, type JobContext } from '../../src/server/jobs/context';
 import { lineApi, testDb } from '../helpers';
 import { insertBooking, jstDay, jstToUtc, rows, salonFixture, type SalonFixture } from './salon-fixtures';
 
