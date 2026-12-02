@@ -1,4 +1,3 @@
-// PUT /api/operators/:id（送った項目だけ更新。無ければ 404）、DELETE /api/operators/:id（無くても成功）
 import { defineHandler } from 'void';
 import { deleteOperator, updateOperator, updateOperatorBody } from '../../../src/server/chats';
 import { fail, ok } from '../../../src/server/http';

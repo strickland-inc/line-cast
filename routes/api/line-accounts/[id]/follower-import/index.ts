@@ -1,4 +1,3 @@
-// GET /api/line-accounts/:id/follower-import。既存フォロワー取り込みの状態（account_settings の follower_import_v1）
 import { defineHandler } from 'void';
 import { getFollowerImportState, requireLineAccount } from '../../../../../src/server/accounts';
 import { ok } from '../../../../../src/server/http';

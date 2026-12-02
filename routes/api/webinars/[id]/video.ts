@@ -1,5 +1,3 @@
-// POST /api/webinars/:id/video（owner・admin）。アップロード済みのリビジョンがそろっていれば公開に切り替える。
-// 応答は data で包まない `{ success: true, videoPrefix, warning? }`
 import { defineHandler } from 'void';
 import { requireRole } from '../../../../src/server/auth';
 import { promoteWebinarVideo } from '../../../../src/server/webinars';

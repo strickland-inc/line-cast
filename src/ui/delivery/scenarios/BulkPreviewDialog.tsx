@@ -1,4 +1,3 @@
-// 一括プレビュー。起点の日時（JST）を変えるたびに action で時刻表を作り直し、ステップごとの予定と本文を折りたたみで見せる。
 import { useEffect, useState } from 'react';
 import { Dialog } from '../../Dialog';
 import { LoadingState, Notification } from '../../feedback';

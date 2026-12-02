@@ -1,5 +1,3 @@
-// 名前検索、「1時間以上のみ」、アカウントの絞り込み。条件は URL の query に入れ、loader が絞って返す。
-// チェックとアカウントは選んだらすぐ、名前は Enter か「絞り込む」で反映する（JS が無くても GET のフォームとして動く）。
 import { useRouter } from '@void/react';
 import { useRef, useState, type FormEvent } from 'react';
 import type { Href } from 'void/routes';

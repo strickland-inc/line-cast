@@ -1,4 +1,3 @@
-// /admin/webinars/new。ウェビナーを作る。保存すると編集画面へ移る。
 import '../../../src/styles/pages/delivery.css';
 import type { Href } from 'void/routes';
 import { PageHeader } from '../../../src/ui';

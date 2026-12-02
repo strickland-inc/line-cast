@@ -1,5 +1,3 @@
-// /admin/tags（タグ管理）。タグの作成（全員）、マイルの設定と削除（owner・admin）。
-// タグは全アカウント共通なので、アカウントで絞らない（見出しの説明でそう示す）。
 import { HTTPException } from 'hono/http-exception';
 import { defineHead, type InferProps } from 'void';
 import { defineHandler, ValidationError } from 'void/handler';
@@ -38,7 +36,6 @@ const createBody = z.object({
   color: z.string().regex(HEX_COLOR, { error: '色は #RRGGBB の形で選んでください。' }),
 });
 
-/** 全角の数字も受ける。空は null */
 function toNumber(raw: unknown): number | null {
   if (raw === undefined || raw === null) return null;
   const text = String(raw).trim().replace(/[０-９．]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0));

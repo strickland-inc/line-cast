@@ -1,4 +1,3 @@
-// GET /api/notifications/rules（`?lineAccountId=`）、POST /api/notifications/rules（作成）
 import { defineHandler } from 'void';
 import { ok } from '../../../../src/server/http';
 import { createNotificationRule, listNotificationRules, ruleBody } from '../../../../src/server/notifications';

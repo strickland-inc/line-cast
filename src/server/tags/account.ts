@@ -1,5 +1,3 @@
-// tag_change の送信元アカウントの決め方。
-// タグが変わった友だちのアカウントが正。関係の無い env や既定のトークンに落とさない。
 import { friends, lineAccounts } from '@schema';
 import { db, eq } from 'void/db';
 import { resolveDefaultLineAccount, type LineAccountRow } from '../line/accounts';
@@ -10,17 +8,10 @@ export async function getLineAccountByChannelId(channelId: string): Promise<Line
 }
 
 export interface TagEventAccount {
-  /** イベントの lineAccountId に入れる値 */
   accountId: string | null;
-  /** そのアカウントが有効でトークンがあれば、そのトークン */
   accessToken?: string;
 }
 
-/**
- * - 友だちに line_account_id があればそれ。指定と違えば例外
- * - 無ければ、指定のアカウント → `fallbackChannelId` のアカウント → 有効なアカウントがちょうど1つならそれ
- * - `fallbackChannelId` を渡したのに行が無ければ例外
- */
 export async function resolveTagEventAccount(
   friendId: string,
   requestedAccountId?: string | null,

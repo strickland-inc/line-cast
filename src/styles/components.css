@@ -1,15 +1,3 @@
-/*
- * Component styles for src/ui. Class names are BEM-like with the `lc-` prefix.
- * Only tokens from tokens.css are used for colors, sizes and radii.
- *
- * Each block names the DADS example it follows:
- * https://github.com/digital-go-jp/design-system-example-components-html/tree/main/src/components
- * Breakpoints: 48rem (768px) as in the DADS components; 64rem (1024px) for
- * the shell, as in the line-harness-oss admin.
- */
-
-/* ------------------------------------------------------------ utilities */
-
 .lc-visually-hidden {
   clip: rect(0 0 0 0) !important;
   clip-path: inset(50%) !important;
@@ -26,7 +14,6 @@
   vertical-align: middle;
 }
 
-/* Layout helpers for screens. */
 .lc-stack {
   display: flex;
   flex-direction: column;
@@ -70,8 +57,6 @@
   margin-top: var(--lc-space-16);
 }
 
-/* ------------------------------------------------------------ skip link */
-
 .lc-skip-link {
   position: absolute;
   top: var(--lc-space-8);
@@ -90,10 +75,7 @@
   transform: none;
 }
 
-/* ------------------------------------------------------------ button (DADS button) */
-
 .lc-button {
-  /* Solid buttons use the fill colors with --_on-fill text; outline and text buttons use --_color for text and border. */
   --_fill: var(--lc-color-key);
   --_fill-hover: var(--lc-color-key-hover);
   --_fill-active: var(--lc-color-key-active);
@@ -144,7 +126,6 @@
   border-radius: var(--lc-radius-control-sm);
 }
 
-/* 44px tap target around the 36px small button. */
 .lc-button--sm::after {
   content: '';
   position: absolute;
@@ -162,7 +143,6 @@
   text-overflow: ellipsis;
 }
 
-/* solid fill */
 .lc-button--primary,
 .lc-button--danger {
   border: 4px double transparent;
@@ -208,7 +188,6 @@
   color: var(--lc-color-bg-subtle);
 }
 
-/* outline */
 .lc-button--secondary {
   border: 1px solid currentcolor;
   background-color: var(--lc-color-bg);
@@ -238,7 +217,6 @@
   color: var(--lc-color-border-disabled);
 }
 
-/* text */
 .lc-button--tertiary {
   border: 0;
   background-color: transparent;
@@ -285,8 +263,6 @@
   }
 }
 
-/* ------------------------------------------------------------ spinner */
-
 .lc-spinner {
   display: inline-block;
   width: var(--lc-size-icon);
@@ -309,7 +285,6 @@
   }
 }
 
-/* With reduced motion the spinner stops; the text 「読み込み中」 still says it. */
 @media (prefers-reduced-motion: reduce) {
   .lc-spinner {
     animation: none;
@@ -317,8 +292,6 @@
     border-style: dotted;
   }
 }
-
-/* ------------------------------------------------------------ form field (DADS form-control-label) */
 
 .lc-field {
   display: grid;
@@ -363,7 +336,6 @@
   margin-top: calc(-1 / 16 * 1rem);
 }
 
-/* text input (DADS input-text) */
 .lc-input,
 .lc-textarea,
 .lc-select__control {
@@ -440,7 +412,6 @@
   color: var(--lc-color-text-disabled);
 }
 
-/* select (DADS select) */
 .lc-select {
   position: relative;
   display: block;
@@ -475,7 +446,6 @@
   color: var(--lc-color-text-strong);
 }
 
-/* checkbox and radio (DADS checkbox, radio; size sm, 24px) */
 .lc-check {
   display: grid;
   row-gap: var(--lc-space-4);
@@ -583,7 +553,6 @@
   }
 }
 
-/* fieldset */
 .lc-fieldset {
   display: grid;
   row-gap: var(--lc-space-8);
@@ -608,7 +577,6 @@
   column-gap: var(--lc-space-24);
 }
 
-/* switch (DADS switch-on-off pattern, as a button) */
 .lc-switch {
   display: inline-flex;
   align-items: center;
@@ -682,10 +650,7 @@
   }
 }
 
-/* ------------------------------------------------------------ table (DADS table) */
-
 .lc-table {
-  /* Containing block for visually hidden text, so it cannot widen the page. */
   position: relative;
   max-width: 100%;
   overflow-x: auto;
@@ -784,8 +749,6 @@ th.lc-table__cell {
   text-align: center;
 }
 
-/* ------------------------------------------------------------ pagination */
-
 .lc-pagination {
   display: flex;
   flex-wrap: wrap;
@@ -848,8 +811,6 @@ th.lc-table__cell {
     border: 2px solid CanvasText;
   }
 }
-
-/* ------------------------------------------------------------ tabs (DADS tab) */
 
 .lc-tabs__list {
   display: flex;
@@ -917,8 +878,6 @@ th.lc-table__cell {
     background-color: Highlight;
   }
 }
-
-/* ------------------------------------------------------------ dialog (DADS modal-dialog) */
 
 .lc-dialog {
   max-width: min(100% - var(--lc-space-32), var(--_width, calc(640 / 16 * 1rem)));
@@ -1033,8 +992,6 @@ th.lc-table__cell {
   }
 }
 
-/* ------------------------------------------------------------ notification banner (DADS notification-banner, color-chip) */
-
 .lc-notice {
   --_base: var(--lc-color-info);
   --_chip: var(--lc-color-info);
@@ -1134,8 +1091,6 @@ th.lc-table__cell {
   }
 }
 
-/* ------------------------------------------------------------ status badge (DADS chip-label, filled-1) */
-
 .lc-badge {
   --_border: var(--lc-badge-neutral-border);
   --_bg: var(--lc-badge-neutral-bg);
@@ -1181,8 +1136,6 @@ th.lc-table__cell {
   --_bg: var(--lc-badge-danger-bg);
   --_text: var(--lc-badge-danger-text);
 }
-
-/* ------------------------------------------------------------ empty, loading, error states */
 
 .lc-state {
   display: flex;
@@ -1261,8 +1214,6 @@ th.lc-table__cell {
   }
 }
 
-/* ------------------------------------------------------------ breadcrumbs (DADS breadcrumb) */
-
 .lc-breadcrumbs__list {
   display: flex;
   flex-wrap: wrap;
@@ -1291,8 +1242,6 @@ th.lc-table__cell {
 .lc-breadcrumbs__item [aria-current='page'] {
   color: var(--lc-color-text);
 }
-
-/* ------------------------------------------------------------ page header */
 
 .lc-page-header {
   display: grid;
@@ -1330,8 +1279,6 @@ th.lc-table__cell {
   gap: var(--lc-space-12);
 }
 
-/* ------------------------------------------------------------ card */
-
 .lc-card {
   border: 1px solid var(--lc-color-border);
   border-radius: var(--lc-radius-card);
@@ -1363,8 +1310,6 @@ th.lc-table__cell {
     padding: var(--lc-space-16);
   }
 }
-
-/* ------------------------------------------------------------ stat card */
 
 .lc-stat {
   display: grid;
@@ -1420,8 +1365,6 @@ th.lc-table__cell {
   color: var(--lc-color-text-muted);
 }
 
-/* ------------------------------------------------------------ chat bubble */
-
 .lc-bubble {
   display: grid;
   gap: var(--lc-space-4);
@@ -1462,8 +1405,6 @@ th.lc-table__cell {
     border: 1px solid CanvasText;
   }
 }
-
-/* ============================================================ admin shell */
 
 .lc-shell {
   display: grid;
@@ -1566,7 +1507,6 @@ th.lc-table__cell {
   margin-bottom: var(--lc-space-24);
 }
 
-/* staff and logout */
 .lc-staff {
   display: flex;
   align-items: center;
@@ -1604,7 +1544,6 @@ th.lc-table__cell {
   flex-shrink: 0;
 }
 
-/* menu (DADS menu-list, standard, regular) */
 .lc-nav {
   display: grid;
   gap: var(--lc-space-16);
@@ -1715,7 +1654,6 @@ th.lc-table__cell {
   }
 }
 
-/* account switcher */
 .lc-account {
   position: relative;
 }
@@ -1858,7 +1796,6 @@ th.lc-table__cell {
   padding: var(--lc-space-12);
 }
 
-/* mobile drawer (DADS drawer pattern on <dialog>) */
 .lc-drawer {
   width: min(var(--lc-shell-drawer-width), 100% - var(--lc-space-48));
   max-width: none;
@@ -1922,7 +1859,6 @@ th.lc-table__cell {
     display: inline-flex;
   }
 
-  /* Staff name and logout move into the drawer. */
   .lc-shell__sidebar,
   .lc-shell__header-end {
     display: none;
@@ -1938,8 +1874,6 @@ th.lc-table__cell {
     display: none;
   }
 }
-
-/* ============================================================ sign-in page */
 
 .lc-auth {
   display: grid;
@@ -1968,8 +1902,6 @@ th.lc-table__cell {
 .lc-auth__title {
   font-size: var(--lc-font-size-h2);
 }
-
-/* ============================================================ component showcase (dev only) */
 
 .lc-showcase__section {
   display: grid;

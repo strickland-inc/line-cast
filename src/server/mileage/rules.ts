@@ -1,5 +1,3 @@
-// 行動1件にマイルのルールを当てて台帳に書く。
-// キューの処理（queue.ts）から呼ぶ。上限は users.id で数えるので、アカウントを替えても上限は戻らない。
 import { db } from 'void/db';
 import { jstNow } from '../time';
 import { DEFAULT_MILEAGE_PROGRAM_ID, engagementIdempotencyKey, recordEngagementEvent, type EngagementEventInput, type EngagementEventRow } from './events';
@@ -29,23 +27,15 @@ export interface MileageRuleRow {
 }
 
 export interface MileageRuleConditions {
-  /** 同じ人の1日の付与回数の上限 */
   dailyCapActions?: number;
-  /** subjectKey ごとに1回 */
   uniquePerSubject?: boolean;
-  /** subjectKey ごと、1日に1回 */
   uniquePerSubjectPerDay?: boolean;
-  /** 倍率のタグを掛けない（登録や継続の固定ボーナス） */
   ignoreMultiplier?: boolean;
-  /** 付与先。`referrer` はアフィリエイトのリンクで紹介した人 */
   beneficiary?: 'actor' | 'referrer';
-  /** 紹介された人ごとに1回 */
   uniquePerReferredFriend?: boolean;
-  /** 紹介された人と subjectKey ごとに1回 */
   uniquePerReferredFriendPerSubject?: boolean;
 }
 
-/** 062/063 の移行で保留した過去の付与（`_line_harness_legacy_mileage_claims` の行） */
 export interface LegacyMileageClaim {
   migration_name: string;
   mileage_rule_id: string;
@@ -69,7 +59,6 @@ async function getMileageRuleById(id: string): Promise<MileageRuleRow | null> {
   return (await db.get<MileageRuleRow>(rawSql('SELECT * FROM mileage_rules WHERE id = ?', [id]))) ?? null;
 }
 
-/** 紹介した人。初回登録の前後1日のアフィリエイトの記録から、結ばれた行も含めて探す。本人の紹介は除く */
 async function resolveReferrer(referredFriendId: string): Promise<Referrer | null> {
   const row = await db.get<{ affiliate_id: string; ref_code: string; referrer_friend_id: string; referrer_user_id: string | null }>(
     rawSql(
@@ -104,7 +93,6 @@ async function resolveReferrer(referredFriendId: string): Promise<Referrer | nul
     : null;
 }
 
-/** 倍率。行動の時点で付いていたタグのうち、優先度の高いもの。無ければ 10000（1倍） */
 export async function resolveMileageMultiplier(friendId: string, occurredAt: string): Promise<Multiplier> {
   const row = await db.get<{ bps: number; tag_id: string; tag_name: string }>(
     rawSql(
@@ -150,7 +138,6 @@ async function verifyLegacyClaim(claim: LegacyMileageClaim, input: EngagementEve
   try {
     snapshot = JSON.parse(claim.rule_snapshot) as Record<string, unknown>;
   } catch {
-    // 下で拒む
   }
   const keys = ['amount', 'initial_status', 'conditions', 'source', 'event_type', 'is_active', 'valid_from', 'valid_until'] as const;
   if (
@@ -182,7 +169,6 @@ function parseConditions(raw: string | null): MileageRuleConditions {
   }
 }
 
-/** 行動1件に、合うルールを全部1回ずつ当てる */
 export async function projectMileageEvent(
   input: EngagementEventInput,
   historicalClaim?: LegacyMileageClaim | null,
@@ -232,7 +218,6 @@ export async function projectMileageEvent(
   let referrerPromise: Promise<Referrer | null> | null = null;
   const getReferrer = () => (referrerPromise ??= resolveReferrer(friend.id));
 
-  // タグそのものに付けたマイル（tags.mileage_reward・referral_mileage_reward）
   if (input.eventType === 'tag_added' && input.subjectKey) {
     const tag = await db.get<{ id: string; name: string; mileage_reward: number; referral_mileage_reward: number }>(
       rawSql('SELECT id, name, mileage_reward, referral_mileage_reward FROM tags WHERE id = ?', [input.subjectKey]),
@@ -334,7 +319,6 @@ export async function projectMileageEvent(
           includeLinkedHistory ? 1 : 0,
           beneficiaryUserId,
         ],
-        // 古い JSON が文字列で持っていても、数で比べる
         limit: Number(conditions.dailyCapActions),
       };
       const capRow = await db.get<{ action_count: number }>(rawSql(cap.sql, cap.values));

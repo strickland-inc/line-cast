@@ -1,4 +1,3 @@
-// 編集画面の「コメント演出」タブ。動画に合わせて流すサクラコメントの行と、JSON の一括インポート。
 import { useState } from 'react';
 import { Button, Card, ErrorState, Notification, TextField, Textarea } from '../../index';
 import type { RunOptions, RunResult } from '../useRunAction';
@@ -14,11 +13,9 @@ const toRow = (c: SakuraComment): Row => ({ at: String(c.atSeconds), name: c.aut
 
 export interface CommentsPanelProps {
   webinarId: string;
-  /** 読み込めなかったときは null。その間は保存できない */
   comments: SakuraComment[] | null;
   pending: boolean;
   run: (key: string, url: string, options?: RunOptions) => Promise<RunResult | null>;
-  /** owner・admin 以外は見るだけ。編集の入力と保存のボタンを出さない */
   readOnly?: boolean;
 }
 

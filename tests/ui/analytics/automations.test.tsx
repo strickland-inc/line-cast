@@ -1,4 +1,3 @@
-// /admin/automations（一覧・作成・編集）: 認証と役割、選択中のアカウントでの絞り込みと作成、JSON の誤り、画面の主要な表示。
 import { automationLogs, automations } from '@schema';
 import { describe, expect, it } from 'vite-plus/test';
 import { eq } from 'void/db';
@@ -208,7 +207,6 @@ describe('画面', () => {
     expect(h.h1).toEqual(['オートメーションの編集']);
     expect(headingOrderOk(h.levels)).toBe(true);
     expect(root.textContent).toContain('全アカウント共通（作成後は変えられません）');
-    // 一覧に無いイベントタイプも選択肢に残す
     expect(root.querySelector('option[value="custom_event"]')).not.toBeNull();
     expect(root.textContent).toContain('まだ実行されていません');
   });

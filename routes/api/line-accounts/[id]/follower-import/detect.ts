@@ -1,4 +1,3 @@
-// POST /api/line-accounts/:id/follower-import/detect（owner・admin）。followers/ids を 1 件だけ読んで利用可否を記録する
 import { defineHandler } from 'void';
 import { detectFollowerImportCapability, requireLineAccount } from '../../../../../src/server/accounts';
 import { requireRole } from '../../../../../src/server/auth';

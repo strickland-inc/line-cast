@@ -1,17 +1,12 @@
-// POST /api/meet-callback（Meet Harness がヒアリングの完了を知らせる）。
-// ヘッダ `X-Meet-Callback-Secret` を env MEET_CALLBACK_SECRET と時間一定で比べる。env が無ければ常に 401。
-// 認証が無いと、line_user_id を知っていれば誰でも friends.metadata を書き換えて Flex を送らせられるため。
 import { env } from 'void/env';
 import { getFriendByLineUserId, mergeFriendMetadata, type FriendRow } from '../friends';
 import { resolveSenderForFriend, sendAndLog, type FlexContainer } from '../line';
 
 export const MEET_CALLBACK_SECRET_HEADER = 'X-Meet-Callback-Secret';
 
-/** 共有秘密の照合。長さも含めて、どこで違っても同じ手間で比べる */
 export async function verifyMeetCallbackSecret(given: string | undefined | null): Promise<boolean> {
   const expected = env.MEET_CALLBACK_SECRET?.trim();
   if (!expected || !given) return false;
-  // 長さの違いを漏らさないよう、両方を SHA-256 にしてから比べる
   const digest = async (v: string) => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)));
   const [a, b] = await Promise.all([digest(given), digest(expected)]);
   let diff = 0;
@@ -51,7 +46,6 @@ function toTranscripts(value: unknown): MeetTranscript[] | null {
   return out;
 }
 
-/** ヒアリング完了の Flex（要件定義書は 1000 字で切る） */
 export function buildHearingFlex(friend: Pick<FriendRow, 'displayName'>, transcripts: MeetTranscript[], requirementsDoc: string | undefined): FlexContainer {
   return {
     type: 'bubble',
@@ -92,13 +86,8 @@ export function buildHearingFlex(friend: Pick<FriendRow, 'displayName'>, transcr
   };
 }
 
-/**
- * 友だちに結果を送り、metadata.meet_hearing に保存する。どちらの失敗も記録だけして成功を返す。
- * 友だちは line_user_id だけで引く（アカウントで絞らない）。
- */
 export async function handleMeetCallback(body: MeetCallbackBody): Promise<MeetCallbackResult> {
   if (typeof body.line_user_id !== 'string' || !body.line_user_id) return { ok: false, status: 400, error: 'line_user_id required' };
-  // transcripts が無くても例外にせず 400 で返す
   const transcripts = toTranscripts(body.transcripts);
   if (!transcripts) return { ok: false, status: 400, error: 'transcripts required' };
   const friend = await getFriendByLineUserId(body.line_user_id);

@@ -1,4 +1,3 @@
-// GET /api/ad-platforms（一覧。config は伏せる）、POST（owner・admin。登録。応答でも config を伏せる）
 import { defineHandler } from 'void';
 import { createAdPlatform, listAdPlatforms } from '../../../src/server/adplatforms';
 import { requireRole } from '../../../src/server/auth';

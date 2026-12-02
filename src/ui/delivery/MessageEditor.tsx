@@ -1,5 +1,3 @@
-// 1通のメッセージの入力（種別と本文）。保存の形は messages.ts のとおり。
-// 画像は URL の入力か、ファイルのアップロード（onUploadImage。ページの action を呼ぶ）。
 import { useId, useState, type ChangeEvent } from 'react';
 import { RadioGroup, TextField, Textarea } from '../form';
 import { Icon } from '../Icon';
@@ -13,17 +11,11 @@ export interface MessageValue {
 export interface MessageEditorProps {
   value: MessageValue;
   onChange: (value: MessageValue) => void;
-  /** 選べる種別。既定は text・image・flex */
   types?: MessageType[];
-  /** 本文の誤り（validateMessageContent の文）。本文の欄の下に出す */
   error?: string;
-  /** 種別のラジオの name（同じ画面に2つ置くときは変える） */
   name?: string;
-  /** テキストの欄の補足（差し込み変数の説明など） */
   textHint?: string;
-  /** 画像ファイルを上げて URL を返す。省くと URL の入力だけ */
   onUploadImage?: (file: File) => Promise<string | null>;
-  /** 種別を変えられないとき（テンプレートの編集など） */
   lockType?: boolean;
   required?: boolean;
 }
@@ -51,7 +43,6 @@ export function MessageEditor({
 
   const setType = (type: string) => {
     if (type === value.type) return;
-    // 形の違う本文は持ち越さない（画像の JSON がテキストに残らないように）
     onChange({ type: type as MessageType, content: '' });
   };
 

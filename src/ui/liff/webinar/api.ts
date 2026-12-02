@@ -1,6 +1,3 @@
-// ウェビナーの API の呼び方。`/api/liff/webinars/*` は Bearer の ID トークンと `?liffId=` を付け、
-// 応答を `{success}` で包まない。consultation の2本だけ `{ok, data}`。
-// `/api/forms/*` は`?liffId=` を付けない。
 import { apiCall, bearer, LiffApiError, requestJson, withLiffId } from '../api';
 import type { LiffPageContext } from '../session';
 import type { BookedConsultation, ConsultationAvailability, FormDef, FunnelEventType, WebinarState } from './types';
@@ -35,7 +32,6 @@ export function registerSession(ctx: LiffPageContext, slug: string, sessionStart
   return post(ctx, webinarPath(slug, '/register'), { sessionStartAt });
 }
 
-/** 投げっぱなしの呼び出し。失敗は握りつぶす（視聴を止めない） */
 export function sendHeartbeat(ctx: LiffPageContext, slug: string, sessionStartAt: number, positionSeconds: number): void {
   post(ctx, webinarPath(slug, '/heartbeat'), { sessionStartAt, positionSeconds }).catch(() => undefined);
 }
@@ -82,7 +78,6 @@ export function fetchForm(formId: string): Promise<FormDef> {
   return requestJson<FormDef>(`/api/forms/${encodeURIComponent(formId)}`);
 }
 
-/** 開封の記録。帰属は Authorization の ID トークンで決まる。投げっぱなし */
 export function sendFormOpened(ctx: LiffPageContext, formId: string): void {
   apiCall(`/api/forms/${encodeURIComponent(formId)}/opened`, {
     method: 'POST',

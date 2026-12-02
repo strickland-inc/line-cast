@@ -1,4 +1,3 @@
-// GET /api/line-accounts/:id/follower-insight?date=yyyyMMdd。LINE のフォロワー統計（キャッシュしない）
 import { defineHandler } from 'void';
 import { followerInsightQuery, getFollowerInsight, requireLineAccount } from '../../../../src/server/accounts';
 import { ApiError, fail, ok } from '../../../../src/server/http';

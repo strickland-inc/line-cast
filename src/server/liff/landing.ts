@@ -1,11 +1,8 @@
-// 友だち追加の着地ページ（`GET /r/:ref`、`GET /r/:ref/help`、`GET /o`）。
-// ref_tracking はここでは書かない（callback と /api/liff/link が書く。二重に数えないため）。
 import { buildOgForLiffPath, isLinkPreviewBot } from '../acquisition';
 import { liffIdFromUrl, resolveLandingLiffUrl } from './destination';
 import { html, text, type PageOutcome } from './outcome';
 import { detectDevice, helpPage, loginUnconfiguredPage, openInLinePage, qrPage } from './pages';
 
-/** LIFF の中の画面のうち、友だち追加の確認を持つものだけを通す（page=book・form は通さない） */
 const PAGE_PASSTHROUGH = new Set(['salon-book', 'event', 'event-me', 'webinar']);
 const LANDING_KEYS = ['form', 'account', 'gate', 'xh', 'ig', 'iga', 'igan'] as const;
 const AD_KEYS = ['gclid', 'fbclid', 'twclid', 'ttclid', 'utm_source', 'utm_medium', 'utm_campaign'] as const;
@@ -19,7 +16,6 @@ function appendPage(params: URLSearchParams, query: URLSearchParams): void {
   }
 }
 
-/** `GET /r/:ref` */
 export async function landingPage(input: { ref: string; url: URL; userAgent: string | undefined }): Promise<PageOutcome> {
   const query = input.url.searchParams;
   const liffUrl = await resolveLandingLiffUrl({ ref: input.ref, account: query.get('account') ?? '', pool: query.get('pool') ?? '' });
@@ -39,7 +35,6 @@ export async function landingPage(input: { ref: string; url: URL; userAgent: str
     if (value) params.set(key, value);
   }
   const liffTarget = params.size ? `${liffUrl}?${params.toString()}` : liffUrl;
-  // プールで選び直して別のアカウントに飛ばないよう、決めた URL を案内のページに渡す
   const helpUrl = `/r/${encodeURIComponent(input.ref)}/help?t=${encodeURIComponent(liffTarget)}`;
 
   const device = detectDevice(input.userAgent);
@@ -47,7 +42,6 @@ export async function landingPage(input: { ref: string; url: URL; userAgent: str
   return html(qrPage(liffTarget));
 }
 
-/** `GET /r/:ref/help`。`t` は `https://liff.line.me/` で始まるときだけ使う（開いたリダイレクトにしない） */
 export function landingHelpPage(input: { ref: string; url: URL; userAgent: string | undefined }): PageOutcome {
   const t = input.url.searchParams.get('t') ?? '';
   let displayUrl: string;
@@ -62,7 +56,6 @@ export function landingHelpPage(input: { ref: string; url: URL; userAgent: strin
   return html(helpPage(displayUrl, detectDevice(input.userAgent)));
 }
 
-/** `GET /o`。liffId を明示して開く。ref の解決も記録もしない。リンクプレビューのボットには OGP */
 export async function openLiffPage(input: { url: URL; userAgent: string | undefined }): Promise<PageOutcome> {
   if (isLinkPreviewBot(input.userAgent)) return html(await buildOgForLiffPath(input.url));
   const liffId = input.url.searchParams.get('liffId') ?? '';

@@ -1,12 +1,3 @@
-/*
- * 分析と自動化の画面（/admin/inflow-links、affiliates、conversions、scoring、form-submissions、
- * duplicates、automations、auto-replies、webhooks、notifications）と src/ui/analytics の部品の CSS。
- * 値は tokens.css の変数だけを使う。クラス名は `lc-an-` で始める。
- * 画面ごとの規則は、末尾の「画面ごと」の節に、画面の名前の見出しを付けて足す。
- */
-
-/* ------------------------------------------------------------ 共通の並び */
-
 .lc-an-page {
   display: flex;
   flex-direction: column;
@@ -111,7 +102,6 @@
   list-style: none;
 }
 
-/* タグの色。色はデータ（タグの設定）なので見本の四角だけに使い、名前は文字で出す */
 .lc-an-swatch {
   display: inline-block;
   inline-size: var(--lc-space-12);
@@ -128,8 +118,6 @@
   gap: var(--lc-space-4);
   white-space: nowrap;
 }
-
-/* ------------------------------------------------------------ 折りたたみ（details） */
 
 .lc-an-details {
   border: 1px solid var(--lc-color-border);
@@ -161,8 +149,6 @@
 .lc-an-details > :not(summary) {
   padding: var(--lc-space-16);
 }
-
-/* ------------------------------------------------------------ 絞り込みのリンク */
 
 .lc-an-filter__list {
   display: flex;
@@ -211,8 +197,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ------------------------------------------------------------ コピーの欄 */
-
 .lc-an-copy__row {
   display: flex;
   flex-wrap: wrap;
@@ -243,8 +227,6 @@
   white-space: nowrap;
   width: 1px;
 }
-
-/* ------------------------------------------------------------ 横棒グラフ */
 
 .lc-an-chart {
   display: flex;
@@ -329,9 +311,6 @@
   }
 }
 
-
-/* ------------------------------------------------------------ CC に依頼 */
-
 .lc-an-prompt {
   margin: 0;
   border-radius: var(--lc-radius-control);
@@ -341,10 +320,6 @@
   font-family: var(--lc-font-family);
   white-space: pre-wrap;
 }
-
-/* ============================================================ 画面ごと */
-
-/* ------------------------------------------------------------ /admin/conversions */
 
 .lc-an-cv-cards {
   display: grid;
@@ -384,8 +359,6 @@
   font-size: var(--lc-font-size-h3);
   font-weight: var(--lc-font-weight-bold);
 }
-
-/* ---- /admin/scoring */
 
 .lc-an-rules {
   display: grid;
@@ -528,8 +501,6 @@
   color: var(--lc-color-text-muted);
 }
 
-/* ---- /admin/inflow-links */
-
 .lc-an-inflow-name {
   display: inline-flex;
   flex-wrap: wrap;
@@ -572,8 +543,6 @@
 .lc-an-inflow-friends [id='ref-friends'] {
   scroll-margin-top: var(--lc-space-64);
 }
-
-/* ---- /admin/form-submissions */
 
 .lc-an-form-cards {
   display: grid;
@@ -676,8 +645,6 @@
   }
 }
 
-/* ---- /admin/automations */
-
 .lc-an-auto-name {
   display: flex;
   flex-direction: column;
@@ -706,8 +673,6 @@
   letter-spacing: var(--lc-letter-spacing-none);
 }
 
-/* ---- /admin/auto-replies */
-
 .lc-an-ar-na {
   text-decoration: line-through;
 }
@@ -719,8 +684,6 @@
   padding: 0;
   list-style: none;
 }
-
-/* ---- /admin/duplicates */
 
 .lc-an-dup-waste {
   color: var(--lc-color-text-strong);
@@ -736,8 +699,6 @@
   flex-direction: column;
   align-items: flex-end;
 }
-
-/* ---- /admin/affiliates */
 
 .lc-an-aff-tabs__list {
   display: flex;
@@ -820,14 +781,11 @@
   min-block-size: var(--lc-size-target);
 }
 
-/* ファネルの棒の長さを段ごとに揃える（数値の列の幅を固定する） */
 @media (min-width: 48.0625rem) {
   .lc-an-inflow-funnel .lc-an-chart__row {
     grid-template-columns: minmax(6rem, 12rem) minmax(4rem, 1fr) 10rem;
   }
 }
-
-/* ---- /admin/scoring（ランキングのユーザー列を潰さない） */
 
 .lc-an-member {
   min-inline-size: 12rem;
@@ -840,8 +798,6 @@
 .lc-an-aff-who > span {
   white-space: nowrap;
 }
-
-/* ---- /admin/form-submissions（名前を変更のボタンを省略させない） */
 
 .lc-an-form-card__head {
   flex-wrap: wrap;

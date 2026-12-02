@@ -1,10 +1,7 @@
-// /admin/webhooks の action を呼ぶ。実行中の印と、失敗の文、欄ごとの誤りを持つ。
-// 作成とシークレットの設定では、action が shared に置いたシークレット（一度だけ返る）も受け取る。
 import { action, getValidationErrors, isVoidActionError } from '@void/react';
 import { useCallback, useState } from 'react';
 import { describeActionError } from '../analytics/useServerAction';
 
-/** src/server/platform/admin-views.ts の SETTINGS_RESULT_KEY と同じ */
 const RESULT_KEY = 'settingsResult';
 
 export interface IssuedSecret {
@@ -21,7 +18,6 @@ export interface WebhookRunResult {
 }
 
 export function useWebhookAction() {
-  /** いま動いている操作の印（行ごとのボタンの実行中表示に使う）。無ければ null */
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});

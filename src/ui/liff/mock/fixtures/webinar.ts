@@ -1,7 +1,3 @@
-// ウェビナー（?page=webinar&slug=）の偽の API。応答は本物と同じく `{success}` で包まない。
-// フォームと個別相談の枠は form.ts の偽の応答が受ける（先に並ぶ）。
-// 印（?liffMock= に足す）: waiting（待機ルーム）、replay（見逃し）、picker（予約メニュー）、
-// gate（配信中だが未予約）、idle（開催予定なし）。無印は予約済みのライブ。empty は枠なし、fail は 500。
 import type { MockReply, MockRoute } from '../types';
 
 const nowSec = () => Math.floor(Date.now() / 1000);
@@ -43,7 +39,6 @@ function liveState(replay: boolean, scenarioEmpty: boolean) {
     upcoming: upcoming(scenarioEmpty),
     registeredSessionAt: replay ? null : registeredAt,
     registeredForThisSession: true,
-    // 実在しない URL。再生は失敗し、プレーヤーの失敗の表示が出る
     playlistUrl: '/webinar-assets/0.mock/mock-webinar/master.m3u8',
     cta: null,
     comments: replay ? comments.map((c) => ({ ...c, atSeconds: c.atSeconds - 540 })) : comments,

@@ -1,5 +1,3 @@
-// 管理画面 /admin/accounts が読むもの。一覧の集計は DB だけで作り、LINE の bot のプロフィールは別の関数に分けた
-// （ページは defer で読み、action のたびに LINE を呼び直さない）。項目は GET /api/line-accounts と同じ。
 import { friendScenarios, friends } from '@schema';
 import { and, asc, count, db, eq, or, sql } from 'void/db';
 import { LineClient } from '../line';
@@ -10,17 +8,14 @@ import { countAccountMonthlyMessages } from './stats';
 import { listTestRecipients, type TestRecipient } from './settings';
 
 export interface AdminAccountItem extends SerializedLineAccount {
-  /** Login のチャネル secret が入っているか（値は出さない） */
   hasLoginChannelSecret: boolean;
   stats: { friendCount: number; activeScenarios: number; messagesThisMonth: number };
   followerImport: FollowerImportState;
   testRecipients: TestRecipient[];
 }
 
-/** 全アカウント（無効も含む）を表示順で。統計・既存友だち移行の状態・テスト送信先つき。LINE は呼ばない */
 export async function listAccountsForAdmin(): Promise<AdminAccountItem[]> {
   const rows = await listLineAccountRows();
-  // アカウントごとに順に読む（全部を同時に投げると、ローカルの D1 が同時の問い合わせの多さで落ちた）
   const items: AdminAccountItem[] = [];
   for (const row of rows) {
     const [friendRows, scenarioRows, messagesThisMonth, followerImport, testRecipients] = await Promise.all([
@@ -56,7 +51,6 @@ export interface BotProfile {
   basicId: string | null;
 }
 
-/** 各アカウントの LINE の bot のプロフィール（表示名・アイコン・basicId）。失敗したアカウントは空（一覧を止めない） */
 export async function fetchBotProfiles(): Promise<Record<string, BotProfile>> {
   const rows = await listLineAccountRows();
   const entries = await Promise.all(
@@ -72,7 +66,6 @@ export async function fetchBotProfiles(): Promise<Record<string, BotProfile>> {
   return Object.fromEntries(entries);
 }
 
-/** テスト送信先の候補。そのアカウントの友だちを、表示名か LINE の userId の一部で 10 人まで（GET /api/friends?search= と同じ範囲） */
 export async function searchRecipientCandidates(lineAccountId: string, query: string): Promise<TestRecipient[]> {
   const q = query.trim();
   if (q.length < 2) return [];

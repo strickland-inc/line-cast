@@ -1,6 +1,3 @@
-// /admin/booking/staff/shifts?staff_id= のサーバー側。スタッフ1人の毎週の受付時間、Google カレンダー連携、日付別の応急枠。
-// 読み書きは src/server/booking/staff-views.ts。役割は全員。選択中のアカウントのスタッフだけを扱い、別のアカウントの ID は開けない。
-// Google との接続は、ここでは認可 URL への転送までを行う。接続の保存は Google から戻った先（公開の callback）が行い、トークンは暗号化して保存される。
 import { HTTPException } from 'hono/http-exception';
 import { defineHandler, defineHead, type InferProps } from 'void';
 import type { Href } from 'void/routes';
@@ -47,7 +44,6 @@ const weeklyBody = z.object({
     .max(7, { error: '曜日は7つまでです' }),
 });
 
-/** 戻り先。Google の認可を始められなかったときは、画面の「接続できませんでした」に戻す */
 function shiftsHref(id: string, google?: 'error'): Href {
   const params = new URLSearchParams();
   if (id) params.set('staff_id', id);
@@ -91,7 +87,6 @@ export const actions = {
     await removeShift(c, staff, body.staff_id, body.shift_id);
   }),
 
-  /** ブラウザの普通のフォーム送信（JS なしでも動く）。Google の認可画面へ 303 で転送する。失敗は画面の google=error に戻す */
   connectGoogle: defineHandler(async (c) => {
     const staff = await requirePageStaff(c);
     const id = c.req.query('staff_id') ?? '';
@@ -100,7 +95,6 @@ export const actions = {
       return c.redirect((await googleAuthorizationUrl(c, staff, id)) as Href, 303);
     } catch (error) {
       if (error instanceof HTTPException && error.res) throw error;
-      // 理由の文字だけを残す（URL や state は書かない）
       console.error('[booking] Google OAuth start failed', error instanceof Error ? error.message : 'unknown');
       return c.redirect(shiftsHref(id, 'error'), 303);
     }

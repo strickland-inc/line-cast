@@ -1,4 +1,3 @@
-// POST /api/liff/affiliate/register（LIFF。何度呼んでも同じ結果。新規でも 200）
 import { defineHandler } from 'void';
 import { readJsonObject, registerSelfAffiliate, resolveFriendFromLineToken } from '../../../../src/server/affiliates';
 

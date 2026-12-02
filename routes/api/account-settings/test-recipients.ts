@@ -1,4 +1,3 @@
-// GET・PUT /api/account-settings/test-recipients。テスト送信先の友だち（account_settings の test_recipients）
 import { defineHandler } from 'void';
 import {
   listTestRecipients,

@@ -1,5 +1,3 @@
-// 行動イベント（engagement_events）とマイルのキュー（mileage_event_queue）。
-// 二重付与を防ぐのは engagement_events の UNIQUE(program_id, idempotency_key)。
 import { db, sql } from 'void/db';
 import { jstNow } from '../time';
 
@@ -23,10 +21,6 @@ export interface EngagementEventRow {
   created_at: string;
 }
 
-/**
- * 組み込みのプログラム `default` を用意する。bootstrap は行を入れないので、使う前に必ず通す
- * （INSERT OR IGNORE）。
- */
 export async function ensureDefaultMileageProgram(): Promise<void> {
   const now = jstNow();
   await db.run(sql`
@@ -40,7 +34,6 @@ export async function ensureBuiltInProgram(programId: string): Promise<void> {
 
 export interface RecordEngagementEventInput {
   programId?: string;
-  /** 元の行動ごとに変わらない値。同じキーの2回目は書かず、1回目の行を返す */
   idempotencyKey: string;
   eventType: string;
   source: string;
@@ -55,7 +48,6 @@ export interface RecordEngagementEventInput {
   occurredAt?: string;
 }
 
-/** 行動を1回だけ残す。既にあれば、その行を返す */
 export async function recordEngagementEvent(input: RecordEngagementEventInput): Promise<EngagementEventRow> {
   const now = jstNow();
   const programId = input.programId ?? DEFAULT_MILEAGE_PROGRAM_ID;
@@ -78,27 +70,18 @@ export async function recordEngagementEvent(input: RecordEngagementEventInput): 
 
 export interface EngagementEventInput {
   eventType: string;
-  /** 経路（`line`、`line_relationship`、`tag`、`tracked_link`、`form` など） */
   source: string;
-  /** 元の行動の ID。冪等キーは `<source>:<eventType>:<sourceEventId>` */
   sourceEventId: string;
   friendId: string;
-  /** ルールの「対象ごとに1回」の対象（タグ、フォームなど） */
   subjectKey?: string | null;
   metadata?: Record<string, unknown> | null;
   occurredAt?: string;
 }
 
-/** 冪等キーの作り方。変えると過去の行と重なって二重付与になる */
 export function engagementIdempotencyKey(input: Pick<EngagementEventInput, 'source' | 'eventType' | 'sourceEventId'>): string {
   return `${input.source}:${input.eventType}:${input.sourceEventId}`;
 }
 
-/**
- * 行動を残し、マイルの反映をキューに積む。
- * 台帳への反映は 5 分ごとの processPendingMileageEvents が行う。
- * 同じ `source`・`eventType`・`sourceEventId` を何度呼んでも行動は1行、キューも1行。
- */
 export async function enqueueEngagementEvent(input: EngagementEventInput): Promise<EngagementEventRow> {
   const friend = await db.get<{ id: string; user_id: string | null }>(sql`
     SELECT id, user_id FROM friends WHERE id = ${input.friendId}`);
@@ -121,10 +104,6 @@ export async function enqueueEngagementEvent(input: EngagementEventInput): Promi
   return event;
 }
 
-/**
- * 利用者の操作を止めないための版。失敗はログだけ残して返す。
- * webhook の `friend_registered`・`message_received`、`/t` の `link_clicked` などから呼ぶ。
- */
 export async function awardActivityMileage(input: EngagementEventInput): Promise<void> {
   try {
     await enqueueEngagementEvent(input);

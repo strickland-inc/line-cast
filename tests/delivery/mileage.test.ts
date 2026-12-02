@@ -168,7 +168,6 @@ describe('GET /api/mileage/overview', () => {
     const a = await createLineAccount({ name: 'A' });
     const b = await createLineAccount({ name: 'B' });
     const userId = crypto.randomUUID();
-    // users は factories に無いので直に入れる
     await testDb().insert(users).values({ id: userId, displayName: '太郎' });
     const f1 = await createFriend({ userId, lineAccountId: a.id });
     await createFriend({ userId, lineAccountId: b.id });

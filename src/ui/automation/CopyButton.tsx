@@ -1,4 +1,3 @@
-// 値をコピーするボタン。結果は隣の aria-live の文で知らせる（色だけにしない）。
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '../Button';
 
@@ -9,7 +8,6 @@ async function copyText(text: string): Promise<boolean> {
       return true;
     }
   } catch {
-    // 下の方法で試す
   }
   try {
     const area = document.createElement('textarea');
@@ -29,9 +27,7 @@ async function copyText(text: string): Promise<boolean> {
 
 export interface CopyButtonProps {
   value: string;
-  /** ボタンの文字 */
   children: string;
-  /** 表の中で同じ文字が並ぶとき、読み上げ用に何をコピーするかを足す */
   'aria-label'?: string;
 }
 

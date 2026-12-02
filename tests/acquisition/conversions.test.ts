@@ -19,7 +19,6 @@ async function insertPoint(value = 3000) {
   return row!;
 }
 
-/** アフィリエイター（友だちつき）、案件つきのリンク、そのリンクから来た友だち */
 async function attributedFriend() {
   await ensureDefaultMileageProgram();
   const owner = await createFriend({ displayName: 'Affiliator' });

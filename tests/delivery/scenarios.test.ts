@@ -157,7 +157,6 @@ describe('POST /api/scenarios/:id/steps', () => {
     const missing = await call('POST', `/api/scenarios/${rel.id}/steps`, { ...owner, json: { stepOrder: 1 } });
     expect(missing.json()).toEqual({ success: false, error: 'stepOrder, messageType, and messageContent are required' });
     expect((await post('nope', { delayMinutes: 0 })).status).toBe(404);
-    // 同じ stepOrder は 409（UNIQUE の誤りを 500 にしない）
     await post(rel.id, { delayMinutes: 0 });
     expect((await post(rel.id, { delayMinutes: 0 })).status).toBe(409);
   });
@@ -261,12 +260,10 @@ describe('GET /api/scenarios/:id/preview', () => {
       .returning();
     await seedStep(s.id, { stepOrder: 1, offsetDays: 0, deliveryTime: '09:00' });
     await seedStep(s.id, { stepOrder: 2, offsetDays: 1, deliveryTime: '09:00', templateId: tpl!.id });
-    // 2026-03-02（月）14:32 JST に登録
     const res = await call('GET', `/api/scenarios/${s.id}/preview?startAt=${encodeURIComponent('2026-03-02T14:32:00+09:00')}`, owner);
     expect(res.status).toBe(200);
     const data = res.json().data;
     expect(data.startAt).toBe('2026-03-02T14:32:00.000+09:00');
-    // 1通目の 09:00 は過去なので今に寄る。2通目は翌日 09:00
     expect(data.steps[0]).toMatchObject({ deliveryAt: '2026-03-02T14:32:00.000+09:00', deliveryAtLabel: 'Day 0 14:32 (月)' });
     expect(data.steps[1]).toMatchObject({ deliveryAt: '2026-03-03T09:00:00.000+09:00', deliveryAtLabel: 'Day 1 09:00 (火)', messageContent: 'テンプレ' });
   });

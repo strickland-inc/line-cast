@@ -1,8 +1,3 @@
-// 横棒グラフ。行ごとに「項目名・棒（SVG）・数値」を HTML で並べる。
-// - 文字は HTML なので拡大しても潰れない。棒の SVG は飾り（aria-hidden）で、同じ数値を文字でも出す
-// - 同じ数値を「数値を表で見る」の表でも読める（スクリーンリーダーや、表で比べたい人向け）
-// - グラフの描画に外部のライブラリは使わない（数本の棒なので SVG の rect で足りる）
-// - 色は analytics.css のクラス（トークンの変数）で付ける。色だけで区別しない
 import { useId, type ReactNode } from 'react';
 import { DataTable, type DataTableColumn } from '../DataTable';
 
@@ -10,21 +5,16 @@ export interface BarDatum {
   key: string;
   label: string;
   value: number;
-  /** 数値の横に出す補足（「前段比 42.0%」など） */
   note?: string;
 }
 
 export interface BarChartProps {
-  /** グラフの見出し（figcaption）。表の caption にも使う */
   title: string;
   data: BarDatum[];
-  /** 値の表示（既定は 3桁区切り） */
   formatValue?: (value: number) => string;
-  /** 表の列見出し */
   labelHeader?: string;
   valueHeader?: string;
   noteHeader?: string;
-  /** グラフの下の説明 */
   description?: ReactNode;
 }
 

@@ -1,11 +1,3 @@
-// 予約のスタッフまわりの2画面の読み書き。
-//   /admin/booking/menus/staff?menu_id=（メニューごとの、スタッフの提供と所要分・料金の上書き）
-//   /admin/booking/staff/shifts?staff_id=（毎週の受付時間、Google カレンダー、日付別の応急枠）
-// 書き込みは管理 API と同じ関数（salon-admin.ts、salon-calendar.ts）を invokeAdminHandler で呼ぶ。
-// そのため account_id（選択中のアカウントが、そのスタッフの扱えるものか）と、スタッフ・メニューがそのアカウントのものかは、
-// 画面でもう一度確かめず、管理 API の入口（requireManageableAccount、staffInAccount）の判定をそのまま使う。
-// 読み取りは、画面用に1回のクエリにまとめたものだけをここに置く。どれもアカウントの条件を SQL に持つ。
-// Google のトークンは、ここにも画面にも渡さない。getStaffCalendar が返す項目（接続の有無と確認日時）だけを使う。
 import type { Context } from 'hono';
 import { db, sql } from 'void/db';
 import { env } from 'void/env';
@@ -41,7 +33,6 @@ export type PageAccount = { id: string; name: string; liffId: string | null };
 
 export type AccountResolution = { ok: true; account: PageAccount } | { ok: false; reason: 'no-account' | 'forbidden' };
 
-/** 選択中のアカウントを、そのスタッフが扱えるものとして確かめる */
 export async function resolvePageAccount(c: Context, staff: AuthenticatedStaff): Promise<AccountResolution> {
   const account = await selectedAccountSummary(c);
   if (!account) return { ok: false, reason: 'no-account' };
@@ -49,7 +40,6 @@ export async function resolvePageAccount(c: Context, staff: AuthenticatedStaff):
   return { ok: true, account };
 }
 
-/** action の入口。アカウントが選ばれていない、扱えないときは、画面に出せる文で止める */
 async function requireActionAccount(c: Context, staff: AuthenticatedStaff): Promise<PageAccount> {
   const resolved = await resolvePageAccount(c, staff);
   if (resolved.ok) return resolved.account;
@@ -66,8 +56,6 @@ const COMMON_ERRORS: Record<string, string> = {
   staff_not_found_in_account: 'このアカウントのスタッフではありません。サイドバーでアカウントを切り替えてください',
 };
 
-// ─── メニュー × スタッフ ────────────────────────────────────────────────────
-
 export interface MenuInfo {
   id: string;
   name: string;
@@ -77,7 +65,6 @@ export interface MenuInfo {
   is_active: number;
 }
 
-/** このアカウントの未削除のメニュー。他のアカウントのメニューの ID なら null */
 export async function readMenuInfo(accountId: string, menuId: string): Promise<MenuInfo | null> {
   const row = await db.get<MenuInfo>(sql`
     SELECT id, name, duration_minutes, buffer_after_minutes, base_price, is_active
@@ -85,7 +72,6 @@ export async function readMenuInfo(accountId: string, menuId: string): Promise<M
   return row ?? null;
 }
 
-/** このアカウントの未削除のスタッフ全員と、このメニューの提供状況（行が無ければ提供しない・上書きなし） */
 export async function readMenuStaffRows(accountId: string, menuId: string): Promise<MenuStaffRow[]> {
   return db.all<MenuStaffRow>(sql`
     SELECT s.id AS staff_id, s.name, s.display_name, s.role, s.profile_image_url,
@@ -134,13 +120,6 @@ const MENU_STAFF_ERRORS: Record<string, string> = {
   invalid_menus: '提供するメニューの形が正しくありません',
 };
 
-/**
- * 保存。スタッフごとに全メニューの行を取り直し、このメニューの行だけ差し替えて putStaffMenus で書く。
- * 1. 入力を確かめる（誤りは欄ごとに、スタッフの名前つきの文で返す）
- * 2. 全員分の取り直しが終わるまで、何も書かない。1人でも取り直せなければ、古い行で上書きしないために保存を止める
- * 3. 取り直した行と同じ内容のスタッフは書かない
- * 4. 書けなかったスタッフがいれば、名前を挙げる。書けた分は反映済みで、もう一度保存してよい（同じ結果になる）
- */
 export async function saveMenuStaff(c: Context, staff: AuthenticatedStaff, input: MenuStaffSubmission): Promise<void> {
   const account = await requireActionAccount(c, staff);
   const menu = await readMenuInfo(account.id, input.menuId);
@@ -164,7 +143,6 @@ export async function saveMenuStaff(c: Context, staff: AuthenticatedStaff, input
   });
   if (Object.keys(errors).length > 0) throw new ValidationError(errors);
 
-  // 取り直し。ここで1つでも失敗したら、何も書かずに止める
   const fresh = new Map<string, MatrixRow[]>();
   for (const w of wanted) {
     const result = await call<{ matrix: MatrixRow[] }>(c, staff, account.id, getStaffMenus, 'GET', '/staff/:id/menus', { id: w.staffId });
@@ -199,8 +177,6 @@ export async function saveMenuStaff(c: Context, staff: AuthenticatedStaff, input
   }
 }
 
-// ─── 受付時間と Google カレンダー ───────────────────────────────────────────
-
 export interface StaffSummary {
   id: string;
   name: string;
@@ -208,7 +184,6 @@ export interface StaffSummary {
   role: string | null;
 }
 
-/** このアカウントの未削除のスタッフ。他のアカウントのスタッフの ID なら null */
 export async function readStaffSummary(accountId: string, staffId: string): Promise<StaffSummary | null> {
   const row = await db.get<StaffSummary>(sql`
     SELECT id, name, display_name, role FROM staff
@@ -230,7 +205,6 @@ interface CalendarResponse {
   oauth: { configured: boolean };
 }
 
-/** 管理 API の応答から、画面に渡す形を作る。暗号化の鍵が無いと oauthStart が 503 を返すので、先に理由を出す */
 export function googleViewFrom(data: CalendarResponse): GoogleView {
   const encryptionReady = Boolean(env.TOKEN_ENCRYPTION_KEY?.trim());
   const oauthReady = data.oauth.configured && encryptionReady;
@@ -266,7 +240,6 @@ export type ShiftsView =
       account: PageAccount;
       staffMember: StaffSummary;
       weekly: DayHours[];
-      /** 有効な毎週のルール、または今日以降の応急枠がある。無ければ予約枠は出ない */
       hasWorkingHours: boolean;
       shifts: ShiftRow[];
       shiftsTotal: number;
@@ -274,7 +247,6 @@ export type ShiftsView =
       google: GoogleView;
     };
 
-/** 画面に出す応急枠の上限 */
 export const SHIFTS_DISPLAY_LIMIT = 200;
 
 export async function loadShiftsView(c: Context, staff: AuthenticatedStaff, staffId: string): Promise<ShiftsView> {
@@ -325,7 +297,6 @@ export interface WeeklySubmission {
   days: Array<{ weekday: unknown; enabled: boolean; start: unknown; end: unknown }>;
 }
 
-/** 毎週の受付時間を保存する（受付する曜日だけを送り、残りは休み） */
 export async function saveWeeklyHours(c: Context, staff: AuthenticatedStaff, input: WeeklySubmission): Promise<void> {
   const account = await requireActionAccount(c, staff);
   const errors: Record<string, string> = {};
@@ -361,31 +332,24 @@ const CALENDAR_ERRORS: Record<string, string> = {
   calendar_not_accessible: 'このカレンダーを読み取れませんでした。カレンダーの ID と、サービスアカウントへの「予定の変更」権限での共有を確認してください',
 };
 
-/** サービスアカウント方式で接続する。Google に1分の空き時間を問い合わせて確かめてから保存される */
 export async function connectServiceAccountCalendar(c: Context, staff: AuthenticatedStaff, staffId: string, calendarId: string): Promise<void> {
   const account = await requireActionAccount(c, staff);
   const result = await call(c, staff, account.id, putStaffCalendar, 'PUT', '/staff/:id/google-calendar', { id: staffId }, { calendar_id: calendarId });
   ensureOk(result, CALENDAR_ERRORS, 'Google カレンダーに接続できませんでした');
 }
 
-/** 連携を解除する（OAuth ならトークンの失効も管理 API が行う）。失敗は呼び出し元で画面に出る */
 export async function disconnectCalendar(c: Context, staff: AuthenticatedStaff, staffId: string): Promise<void> {
   const account = await requireActionAccount(c, staff);
   const result = await call(c, staff, account.id, deleteStaffCalendar, 'DELETE', '/staff/:id/google-calendar', { id: staffId });
   ensureOk(result, CALENDAR_ERRORS, 'Google カレンダーの連携を解除できませんでした');
 }
 
-/** 応急枠を1件消す。ID はそのスタッフの行だけに効く（管理 API の SQL が staff_id も条件にする） */
 export async function removeShift(c: Context, staff: AuthenticatedStaff, staffId: string, shiftId: string): Promise<void> {
   const account = await requireActionAccount(c, staff);
   const result = await call(c, staff, account.id, deleteShift, 'DELETE', '/staff/:id/shifts/:shiftId', { id: staffId, shiftId });
   ensureOk(result, COMMON_ERRORS, '応急枠を削除できませんでした');
 }
 
-/**
- * Google の認可 URL を作る。接続の保存は Google から戻った先（公開の callback）が行う。
- * 認可 URL 以外が返ってきたときは、転送せずに失敗にする。
- */
 export async function googleAuthorizationUrl(c: Context, staff: AuthenticatedStaff, staffId: string): Promise<string> {
   const account = await requireActionAccount(c, staff);
   const result: InvokeResult<{ authorization_url?: string }> = await call(c, staff, account.id, oauthStart, 'POST', '/staff/:id/google-calendar/oauth/start', { id: staffId });

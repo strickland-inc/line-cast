@@ -1,4 +1,3 @@
-// GET /api/broadcasts/:id/per-account-stats（アカウント別の送信数と insight）
 import { defineHandler } from 'void';
 import { perAccountStats } from '../../../../src/server/broadcasts';
 import { ok } from '../../../../src/server/http';

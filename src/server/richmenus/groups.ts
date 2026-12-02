@@ -1,4 +1,3 @@
-// リッチメニューグループの作成・更新・削除・画像。
 import { ApiError } from '../http';
 import { checkRichMenuImage } from './image';
 import { parseCreateGroup, parsePatchGroup } from './input';
@@ -25,7 +24,6 @@ export async function createGroupFromBody(body: unknown) {
   return serializeGroupWithPages(await createGroup(parseCreateGroup(body)));
 }
 
-/** メタ情報の部分更新と、pages があればページの全置換。LINE には反映しない（公開し直しが要る） */
 export async function patchGroup(groupId: string, readBody: () => Promise<unknown>) {
   if (!(await getGroup(groupId))) throw new ApiError(404, 'not found');
   const { meta, pages } = parsePatchGroup(await readBody());
@@ -36,7 +34,6 @@ export async function patchGroup(groupId: string, readBody: () => Promise<unknow
   return serializeGroupWithPages(refreshed);
 }
 
-/** 公開中のグループは force が無ければ 409（LINE にメニュー・alias・既定が残るため） */
 export async function removeGroup(groupId: string, force: boolean): Promise<void> {
   const group = await getGroup(groupId);
   if (!group) throw new ApiError(404, 'not found');
@@ -54,10 +51,6 @@ export function richMenuImageKey(accountId: string, groupId: string, pageId: str
   return `rich-menus/${accountId}/${groupId}/${pageId}/${Date.now()}.${ext}`;
 }
 
-/**
- * ページの画像を R2 に置く。Content-Type は `image/png` か `image/jpeg` に完全一致（`; charset` 付きは断る）。
- * 寸法から決まる size がグループの size と違えば、公開のときに LINE が断るので先に断る。古い画像は消さない。
- */
 export async function uploadPageImage(
   bucket: ImageBucket,
   groupId: string,

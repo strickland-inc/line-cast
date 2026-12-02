@@ -4,7 +4,6 @@ import { Notification } from '../../feedback';
 import { Select, TextField } from '../../form';
 import { callAccountsAction } from './useAccountsAction';
 
-/** 国・地域の候補（値は ISO 3166-1 の2字） */
 export const COUNTRY_OPTIONS = [
   { value: 'JP', label: '日本' },
   { value: 'TW', label: '台湾' },
@@ -21,7 +20,6 @@ export function countryLabel(code: string | null): string {
   return COUNTRY_OPTIONS.find((o) => o.value === code)?.label ?? code;
 }
 
-/** アカウントの国・地域と役割（例: 本店 / プロモ / 実験）。「設定を保存」で送る */
 export function AccountSettings({ accountId, country, role }: { accountId: string; country: string | null; role: string | null }) {
   const known = !country || COUNTRY_OPTIONS.some((o) => o.value === country);
   const [choice, setChoice] = useState(known ? (country ?? '') : OTHER);

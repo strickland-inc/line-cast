@@ -1,4 +1,3 @@
-// 一斉配信の route の処理。
 import { broadcastInsights, broadcasts, friends } from '@schema';
 import { db, eq, inArray } from 'void/db';
 import type { AuthenticatedStaff } from '../auth/types';
@@ -55,7 +54,6 @@ const MESSAGE_TYPES = ['text', 'image', 'flex'] as const;
 const TARGET_TYPES = ['all', 'tag', 'segment', 'multi-account-dedup'] as const;
 const ALREADY_SENDING = 'Broadcast is already sent or sending';
 const INVALID_SEGMENT = 'Invalid segment conditions';
-/** 一斉配信の送信と予約は owner・admin */
 const SCHEDULE_FORBIDDEN = 'この操作にはowner権限が必要です';
 
 export async function readJson(req: { json(): Promise<unknown> }): Promise<Record<string, unknown>> {
@@ -77,7 +75,6 @@ function assertSchedulingRole(staff: AuthenticatedStaff, scheduledAt: unknown): 
   if (scheduledAt && staff.role === 'staff') throw new ApiError(403, SCHEDULE_FORBIDDEN);
 }
 
-/** 保存する条件。undefined は触らない、null は消す。形が誤っていれば 400 */
 function readSegmentConditions(value: unknown): string | null | undefined {
   if (value === undefined) return undefined;
   if (value === null) return null;
@@ -89,8 +86,6 @@ function assertEnum<T extends string>(value: unknown, allowed: readonly T[], mes
   if (typeof value !== 'string' || !(allowed as readonly string[]).includes(value)) throw new ApiError(400, message);
   return value as T;
 }
-
-// ─── 作成 ────────────────────────────────────────────────────────────────────
 
 interface CreateInput {
   title: string;
@@ -126,10 +121,6 @@ function sameCreateRequest(existing: BroadcastRow, input: CreateInput): boolean 
 
 export type CreateOutcome = { status: 201 | 200; replayed: boolean; data: SerializedBroadcast };
 
-/**
- * `POST /api/broadcasts`。`Idempotency-Key`（UUID）はそのまま id になる。同じ鍵で中身が同じなら 200 と
- * `Idempotency-Replayed: true`、違えば 409。`segmentConditions` を受けて保存する。
- */
 export async function createBroadcastFromRequest(
   staff: AuthenticatedStaff,
   rawKey: string | undefined,
@@ -193,29 +184,18 @@ export async function createBroadcastFromRequest(
     const row = await insertBroadcast({ id: key, ...input });
     return { status: 201, replayed: false, data: serializeBroadcast(row) };
   } catch (error) {
-    // 同時の再送は主キーで1つだけが勝つ。負けた側は再生として返す
     const raced = await replay();
     if (raced) return raced;
     throw error;
   }
 }
 
-// ─── 編集と削除 ──────────────────────────────────────────────────────────────
-
-/**
- * 今月の全員配信の行は、月間上限があるあいだ使用量の記録そのもの（宛先ごとの記録が無い）。消すと使った量が消えるので
- * PUT も DELETE も拒む。
- */
 export function isLockedUsageRecord(existing: BroadcastRow | null, now: Date = new Date()): boolean {
   if (quotaConfig().monthlyMessagesMax === 0) return false;
   if (!existing || existing.targetType !== 'all') return false;
   return existing.lineRequestId != null && typeof existing.sentAt === 'string' && existing.sentAt >= monthStartJst(now);
 }
 
-/**
- * `PUT /api/broadcasts/:id`。下書きと予約だけ。scheduledAt が値なら scheduled、null なら draft。
- * 送り直しに備えて進捗の列と insight を消す。`segmentConditions` を保存する（null で消す）。
- */
 export async function updateBroadcastFromRequest(staff: AuthenticatedStaff, id: string, body: Record<string, unknown>): Promise<SerializedBroadcast | null> {
   const existing = await getBroadcastById(id);
   if (!existing) throw new ApiError(404, 'Broadcast not found');
@@ -256,22 +236,18 @@ export async function updateBroadcastFromRequest(staff: AuthenticatedStaff, id: 
 
   await db.batch([
     db.update(broadcasts).set(set).where(eq(broadcasts.id, id)),
-    // 前の送信の insight を消す（残すと送り直しで新しい pending 行が作られない）
     db.delete(broadcastInsights).where(eq(broadcastInsights.broadcastId, id)),
   ]);
   const updated = await getBroadcastById(id);
   return updated ? serializeBroadcast(updated) : null;
 }
 
-/** `DELETE /api/broadcasts/:id`。無くても成功。状態は見ない */
 export async function deleteBroadcastFromRequest(id: string): Promise<void> {
   if (quotaConfig().monthlyMessagesMax > 0 && isLockedUsageRecord(await getBroadcastById(id))) {
     throw new ApiError(403, 'usage_record_locked');
   }
   await deleteBroadcastRow(id);
 }
-
-// ─── 送信 ────────────────────────────────────────────────────────────────────
 
 export type SendOutcome =
   | { kind: 'sent'; data: SerializedBroadcast | null }
@@ -280,7 +256,6 @@ export type SendOutcome =
   | { kind: 'error'; status: 400 | 403 | 404 | 409 | 502; error: string };
 
 export interface SendContext {
-  /** queue をすぐに裏で進める（waitUntil）。無ければ次の cron が拾う */
   kickQueue: () => void;
   workerUrl: string | undefined;
 }
@@ -290,11 +265,6 @@ async function serialized(id: string): Promise<SerializedBroadcast | null> {
   return row ? serializeBroadcast(row) : null;
 }
 
-/**
- * `POST /api/broadcasts/:id/send`。
- * queue へ移すもの: 差し込み（`{{name}}`）、重複除外、保存した条件、segment、tag で 501 人以上。
- * それ以外（tag 500 人以下、all）はこの要求の中で送る。
- */
 export async function sendBroadcastNow(id: string, ctx: SendContext): Promise<SendOutcome> {
   const existing = await getBroadcastById(id);
   if (!existing) return { kind: 'error', status: 404, error: 'Broadcast not found' };
@@ -321,7 +291,6 @@ export async function sendBroadcastNow(id: string, ctx: SendContext): Promise<Se
     }
 
     if (existing.segmentConditions) {
-      // 管理画面で保存した条件（または前に queue へ入れたときの条件）で送る
       const audience = await countAudience(queuedAudienceParts(existing));
       if (personalized && audience.missingName > 0) return { kind: 'error', status: 400, error: missingNameMessage(audience.missingName) };
       if (overLimit(audience.total)) return { kind: 'quota-exceeded', quota };
@@ -350,7 +319,6 @@ export async function sendBroadcastNow(id: string, ctx: SendContext): Promise<Se
         if (!(await claimIntoQueue(id, { segmentConditions: JSON.stringify(markerConditions(existing)) }))) {
           return { kind: 'error', status: 409, error: ALREADY_SENDING };
         }
-        // cron（最大 5 分）を待たず、すぐに裏で始める
         ctx.kickQueue();
         return { kind: 'queued', data: await serialized(id), message: 'Broadcast queued for batch processing by Cron' };
       }
@@ -375,10 +343,6 @@ export async function sendBroadcastNow(id: string, ctx: SendContext): Promise<Se
   }
 }
 
-/**
- * `POST /api/broadcasts/:id/send-segment`。条件を保存して queue に入れる。
- * cron を待たずに裏で始める。宛先は追従中に限る（queue の規則）。
- */
 export async function sendBroadcastToSegment(id: string, body: Record<string, unknown>, ctx: SendContext): Promise<SendOutcome> {
   const existing = await getBroadcastById(id);
   if (!existing) return { kind: 'error', status: 404, error: 'Broadcast not found' };
@@ -409,13 +373,6 @@ export async function sendBroadcastToSegment(id: string, body: Record<string, un
   }
 }
 
-// ─── テスト配信 ──────────────────────────────────────────────────────────────
-
-/**
- * `POST /api/broadcasts/:id/test-send`。下書きだけ。アカウントのテスト受信者へ1人ずつ push し、
- * messages_log に delivery_type='test'・broadcast_id=NULL で残す（自前の月間上限には数えない）。
- * 本番の状態と数は変えない。messages_log には送ったアカウントも残す。
- */
 export async function testSendBroadcast(id: string, workerUrl: string): Promise<{ sent: number; failed: number }> {
   const broadcast = await getBroadcastById(id);
   if (!broadcast) throw new ApiError(404, 'Broadcast not found');
@@ -459,13 +416,6 @@ export async function testSendBroadcast(id: string, workerUrl: string): Promise<
   return { sent, failed };
 }
 
-// ─── 見積りと進み具合 ────────────────────────────────────────────────────────
-
-/**
- * `GET /api/broadcasts/:id/preview-count`。送ったら何人に届くか。
- * all はアカウント指定のとき line_account_id が NULL の古い行も数える（送信時の success_count と同じ）。
- * segment と保存した条件は、queue と同じ条件で数える。
- */
 export async function previewCount(id: string): Promise<{ count: number; perAccount?: Array<{ accountId: string; sendCount: number }> }> {
   const broadcast = await getBroadcastById(id);
   if (!broadcast) throw new ApiError(404, 'Broadcast not found');
@@ -487,11 +437,6 @@ export async function broadcastProgress(id: string) {
   return { status: broadcast.status, totalCount: broadcast.totalCount, successCount: broadcast.successCount, batchOffset: broadcast.batchOffset };
 }
 
-/**
- * `POST /api/segments/count`。条件に合う友だちの数。誤りは全部 400。
- * 送信（queuedAudienceParts）と同じく追従中（is_following=1）だけを数える。ブロックした人を数えると、
- * 画面の人数と実際に届く人数が食い違う。accountId があればそのアカウントで絞る
- */
 export async function countSegment(body: unknown): Promise<number> {
   let parts: SqlPart[];
   try {
@@ -506,7 +451,6 @@ export async function countSegment(body: unknown): Promise<number> {
   return (await countAudience(parts)).total;
 }
 
-/** `POST /api/broadcasts/dedup-preview`。宛先の一覧は返さない */
 export async function dedupPreview(body: Record<string, unknown>) {
   const { accountIds, dedupPriority, targetTagId } = body;
   if (!Array.isArray(accountIds) || !accountIds.every((x) => typeof x === 'string')) throw new ApiError(400, 'accountIds: array of strings required');

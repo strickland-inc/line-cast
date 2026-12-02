@@ -1,5 +1,3 @@
-// /admin/friends の URL の条件。loader（読む）と画面（書く）の両方で使うので、サーバーのコードを読み込まない。
-
 export const FRIENDS_PAGE_SIZE = 20;
 
 export interface FriendFilters {
@@ -22,7 +20,6 @@ export function readFriendFilters(url: URL): FriendFilters {
   };
 }
 
-/** 条件から URL を作る。既定の値は書かない。条件を変えたら1ページ目へ戻すので、page は明示したときだけ */
 export function friendsHref(filters: Partial<FriendFilters>): string {
   const q = new URLSearchParams();
   if (filters.search) q.set('search', filters.search);

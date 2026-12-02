@@ -1,4 +1,3 @@
-// /admin/scenarios/detail と /admin/friend-add-settings の loader と action、画面の主な表示。
 import '../happy';
 import { scenarioSteps, scenarios, tags, templates } from '@schema';
 import { describe, expect, it } from 'vite-plus/test';

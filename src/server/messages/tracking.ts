@@ -1,14 +1,9 @@
-// 本文の URL を計測リンク（`/t/<code>`）に包む。
-//
-// 1人宛ての本文に入れる友だちの印は `f=<friendId>` に加えて署名 `fs=<HMAC>` を付ける。
-// `/t` は verifyTrackedLinkFriend() が通ったときだけ友だちを特定する。署名の無い URL は、LINE の外では記録と転送だけ、LINE の中では LIFF で確かめる。
 import { accountSettings, lineAccounts, trackedLinks } from '@schema';
 import { and, db, eq } from 'void/db';
 import { env } from 'void/env';
 import { jstNow } from '../time';
 import { renderBroadcastMessageContent } from './render';
 
-/** アプリで開くドメイン。LINE の中ではなく外のブラウザやアプリで開かせる */
 const APP_LINK_DOMAINS = new Set(['x.com', 'twitter.com', 'instagram.com', 'youtube.com', 'youtu.be', 'tiktok.com', 'facebook.com', 'github.com']);
 
 export function isAppLinkDomain(url: string): boolean {
@@ -22,7 +17,6 @@ export function isAppLinkDomain(url: string): boolean {
   }
 }
 
-/** `openExternalBrowser=1` を足す。`#` があればその前に入れる */
 export function appendOpenExternalBrowser(url: string): string {
   if (url.includes('openExternalBrowser=')) return url;
   const hashIdx = url.indexOf('#');
@@ -33,7 +27,6 @@ export function appendOpenExternalBrowser(url: string): string {
 
 const URL_REGEX = /https?:\/\/[^\s"'<>\])}]+/g;
 
-/** 包まない URL（計測リンク、LIFF、LINE のディープリンク） */
 const SKIP_PATTERNS = [/\/t\/[0-9a-f-]{36}/, /liff\.line\.me/, /line\.me\/R\//, /your-worker-name/];
 
 function shouldSkip(url: string, skipPrefixes: string[]): boolean {
@@ -44,7 +37,6 @@ function shouldSkip(url: string, skipPrefixes: string[]): boolean {
 function extractUrls(content: string, skipPrefixes: string[]): Set<string> {
   const urls = new Set<string>();
   for (const match of content.matchAll(URL_REGEX)) {
-    // URL は ASCII だけ。続けて書いた日本語（「…/page。」）を URL に含めない
     const url = (match[0].match(/^[\x21-\x7E]+/)?.[0] ?? '').replace(/[.,;:!?)]+$/, '');
     if (url && !shouldSkip(url, skipPrefixes)) urls.add(url);
   }
@@ -54,7 +46,6 @@ function extractUrls(content: string, skipPrefixes: string[]): Set<string> {
 const SHORT_CODE_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 const SHORT_CODE_LENGTH = 7;
 
-/** 計測リンクの短いコード（62 文字 × 7 桁） */
 export function generateShortCode(): string {
   const bytes = new Uint8Array(SHORT_CODE_LENGTH);
   crypto.getRandomValues(bytes);
@@ -70,9 +61,6 @@ function isUniqueError(error: unknown, column: string): boolean {
   return new RegExp(`UNIQUE.*${column}`, 'i').test(message);
 }
 
-/**
- * 自動で作る計測リンク。(URL, アカウント) ごとに1行を使い回す（dedup_key は `<line_account_id>|<original_url>`）。無効にされていたら有効に戻す（送る本文に入るため）。
- */
 export async function getOrCreateAutoTrackedLink(input: { originalUrl: string; lineAccountId: string | null }): Promise<TrackedLinkRow> {
   const dedupKey = `${input.lineAccountId ?? ''}|${input.originalUrl}`;
   const find = async () => {
@@ -108,7 +96,6 @@ export async function getOrCreateAutoTrackedLink(input: { originalUrl: string; l
         .returning();
       return row!;
     } catch (error) {
-      // 同時に送った別の配信が先に作った
       if (isUniqueError(error, 'dedup_key')) {
         const winner = await find();
         if (winner) return reactivate(winner);
@@ -119,7 +106,6 @@ export async function getOrCreateAutoTrackedLink(input: { originalUrl: string; l
   }
 }
 
-/** 計測リンクの土台の URL。`account_settings` の `__global__`・`tracked_link_base_url` があればそれ、無ければ Worker の URL */
 export async function resolveTrackedLinkBaseUrl(workerUrl: string): Promise<string> {
   const [row] = await db
     .select({ value: accountSettings.value })
@@ -131,7 +117,6 @@ export async function resolveTrackedLinkBaseUrl(workerUrl: string): Promise<stri
       const stored = JSON.parse(row.value) as unknown;
       if (typeof stored === 'string' && stored) return stored;
     } catch {
-      // 読めない値は無いものとして扱う
     }
   }
   return workerUrl.replace(/\/$/, '');
@@ -161,7 +146,6 @@ function isTrackableHttpUrl(u: string): boolean {
   }
 }
 
-/** Flex の action・defaultAction の uri（と altUri.desktop）を訪ねる。画像の url は包まない（LINE が画像として読むため） */
 function visitActionUris(node: unknown, visit: (holder: Record<string, unknown>, key: string) => void): void {
   if (!node || typeof node !== 'object') return;
   if (Array.isArray(node)) {
@@ -185,12 +169,6 @@ export interface AutoTrackResult {
   content: string;
 }
 
-/**
- * 本文の URL を計測リンクに置き換える。型は変えない。
- * - text: アプリのドメインは計測せず `openExternalBrowser=1` だけ足す（LINE のプレビューを残す）
- * - flex: uri の action だけを包む。アプリのドメインは計測リンクに `openExternalBrowser=1`
- * - image: 何もしない
- */
 export async function autoTrackContent(
   messageType: string,
   content: string,
@@ -241,12 +219,6 @@ export async function autoTrackContent(
   return { messageType, content: JSON.stringify(tree) };
 }
 
-// ─── 友だちの印の署名 ─────────────────────────────────────────────────────────
-
-// 配った URL の `fs` が版を替えても通るように、鍵、文字列、長さを変えない。
-// 文字列にリンクの code（URL に出ている形。短縮コードか ID）を入れるので、
-// 転送された本文の `f`＋`fs` を別のリンクに使い回せない。鍵は env の API_KEY（作り直すと配った `fs` は合わなくなり、
-// LINE アプリの中では LIFF で本人を確かめ直す）
 const FRIEND_SIGNATURE_LABEL = 'line-cast:tracked-link-friend:v1';
 
 function base64Url(bytes: Uint8Array): string {
@@ -262,12 +234,10 @@ async function friendMac(linkCode: string, friendId: string): Promise<Uint8Array
   return new Uint8Array(mac).slice(0, 16);
 }
 
-/** `fs` に入れる署名（HMAC-SHA256(API_KEY, ラベル\nリンクの code\n友だち ID) の先頭 16 バイトを base64url） */
 export async function signTrackedLinkFriend(linkCode: string, friendId: string): Promise<string> {
   return base64Url(await friendMac(linkCode, friendId));
 }
 
-/** `/t/:linkCode` で `f` と `fs` を確かめる（時間一定で比べる） */
 export async function verifyTrackedLinkFriend(
   linkCode: string | null | undefined,
   friendId: string | null | undefined,
@@ -281,24 +251,17 @@ export async function verifyTrackedLinkFriend(
   return diff === 0;
 }
 
-/** `https://…/t/<code>?…` の `<code>`（URL に出ている形のまま） */
 function trackedLinkCode(url: string, base: string): string {
   return url.slice(`${base}/t/`.length).split(/[?#/]/)[0] ?? '';
 }
 
-/**
- * 1人宛ての本文の `/t/` リンクに `f=<friendId>&fs=<署名>` を足す。
- * 同じ本文を大勢に送る multicast・broadcast には使わない（全員のクリックが1人に付くため）。
- */
 export async function appendFriendToTrackedLinks(content: string, workerUrl: string, friendId: string | null | undefined): Promise<string> {
   if (!friendId || !content.includes('/t/')) return content;
   const workerBase = workerUrl.replace(/\/$/, '');
   const linkBase = await resolveTrackedLinkBaseUrl(workerUrl);
   const bases = [...new Set([workerBase, linkBase])];
-  // 置き換えは同期で行うので、署名を先に作っておく
   const targets: { match: string; url: string; trailing: string; code: string }[] = [];
   for (const match of content.match(URL_REGEX) ?? []) {
-    // URL は ASCII だけ。続く日本語や文末の記号は URL の外に出す
     const ascii = match.match(/^[\x21-\x7E]+/)?.[0] ?? '';
     const punct = ascii.match(/[.,;:!?)]+$/)?.[0] ?? '';
     const url = punct ? ascii.slice(0, -punct.length) : ascii;
@@ -318,11 +281,6 @@ export async function appendFriendToTrackedLinks(content: string, workerUrl: str
   });
 }
 
-/**
- * 1人宛ての送信の飾り付け。シナリオの cron と即時の step 1 が同じものを使う。
- * 1. `{{liff_id}}` を送るアカウントの LIFF ID にする（無ければ残してログ）
- * 2. workerUrl があれば URL を計測リンクにし、`/t/` に友だちの印を足す
- */
 export async function decorateForFriendPush(
   messageType: string,
   content: string,

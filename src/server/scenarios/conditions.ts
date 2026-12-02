@@ -1,4 +1,3 @@
-// ステップの条件分岐（005_step_branching）と、送り先の友だちの決め方。
 import { friends } from '@schema';
 import { and, db, desc, eq, sql } from 'void/db';
 import { getFriendById, type FriendRow } from '../friends/friends';
@@ -22,13 +21,6 @@ async function hasTagAcrossLinkedRows(friendId: string, tagId: string): Promise<
   return !!row;
 }
 
-/**
- * 送る前に条件を見る。
- * - 条件の型が空なら true（ふつうに送る）
- * - 型が未知、値が空、値の JSON が不正、`key`・`value` が欠けている → false（送らない。全員に一致させないため）
- * - tag_exists・tag_not_exists は同じ user_id の別アカウントの行のタグも見る
- * - metadata_equals・metadata_not_equals は結ばれた行をまとめた metadata と `===` で比べる
- */
 export async function evaluateCondition(
   friendId: string,
   step: { conditionType: string | null; conditionValue: string | null },
@@ -69,13 +61,6 @@ export async function evaluateCondition(
   }
 }
 
-/**
- * アカウント付きのシナリオで、実際に送る友だちの行。
- * - シナリオにアカウントが無いか、登録した行と同じアカウント → 登録した行
- * - user_id で結ばれた、シナリオのアカウントの行があれば、追従中ならそれ、していなければ null
- * - 登録した行の line_account_id が NULL（webhook より先に OAuth で作った行）→ その行で1回試す
- * - 別のアカウントの行で、結ばれた行も無い → null（別の bot から送らない）
- */
 export async function resolveScenarioDeliveryFriend(enrolled: FriendRow, scenarioAccountId: string | null): Promise<FriendRow | null> {
   if (!scenarioAccountId || enrolled.lineAccountId === scenarioAccountId) return enrolled;
   if (enrolled.userId) {

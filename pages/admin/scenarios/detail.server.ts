@@ -1,5 +1,3 @@
-// /admin/scenarios/detail?id=。シナリオ1件の基本情報とステップの編集、到達率、一括プレビュー。
-// 閲覧は全員。変更は owner・admin。
 import { defineHandler, defineHead, type InferProps } from 'void';
 import { requirePageStaff } from '../../../src/server/auth/page';
 import { listAdminTags } from '../../../src/server/crm/tag-admin';
@@ -50,7 +48,6 @@ export const loader = defineHandler(async (c) => {
   const row = await optional(() => requireScenario(id));
   if (!row) return { viewer, state: 'not-found' as const };
   const steps = await getScenarioSteps(id);
-  // 到達率・テンプレート・タグは、読めなくても編集はできる（失敗は黙って無視せず、画面に文を出す）
   const [stats, templates, tags, resolved] = await Promise.all([
     optional(() => scenarioStats(id)),
     optional(() => listTemplatesWithUsage()),
@@ -81,10 +78,6 @@ function scenarioIdOf(c: { req: { query(k: string): string | undefined } }, body
 const isInt = (v: unknown, min: number, max = Number.MAX_SAFE_INTEGER): v is number =>
   typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max;
 
-/**
- * 画面のステップのフォームを、API と同じ本文に直す。配信方式に合わない日時の項目は送らない。
- * テンプレート指定なら、テンプレートの種別（carousel は flex）と本文をステップにも写す（テンプレートが消えたときの予備）。
- */
 async function stepBody(mode: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
   const out: Record<string, unknown> = {};
   if (!isInt(body.stepOrder, 1, 10_000)) actionError(400, 'ステップの番号は 1 以上の整数にしてください。');
@@ -150,7 +143,6 @@ async function stepBody(mode: string, body: Record<string, unknown>): Promise<Re
 }
 
 export const actions = {
-  /** 基本情報（名前、説明、開始条件、有効）。配信方式とトリガーのタグは変えない */
   update: defineHandler(async (c) => {
     await requirePageStaff(c, ...MANAGER_ROLES);
     const body = await readActionBody(c);
@@ -193,7 +185,6 @@ export const actions = {
     await deleteStep(scenarioIdOf(c, body), requireId(body, 'stepId'));
   }),
 
-  /** 隣のステップと番号を入れ替える。分岐の飛び先も一緒に書き換わる */
   swap: defineHandler(async (c) => {
     await requirePageStaff(c, ...MANAGER_ROLES);
     const body = await readActionBody(c);
@@ -214,7 +205,6 @@ export const actions = {
     );
   }),
 
-  /** 一括プレビュー。起点の日時（JST）から、ステップごとの配信予定を返す */
   preview: defineHandler(async (c) => {
     await requirePageStaff(c);
     const body = await readActionBody(c);

@@ -1,6 +1,3 @@
-// GET /api/automations/:id（直近 50 件のログつき）
-// PUT /api/automations/:id（owner・admin。line_account_id は変えない）
-// DELETE /api/automations/:id（owner・admin。無くても 200）
 import { defineHandler } from 'void';
 import { requireRole } from '../../../../src/server/auth';
 import {

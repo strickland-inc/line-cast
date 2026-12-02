@@ -1,7 +1,3 @@
-// 7. 管理画面のページ（/admin と /admin/*）。未ログインは /admin/login?next=<元のパス> へ送り、
-// ログイン中なら c.get('staff') と、枠のデータ shared.adminShell（src/server/admin-shell）を入れる。
-// ログイン、ログアウト、SSO の入口などは素通しする（isGuardedAdminPath）。ページの loader と action は、
-// これとは別に先頭で requirePageStaff(c, ...役割) を呼ぶ（役割の検査はそちら）。
 import { defineMiddleware } from 'void';
 import type { Href } from 'void/routes';
 import {

@@ -39,10 +39,6 @@ function firstAndMore(values: string[]): string {
   return values.length > 1 ? `${values[0]} ほか${values.length - 1}件` : values[0]!;
 }
 
-/**
- * One row per person. 「詳細」 toggles a detail row below (button with
- * aria-expanded / aria-controls), so the table stays a real table for screen readers.
- */
 export function UsersTable({ rows }: { rows: UnifiedUser[] }) {
   const [open, setOpen] = useState<Set<string>>(() => new Set());
   const toggle = (key: string) =>

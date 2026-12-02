@@ -1,4 +1,3 @@
-// /admin/events/bookings?id=。1つのイベントの予約を状態ごとに見て、承認・拒否・出欠・キャンセルを付ける。
 import '../../../src/styles/pages/booking.css';
 import { Link } from '@void/react';
 import { useState } from 'react';

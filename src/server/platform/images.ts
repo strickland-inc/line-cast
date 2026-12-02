@@ -1,7 +1,3 @@
-// 画像（R2 のバインディング IMAGES）。
-// 同じバケットにリッチメニューの画像（`rich-menus/…`）とウェビナーの動画（`<prefix>/…`）も入っているので、
-// このファイルが扱うのは直下の `{uuid}.{ext}` だけ。`/` か `\` を含む key は、取得も削除も断る
-// （`%2F` で他の領域のオブジェクトを消させないため、削除も同じ検査を通す）。
 import { ApiError } from '../http';
 
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
@@ -16,7 +12,6 @@ export interface UploadedImage {
   size: number;
 }
 
-/** 公開の URL で扱える key か。直下の key だけを通す */
 export function isServableImageKey(key: string): boolean {
   return key.length > 0 && !key.includes('/') && !key.includes('\\');
 }
@@ -33,15 +28,10 @@ function decodeBase64(value: string): Uint8Array {
   return bytes;
 }
 
-/**
- * アップロードの本文を読む。JSON なら `{ data, mimeType?, filename? }`（data は base64。
- * `data:<mime>;base64,` の前置きがあれば mime もそこから取る）。それ以外は生のバイナリで、mime は Content-Type。
- */
 export async function readImageUpload(req: Request): Promise<{ data: Uint8Array; mimeType: string; filename?: string }> {
   const contentType = req.headers.get('content-type') ?? '';
   const declaredLength = Number(req.headers.get('content-length') ?? '');
   if (Number.isFinite(declaredLength) && declaredLength > MAX_IMAGE_BYTES * 2) {
-    // base64 は約 4/3 倍になる。明らかに大きいものは読まずに断る
     throw new ApiError(400, 'Image too large (max 10MB)');
   }
 
@@ -71,7 +61,6 @@ export async function readImageUpload(req: Request): Promise<{ data: Uint8Array;
   return { data: new Uint8Array(await req.arrayBuffer()), mimeType: contentType.split(';')[0]!.trim() || 'image/png' };
 }
 
-/** R2 に上げる。key は `{uuid}.{png|jpg|gif|webp}`、URL は `{WORKER_URL か要求の origin}/images/{key}` */
 export async function uploadImage(
   bucket: R2Bucket,
   input: { data: Uint8Array; mimeType: string; filename?: string },
@@ -92,7 +81,6 @@ export async function uploadImage(
   return { id, key, url: `${baseUrl.replace(/\/+$/, '')}/images/${key}`, mimeType: input.mimeType, size: input.data.byteLength };
 }
 
-/** `GET /images/:key` の応答。無ければ null */
 export async function imageResponse(bucket: R2Bucket, key: string): Promise<Response | null> {
   if (!isServableImageKey(key)) return null;
   const object = await bucket.get(key);
@@ -101,12 +89,10 @@ export async function imageResponse(bucket: R2Bucket, key: string): Promise<Resp
   headers.set('Content-Type', object.httpMetadata?.contentType || 'image/png');
   headers.set('Cache-Control', 'public, max-age=31536000, immutable');
   headers.set('ETag', object.etag);
-  // 上げられたファイルを HTML などとして解釈させない。<img> の表示はそのまま
   headers.set('X-Content-Type-Options', 'nosniff');
   return new Response(object.body, { headers });
 }
 
-/** 削除する。存在しなくても成功。直下でない key は 404 */
 export async function deleteImage(bucket: R2Bucket, key: string): Promise<void> {
   if (!isServableImageKey(key)) throw new ApiError(404, IMAGE_NOT_FOUND);
   await bucket.delete(key);

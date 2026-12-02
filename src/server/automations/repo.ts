@@ -1,7 +1,3 @@
-// IF-THEN の自動化ルール（automations・automation_logs）の読み書きと応答の形。
-//
-// - 作成時の line_account_id は、作成の INSERT で一緒に書く
-// - ログの limit に上限（500）を付ける（数でない値を SQL に渡さない）
 import { automationLogs, automations } from '@schema';
 import { and, asc, db, desc, eq, isNull, or } from 'void/db';
 import { jstNow } from '../time';
@@ -23,7 +19,6 @@ function parseJson<T>(raw: string | null | undefined, fallback: T): T {
   }
 }
 
-/** 一覧と1件の形 */
 export function serializeAutomation(row: AutomationRow) {
   return {
     id: row.id,
@@ -52,10 +47,6 @@ export function serializeAutomationLog(row: AutomationLogRow) {
   };
 }
 
-/**
- * 一覧（`priority DESC, created_at DESC`）。lineAccountId を渡すと、そのアカウントの行と
- * アカウント未指定（全アカウント共通）の行を返す（実行時の一致の判定と同じ）。
- */
 export async function listAutomations(lineAccountId?: string | null): Promise<AutomationRow[]> {
   return db
     .select()
@@ -109,7 +100,6 @@ export interface UpdateAutomationInput {
   priority?: number;
 }
 
-/** 渡した項目だけを変える。line_account_id は変えない */
 export async function updateAutomation(id: string, input: UpdateAutomationInput): Promise<void> {
   const set: Partial<typeof automations.$inferInsert> = {};
   if (input.name !== undefined) set.name = input.name;
@@ -130,7 +120,6 @@ export async function deleteAutomation(id: string): Promise<void> {
 
 export const AUTOMATION_LOG_LIMIT_MAX = 500;
 
-/** 新しい順のログ */
 export async function listAutomationLogs(automationId: string, limit: number): Promise<AutomationLogRow[]> {
   return db
     .select()
@@ -140,7 +129,6 @@ export async function listAutomationLogs(automationId: string, limit: number): P
     .limit(limit);
 }
 
-/** 有効なルールのうち、イベントの種類が同じもの（優先度の高い順、同じなら古い順） */
 export async function listActiveAutomationsByEvent(eventType: string): Promise<AutomationRow[]> {
   return db
     .select()

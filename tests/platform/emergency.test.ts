@@ -29,7 +29,6 @@ async function row<T extends typeof broadcasts | typeof scenarios | typeof autom
 }
 
 describe('emergencyStop', () => {
-  // baseline が既定の自動返信を1行入れているので、数を合わせるために消す
   beforeEach(async () => {
     await testDb().delete(autoReplies);
   });
@@ -44,7 +43,6 @@ describe('emergencyStop', () => {
       expect(result.results[category]).toEqual({ stopped: 1, failed: 0, errors: [] });
     }
     expect(await row(broadcasts, ids.scheduled)).toMatchObject({ status: 'draft', scheduledAt: null });
-    // 送信中は触らない
     expect((await row(broadcasts, ids.sending)).status).toBe('sending');
     expect((await row(scenarios, ids.scenario)).isActive).toBe(0);
     expect((await row(automations, ids.automation)).isActive).toBe(0);
@@ -82,7 +80,6 @@ describe('emergencyStop', () => {
 
   it('失敗があれば ok=false にして、種類ごとの失敗を返す。ほかの種類は止める', async () => {
     const ids = await seed(null);
-    // reminders の更新だけを失敗させる
     testD1().sqlite.exec(
       "CREATE TRIGGER fail_reminders BEFORE UPDATE ON reminders BEGIN SELECT RAISE(ABORT, 'locked'); END;",
     );

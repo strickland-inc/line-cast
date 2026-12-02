@@ -1,4 +1,3 @@
-// /admin/affiliates?tab=approvals。アフィリエイトに帰属した CV の承認と却下（owner・admin だけ）。
 import { useState } from 'react';
 import type { Props } from '../../../pages/admin/affiliates/index.server';
 import { Button } from '../Button';

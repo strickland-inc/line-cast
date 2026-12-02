@@ -1,6 +1,3 @@
-// Google Meet の個別相談と、前日・1時間前のリマインダ。
-// 相談は external_event_id（Google の予定の ID）で upsert する。送信は cron の processDueMeetConsultationReminders。
-// 時刻はこのテーブルだけ UTC の ISO（Z）で持つ。
 import { db, sql } from 'void/db';
 
 export type MeetReminderKind = 'day_before' | 'hour_before';
@@ -19,7 +16,6 @@ export interface MeetReminderSchedule {
   scheduledAt: string;
 }
 
-/** 入力の誤り。ルートは文をそのまま 400 で返す（friend の誤りだけ 404） */
 export class MeetConsultationInputError extends Error {
   constructor(
     message: string,
@@ -46,10 +42,6 @@ function requireText(value: unknown, field: string): string {
   return value;
 }
 
-/**
- * リマインダの予定。前日は開始の 24 時間前（過ぎていれば今）、1時間前は開始の 1 時間前（同）。
- * 開始まで1時間以内なら、2通を同時に送らないよう前日の分を作らない。
- */
 export function calculateMeetReminderSchedule(startsAt: string, now: Date): MeetReminderSchedule[] {
   const startMs = parseDate(startsAt, 'startsAt').getTime();
   const nowMs = now.getTime();
@@ -71,7 +63,6 @@ export function renderMeetReminderText(kind: MeetReminderKind, startsAt: string,
   return `【個別相談リマインド】\n${lead}、Google Meetで個別相談を予定しています。\n\nお時間になりましたら、こちらからご参加ください。\n${meetUrl}\n\nよろしくお願いいたします！`;
 }
 
-/** 個別相談を登録する。同じ external_event_id があれば更新し、日程が変われば送信の予定を作り直す */
 export async function registerMeetConsultation(
   input: Partial<Record<keyof RegisterMeetConsultationInput, unknown>>,
   now: Date = new Date(),
@@ -123,7 +114,6 @@ export async function registerMeetConsultation(
          WHERE id = ${reminder.id}`);
     }
   }
-  // 直前への日程変更などで要らなくなった種類は送らない
   const expected = new Set(schedules.map((s) => s.kind));
   for (const kind of ['day_before', 'hour_before'] as const) {
     if (expected.has(kind)) continue;
@@ -134,7 +124,6 @@ export async function registerMeetConsultation(
   return { id: consultationId, reminders: schedules };
 }
 
-/** 個別相談を取り消す（物理削除しない）。無ければ false */
 export async function cancelMeetConsultation(externalEventId: string, now: Date = new Date()): Promise<boolean> {
   const row = await db.get<{ id: string }>(sql`SELECT id FROM meet_consultations WHERE external_event_id = ${externalEventId}`);
   if (!row) return false;
@@ -149,7 +138,6 @@ export async function cancelMeetConsultation(externalEventId: string, now: Date 
 export const MEET_CONSULTATION_STATUSES = ['confirmed', 'cancelled', 'completed', 'all'] as const;
 export type MeetConsultationStatusFilter = (typeof MEET_CONSULTATION_STATUSES)[number];
 
-/** 一覧（`starts_at` の昇順、件数の上限なし） */
 export async function listMeetConsultations(status: MeetConsultationStatusFilter): Promise<Record<string, unknown>[]> {
   return db.all<Record<string, unknown>>(sql`
     SELECT c.id, c.external_event_id, c.friend_id, c.title, c.starts_at, c.ends_at,

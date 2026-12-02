@@ -1,4 +1,3 @@
-// コンバージョン（CV ポイント、CV の記録、集計、アフィリエイトの承認とマイルの反映）。
 import { conversionEvents, conversionPoints, friends } from '@schema';
 import { and, db, desc, eq, gte, lte, sql, type SQL } from 'void/db';
 import { resolveAffiliateAttribution, type ApprovalStatus } from '../affiliates/report';
@@ -38,7 +37,6 @@ export async function createConversionPoint(input: { name: string; eventType: st
   return row!;
 }
 
-/** 無い id でも成功。CV は外部キーの CASCADE で一緒に消える */
 export async function deleteConversionPoint(id: string): Promise<void> {
   await db.delete(conversionPoints).where(eq(conversionPoints.id, id));
 }
@@ -51,11 +49,6 @@ export interface TrackInput {
   metadata?: Record<string, unknown> | null;
 }
 
-/**
- * CV を記録する。帰属は友だちの ref_tracking から last-touch で決め、帰属したら approval_status を pending にする。
- * affiliateCode は保存するだけ（紐付けには使わない）。
- * 友だちか CV ポイントが無ければ 404。外部キーの違反を 500 にしない。
- */
 export async function trackConversion(input: TrackInput): Promise<EventRow> {
   const [point] = await db.select({ id: conversionPoints.id }).from(conversionPoints).where(eq(conversionPoints.id, input.conversionPointId)).limit(1);
   if (!point) throw new ApiError(404, 'Conversion point not found');
@@ -106,10 +99,6 @@ export async function listConversionEvents(filters: EventFilters): Promise<Event
     .offset(filters.offset);
 }
 
-/**
- * CV ポイントごとの集計。
- * CV の行だけを足す（LEFT JOIN の SUM(cp.value) だと、CV が 0 件のポイントにも value が1回入る）。
- */
 export async function getConversionReport(range: { startDate?: string; endDate?: string }) {
   const on: SQL[] = [];
   if (range.startDate) on.push(sql` AND ce.created_at >= ${range.startDate}`);
@@ -137,10 +126,6 @@ export async function getConversionReport(range: { startDate?: string; endDate?:
   }));
 }
 
-/**
- * 承認・却下。帰属していない CV と無い CV は false。同じ状態なら 'already_set'。
- * 同じ状態への書き込みはしない（二度押しで承認通知を2回出さない）。
- */
 export async function setConversionApproval(eventId: string, status: 'approved' | 'rejected'): Promise<boolean | 'already_set'> {
   const res = await db.run(sql`
     UPDATE conversion_events SET approval_status = ${status}, approved_at = ${jstNow()}
@@ -182,10 +167,6 @@ async function loadApprovalContext(eventId: string): Promise<MileageContext | nu
      WHERE ce.id = ${eventId} AND ce.affiliate_id IS NOT NULL`);
 }
 
-/**
- * 承認の結果をマイルに反映する。何度呼んでも同じ結果（冪等キー）。
- * 承認は案件の reward_miles を付与し、却下は付与済みの行を打ち消す行を足す（元の行は消さない）。
- */
 export async function syncAffiliateConversionMileage(eventId: string, status: 'approved' | 'rejected'): Promise<void> {
   const ctx = await loadApprovalContext(eventId);
   if (!ctx) throw new Error(`Attributed conversion event not found: ${eventId}`);
@@ -256,10 +237,6 @@ export async function syncAffiliateConversionMileage(eventId: string, status: 'a
   }
 }
 
-/**
- * `PATCH /api/conversions/events/:id/approval` の本体。マイルの反映は同じ状態でも毎回走らせる
- * （前の要求が途中で落ちたときの再実行で直すため）。承認に変わったときだけ本人へ通知する。
- */
 export async function decideConversionApproval(eventId: string, status: 'approved' | 'rejected'): Promise<{ id: string; approvalStatus: string }> {
   const updated = await setConversionApproval(eventId, status);
   if (updated === false) throw new ApiError(404, 'Attributed conversion event not found');

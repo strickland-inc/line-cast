@@ -1,4 +1,3 @@
-// テンプレートの詳細。プレビュー、名前と本文の編集（変えた項目だけ送る）、使われている場所の一覧。
 import { Link } from '@void/react';
 import { useState } from 'react';
 import type { Href } from 'void/routes';
@@ -44,9 +43,7 @@ export function usageTotal(detail: Pick<TemplateDetail, 'usedBy' | 'scenarioStep
 }
 
 export interface TemplateDetailDialogProps {
-  /** null のあいだは閉じている */
   detail: TemplateDetail | null;
-  /** owner か admin。false なら名前と本文の編集、保存、削除を出さず、見るだけにする */
   canManage: boolean;
   onClose: () => void;
   onRequestDelete: () => void;
@@ -56,7 +53,6 @@ export interface TemplateDetailDialogProps {
 }
 
 export function TemplateDetailDialog({ detail, canManage, onClose, onRequestDelete, run, pending, error }: TemplateDetailDialogProps) {
-  // 保存のあとは loader が新しい detail を返すので、その版が変わったら入力を取り直す
   const version = detail ? `${detail.id}:${detail.updatedAt}` : '';
   const [syncedVersion, setSyncedVersion] = useState(version);
   const [name, setName] = useState(detail?.name ?? '');

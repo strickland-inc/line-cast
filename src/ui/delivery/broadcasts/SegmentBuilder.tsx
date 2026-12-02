@@ -1,5 +1,3 @@
-// セグメント条件の編集。AND か OR と、ルールの並び。条件を変えると 500 ミリ秒待って該当人数（追従中だけ）を数える。
-// 「適用」で配信に保存し、送信は保存した条件で届ける。
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '../../Button';
 import { Notification } from '../../feedback';
@@ -28,7 +26,6 @@ export const RULE_LABEL: Record<SegmentRuleType, string> = {
   ref_code: '流入元コード一致',
 };
 
-/** 保存した条件を、1行の文にする */
 export function describeConditions(condition: SegmentConditionData | null, tagName: (id: string) => string): string {
   if (!condition || condition.rules.length === 0) return '条件なし';
   const parts = condition.rules.map((rule) => {
@@ -84,7 +81,6 @@ function toRule(d: Draft): SegmentRule | null {
 
 export interface SegmentBuilderProps {
   broadcastId: string;
-  /** 人数を数えるアカウント。送信と同じく、その配信のアカウントの友だちだけ */
   accountId: string | null;
   saved: SegmentConditionData | null;
   tags: Array<{ id: string; name: string }>;
@@ -118,7 +114,6 @@ export function SegmentBuilder({ accountId, saved, tags, onCancel, onApply, appl
       if (seq === latest.current && result?.kind === 'segmentCount' && typeof result.count === 'number') setTotal(result.count);
     }, 500);
     return () => clearTimeout(timer);
-    // signature が条件の全部を表す
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signature, accountId]);
 

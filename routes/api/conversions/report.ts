@@ -1,4 +1,3 @@
-// GET /api/conversions/report（CV ポイントごとの集計）
 import { defineHandler } from 'void';
 import { getConversionReport } from '../../../src/server/conversions';
 import { ok } from '../../../src/server/http';

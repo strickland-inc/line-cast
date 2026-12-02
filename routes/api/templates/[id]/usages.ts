@@ -1,4 +1,3 @@
-// GET /api/templates/:id/usages。自動応答とシナリオのステップでの使用箇所
 import { defineHandler } from 'void';
 import { ok } from '../../../../src/server/http';
 import { getTemplateUsages } from '../../../../src/server/templates';

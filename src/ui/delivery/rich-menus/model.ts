@@ -1,4 +1,3 @@
-// 編集画面の下書きの形と、保存の形への変換、入力の検査。画面と action の両方が同じ検査を使う。
 import { IMAGE_DIMENSIONS, MAX_AREAS, MIN_AREA, type MenuSize, type Rect } from './geometry';
 
 export type ActionType = 'uri' | 'message' | 'postback' | 'richmenuswitch';
@@ -15,7 +14,6 @@ export const CHAT_BAR_MAX = 14;
 export const TEXT_MAX = 300;
 export const URI_MAX = 1000;
 
-/** loader と action が返すグループの形（GET /api/rich-menu-groups/:id の data と同じ） */
 export interface GroupDetail {
   id: string;
   accountId: string;
@@ -49,7 +47,6 @@ export interface EditorArea extends Rect {
 
 export interface EditorPage {
   id: string;
-  /** サーバーに保存済みのページ。仮の id（tmp-）のページは false */
   saved: boolean;
   name: string;
   imageKey: string | null;
@@ -107,13 +104,11 @@ export function draftFromGroup(group: GroupDetail): Draft {
   };
 }
 
-/** 使っていない領域の id（a1, a2, ... の続き） */
 export function nextAreaId(areas: readonly EditorArea[]): string {
   const used = new Set(areas.map((a) => a.id));
   for (let n = areas.length + 1; ; n++) if (!used.has(`n${n}`)) return `n${n}`;
 }
 
-/** 使っていない仮のページ id */
 export function nextTempPageId(pages: readonly EditorPage[]): string {
   const used = new Set(pages.map((p) => p.id));
   for (let n = 1; ; n++) if (!used.has(`tmp-${n}`)) return `tmp-${n}`;
@@ -136,7 +131,6 @@ function str(value: unknown): string {
   return typeof value === 'string' ? value : '';
 }
 
-/** 種類ごとに必要な項目だけを残す */
 export function cleanActionData(type: ActionType, data: Record<string, unknown>): Record<string, unknown> {
   switch (type) {
     case 'uri':
@@ -173,12 +167,10 @@ export function draftToPayload(draft: Draft): SavePayload {
   };
 }
 
-/** 変更の有無の比較に使う文字列（画像は即時に保存されるので含めない） */
 export function draftSignature(draft: Draft): string {
   return JSON.stringify(draftToPayload(draft));
 }
 
-/** このページへ切り替える領域を持つページの名前（削除できるかの判定） */
 export function pagesReferencing(draft: Draft, pageId: string): string[] {
   return draft.pages
     .filter((p) => p.id !== pageId && p.areas.some((a) => a.actionType === 'richmenuswitch' && a.actionData.targetPageId === pageId))
@@ -187,10 +179,6 @@ export function pagesReferencing(draft: Draft, pageId: string): string[] {
 
 const URI_PATTERN = /^(https?:\/\/|line:\/\/|tel:)\S+$/i;
 
-/**
- * 保存の入力を検査する。誤りは日本語の文の配列（空なら正しい）。
- * 保存済みのページの id は existingPageIds で渡す（切り替え先は保存済みのページだけ）。
- */
 export function validatePayload(payload: SavePayload, size: MenuSize, existingPageIds: ReadonlySet<string>): string[] {
   const errors: string[] = [];
   const dims = IMAGE_DIMENSIONS[size];
@@ -223,7 +211,6 @@ export function validatePayload(payload: SavePayload, size: MenuSize, existingPa
   return errors;
 }
 
-/** LINE に登録できる状態かを検査する（保存の検査に加えて、画像と動作の中身） */
 export function validateForPublish(draft: Draft): string[] {
   const errors: string[] = [];
   const ids = new Set(draft.pages.filter((p) => p.saved).map((p) => p.id));
@@ -256,7 +243,6 @@ export function validateForPublish(draft: Draft): string[] {
   return errors;
 }
 
-/** 領域の動作を 1 行で言う（プレビューの表示に使う） */
 export function describeAction(area: Pick<EditorArea, 'actionType' | 'actionData'>, pages: readonly Pick<EditorPage, 'id' | 'name'>[]): string {
   const d = cleanActionData(area.actionType, area.actionData);
   switch (area.actionType) {

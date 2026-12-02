@@ -1,5 +1,3 @@
-// GET・POST・DELETE /api/friends/:friendId/rich-menu。
-// 友だち 1 人のメニュー。トークンは友だちのアカウント（無ければ既定）
 import { defineHandler } from 'void';
 import { ok } from '../../../../src/server/http';
 import {

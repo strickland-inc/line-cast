@@ -17,7 +17,6 @@ import {
 const OWNER = FAKE_ENV_KEY;
 const UNAUTHORIZED = { success: false, error: 'Unauthorized' };
 
-/** IHDR の幅と高さだけを持つ PNG の先頭（検査はヘッダしか読まない） */
 function png(width: number, height: number): Uint8Array {
   const bytes = new Uint8Array(33);
   bytes.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52]);
@@ -56,7 +55,6 @@ async function createGroupViaApi(accountId: string, overrides: Record<string, un
   return res.json().data as { id: string; pages: Array<{ id: string; orderIndex: number }> };
 }
 
-/** 画像を付けた公開前のグループ */
 async function groupWithImages(accountId: string) {
   const group = await createGroupViaApi(accountId);
   for (const page of group.pages) {
@@ -430,11 +428,9 @@ describe('POST /api/rich-menu-groups/:groupId/apply-to-tag', () => {
     const [tag] = await testDb().insert(tags).values({ id: 'tag-1', name: 'VIP' }).returning();
     const members = [];
     for (let i = 0; i < 501; i++) members.push(await createFriend({ lineAccountId: account.id }));
-    // D1 の bind の上限に当たらないよう 8 行ずつ入れる
     for (let i = 0; i < members.length; i += 8) {
       await testDb().insert(friendTags).values(members.slice(i, i + 8).map((f) => ({ friendId: f.id, tagId: tag!.id })));
     }
-    // 対象外: タグなし、ブロック中、別アカウント
     await createFriend({ lineAccountId: account.id });
     const blocked = await createFriend({ lineAccountId: account.id, isFollowing: 0 });
     await testDb().insert(friendTags).values({ friendId: blocked.id, tagId: tag!.id });

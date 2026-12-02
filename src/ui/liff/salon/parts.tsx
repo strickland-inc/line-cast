@@ -1,4 +1,3 @@
-// 各ステップで共通の部品（見出し、戻るボタン、読み込みの状態、アバター）。
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Button, ErrorState, LoadingState } from "../../index";
 
@@ -7,7 +6,6 @@ export type Load<T> =
   | { kind: "ready"; data: T }
   | { kind: "error"; error: unknown };
 
-/** 取得して、読み込み中・成功・失敗の3つを返す。`reload` で同じ取得をやり直す */
 export function useLoad<T>(
   fetcher: () => Promise<T>,
   deps: readonly unknown[],
@@ -24,7 +22,6 @@ export function useLoad<T>(
     return () => {
       active = false;
     };
-    // fetcher は毎回作り直されるので deps に入れない。取り直す条件は呼び出し側の deps と attempt
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [attempt, ...deps]);
   return [state, () => setAttempt((n) => n + 1)];
@@ -32,17 +29,14 @@ export function useLoad<T>(
 
 export interface StepHeaderProps {
   title: string;
-  /** `ステップ N / 4` の N。履歴など、ステップでない画面では渡さない */
   step?: number;
   lead?: ReactNode;
 }
 
 export const STEP_COUNT = 4;
 
-/** 画面が切り替わったあとか。最初の画面では見出しにフォーカスを移さない（開いた直後に枠が出ないように） */
 export const NavigatedContext = createContext(false);
 
-/** 画面ごとの h1。ステップが変わったことが読み上げでも分かるよう、出たときにフォーカスを移す */
 export function StepHeader({ title, step, lead }: StepHeaderProps) {
   const ref = useRef<HTMLHeadingElement>(null);
   const navigated = useContext(NavigatedContext);
@@ -50,7 +44,6 @@ export function StepHeader({ title, step, lead }: StepHeaderProps) {
     if (!navigated) return;
     ref.current?.focus({ preventScroll: true });
     window.scrollTo?.(0, 0);
-    // 切り替わった瞬間の 1 回だけ。同じ画面の再描画では動かさない
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (
@@ -102,7 +95,6 @@ export function ErrorBlock({ title, onRetry }: { title: string; onRetry: () => v
   );
 }
 
-/** スタッフの写真。無いときは名前の頭文字。名前は隣に文字で出すので alt は空 */
 export function Avatar({ name, src, label }: { name: string; src: string | null; label?: string }) {
   return (
     <span className="lc-salon-avatar" aria-hidden="true">

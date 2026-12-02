@@ -1,5 +1,3 @@
-// 流入の記録と付帯処理（ref の帰属、Instagram の連携、X Harness の解決）。
-// `/auth/callback` と `/api/liff/link` と `/api/liff/send-form-link` が使う。
 import { friends, refTracking, tags } from '@schema';
 import { and, db, eq, isNull, sql } from 'void/db';
 import { env } from 'void/env';
@@ -12,10 +10,8 @@ import { enrollFriendInScenario, pushImmediateFirstStep } from '../scenarios';
 import { addTagToFriend, attachTagAndFireSideEffects } from '../tags';
 import { jstNow } from '../time';
 
-/** waitUntil に渡す。実行コンテキストが無ければその場で待つ関数を渡す */
 export type Defer = (task: Promise<unknown>) => void;
 
-/** 計測リンクと `{{auth_url:}}` の土台（env の WORKER_URL だけ） */
 export function workerUrl(): string | undefined {
   return env.WORKER_URL?.trim() || undefined;
 }
@@ -39,7 +35,6 @@ export interface RefTrackingInput {
   ipAddress?: string | null;
 }
 
-/** ref_tracking に1行足す。友だち追加と LIFF を開くたびに増える（重複を除かない） */
 export async function recordRefTracking(input: RefTrackingInput): Promise<void> {
   const now = jstNow();
   await db.insert(refTracking).values({
@@ -59,23 +54,14 @@ export async function recordRefTracking(input: RefTrackingInput): Promise<void> 
     ipAddress: input.ipAddress || null,
     createdAt: now,
   });
-  // 最後の流入（`friends.ref_code` は最初の流入を残す）
   await db.update(friends).set({ lastRefCode: input.refCode, lastRefAt: now }).where(eq(friends.id, input.friendId));
 }
 
-/** `friends.ref_code` は最初の流入を残す。xh: のトークンは保存しない */
 export async function setFriendRefCodeIfNull(friendId: string, ref: string): Promise<void> {
   if (!ref || isXHarnessRef(ref)) return;
   await db.update(friends).set({ refCode: ref }).where(and(eq(friends.id, friendId), isNull(friends.refCode)));
 }
 
-/**
- * ref からタグとシナリオを決めて付ける。
- * - 空、xh:、予約済みの ref（dashboard）は何もしない
- * - 流入経路 → 有効な計測リンク（id で引く）→ アフィリエイトのリンク（有効な案件のタグとシナリオ）の順
- * - 新しい友だちがアフィリエイトのリンクから来たら、本人以外ならアフィリエイターへ通知する
- * - タグは新しく付いたときだけ副作用、シナリオはクリックのたびに step 1 を送る（every-click）
- */
 export async function applyRefAttribution(
   ref: string,
   friend: { id: string },
@@ -105,7 +91,6 @@ export async function applyRefAttribution(
             console.error('Affiliate friend-add notify failed (non-blocking):', error);
           }
         }
-        // 止めた案件は自動のタグとシナリオを止める。流入の記録は呼び出し側が先に済ませている
         if (offer?.isActive) {
           tagId = offer.tagId;
           scenarioId = offer.scenarioId;
@@ -131,12 +116,6 @@ export async function applyRefAttribution(
   }
 }
 
-// ─── Instagram（IG Harness） ────────────────────────────────────────────────
-
-/**
- * friends.ig_igsid を結び付ける。空なら true（衝突の証拠が無い）。別の IGSID が入っていれば false。
- * 結び付いたら `instagram_line_returned` のマイルを積み、IG Harness へ link-line を送る（バックグラウンド）。
- */
 export async function linkIgIgsid(friendId: string, igsid: string, defer: Defer): Promise<boolean> {
   if (!igsid) return true;
   let linked = false;
@@ -183,7 +162,6 @@ export async function linkIgIgsid(friendId: string, igsid: string, defer: Defer)
   return true;
 }
 
-/** IG のビジネスアカウントを metadata に残す。最初の流入を残す（同時の2回でも上書きしない） */
 export async function saveIgAccountMeta(friendId: string, igAccountId: string, igAccountUsername: string): Promise<void> {
   if (!igAccountId && !igAccountUsername) return;
   try {
@@ -208,12 +186,9 @@ export async function saveIgAccountMeta(friendId: string, igAccountId: string, i
   }
 }
 
-/** `/auth/callback`・`/api/liff/link`・`/api/liff/send-form-link` の IG の連携をまとめて行う */
 export async function linkInstagram(friendId: string, input: { ig?: string; iga?: string; igan?: string }, defer: Defer): Promise<void> {
   if (await linkIgIgsid(friendId, input.ig ?? '', defer)) await saveIgAccountMeta(friendId, input.iga ?? '', input.igan ?? '');
 }
-
-// ─── X Harness ─────────────────────────────────────────────────────────────
 
 interface XHarnessTokenResult {
   xUsername: string | null;
@@ -221,7 +196,6 @@ interface XHarnessTokenResult {
   scenarioId: string | null;
 }
 
-/** `GET <X_HARNESS_URL>/api/tokens/<token>/resolve`（認証なし、5 秒で打ち切る）。失敗は null */
 async function resolveXHarnessToken(token: string): Promise<XHarnessTokenResult | null> {
   const base = env.X_HARNESS_URL?.trim();
   if (!base) return null;
@@ -243,10 +217,6 @@ async function resolveXHarnessToken(token: string): Promise<XHarnessTokenResult 
   }
 }
 
-/**
- * ref が `xh:<token>` のとき、X のユーザー名を metadata.x_username に書き、ゲートのタグ（名前で探し、
- * 無ければ作る）とシナリオを付ける。タグは副作用なしの付与、シナリオは登録だけ（即時の push をしない）。
- */
 export async function applyXHarnessRef(friendId: string, ref: string): Promise<void> {
   if (!isXHarnessRef(ref)) return;
   try {

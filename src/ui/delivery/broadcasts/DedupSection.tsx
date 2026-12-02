@@ -1,5 +1,3 @@
-// 複数アカウント重複除外の設定。配信先アカウントの選択、任意のタグ絞り込み、送信元の優先順（上へ・下へのボタン）、
-// 重複を除いた送信人数の試算。ドラッグの代わりにボタンで順を変えるので、キーボードだけで操作できる。
 import { useState } from 'react';
 import { Button } from '../../Button';
 import { DataTable } from '../../DataTable';
@@ -23,7 +21,6 @@ export interface DedupPreviewData {
 export interface DedupSectionProps {
   accounts: DedupAccount[];
   selected: string[];
-  /** 優先順。選ばれているものだけが効く */
   order: string[];
   onSelectedChange: (ids: string[]) => void;
   onOrderChange: (ids: string[]) => void;
@@ -65,7 +62,6 @@ export function DedupSection({
     const nextRanked = [...ranked];
     nextRanked.splice(index, 1);
     nextRanked.splice(target, 0, id);
-    // 選ばれていないものの位置は変えず、選ばれているものの席だけを入れ替える
     let cursor = 0;
     onOrderChange(order.map((o) => (selected.includes(o) ? nextRanked[cursor++]! : o)));
     setAnnounce(`${nameOf(id)}を ${target + 1} 番目にしました。`);

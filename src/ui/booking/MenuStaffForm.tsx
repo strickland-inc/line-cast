@@ -21,10 +21,6 @@ interface MenuStaffFormData {
   rows: MenuStaffFormRow[];
 }
 
-/**
- * このメニューを、どのスタッフが提供するかと、所要時間・料金の上書き。
- * 行は staff_id でスタッフの情報と結ぶ（保存のあと loader が取り直しても、入力中の値は消えない）。
- */
 export function MenuStaffForm({ menu, rows }: MenuStaffFormProps) {
   const form = useForm(
     '/admin/booking/menus/staff?save',

@@ -59,7 +59,6 @@ describe('/api/users の CRUD', () => {
 
     expect((await call('DELETE', `/api/users/${user.id}`, { bearer: k.owner })).json()).toEqual({ success: true, data: null });
     expect(await testDb().select().from(users)).toEqual([]);
-    // 存在しなくても成功
     expect((await call('DELETE', '/api/users/none', { bearer: k.owner })).status).toBe(200);
   });
 
@@ -181,7 +180,6 @@ describe('GET /api/duplicates/stats', () => {
     await createFriend({ lineAccountId: a1.id, pictureUrl: pictureUrl('same') });
     await createFriend({ lineAccountId: a2.id, pictureUrl: pictureUrl('same') });
     await createFriend({ lineAccountId: a2.id });
-    // 無効なアカウントの友だちは数えない
     const off = await createLineAccount({ isActive: 0 });
     await createFriend({ lineAccountId: off.id, pictureUrl: pictureUrl('same') });
 

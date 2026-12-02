@@ -1,5 +1,3 @@
-// PUT /api/webinars/:id/assets/:revision/*（owner・admin）。HLS のファイルを1つ R2 に置く。
-// マルチパートではなく、本文そのものを1回の put で書く。応答は `{ success: true, key }`
 import { defineHandler } from 'void';
 import { requireRole } from '../../../../../../src/server/auth';
 import { uploadWebinarAsset } from '../../../../../../src/server/webinars';

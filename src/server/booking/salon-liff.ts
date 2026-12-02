@@ -1,5 +1,3 @@
-// サロン予約の LIFF の API（/api/liff/booking/*）。応答は {success} で包まない素の JSON。
-// アカウントは query の liffId で決め、本人は ID トークン（候補のチャネルは wide）で確かめる。
 import type { Context } from 'hono';
 import { db, sql } from 'void/db';
 import { env } from 'void/env';
@@ -45,10 +43,6 @@ export async function liffMenuStaff(c: Context): Promise<Response> {
   return c.json({ staff: await listMenuStaff(accountId, c.req.param('id')!) });
 }
 
-/**
- * 空き枠の query を読む。誤りなら応答を返す（LIFF と管理で共通）。
- * `from` と `to` は JST の YYYY-MM-DD、差は 28 日まで。
- */
 export function readAvailabilityQuery(
   c: Context,
 ): { ok: true; menuId: string; staffId?: string; from: string; to: string } | { ok: false; response: Response } {
@@ -58,7 +52,6 @@ export function readAvailabilityQuery(
   const to = c.req.query('to');
   if (!menuId || !from || !to) return { ok: false, response: c.json({ error: 'missing_params' }, 400) };
   const days = (new Date(`${to}T00:00:00Z`).getTime() - new Date(`${from}T00:00:00Z`).getTime()) / 86400_000;
-  // 日付として読めない値は NaN のまま通すと空の枠を返すので 400 にする
   if (!Number.isFinite(days)) return { ok: false, response: c.json({ error: 'missing_params' }, 400) };
   if (days > MAX_RANGE_DAYS) return { ok: false, response: c.json({ error: 'range_too_wide' }, 400) };
   return { ok: true, menuId, staffId, from, to };
@@ -112,7 +105,6 @@ export async function liffCreateRequest(c: Context): Promise<Response> {
   const endsAt = new Date(startsAt.getTime() + menu.dur * 60_000);
   const blockEndsAt = new Date(endsAt.getTime() + menu.buffer_after_minutes * 60_000);
 
-  // 確定の直前に、勤務時間・Google・リードタイム・既存の予約をもう一度突き合わせる
   const day = jstDate(startsAt);
   const latest = await getAvailability({
     lineAccountId: accountId,
@@ -179,7 +171,6 @@ export async function liffCreateRequest(c: Context): Promise<Response> {
 export async function liffMyBookings(c: Context): Promise<Response> {
   const accountId = await liffAccountId(c);
   if (!accountId) return unknownLiff(c);
-  // 履歴も本人確認を必須にする（query の userId には頼らない）
   const lineUserId = await verifyLiffCaller(c.req.header('Authorization'), 'wide');
   if (!lineUserId) return c.json({ error: 'unauthorized' }, 401);
   const friend = await friendInAccount(lineUserId, accountId);

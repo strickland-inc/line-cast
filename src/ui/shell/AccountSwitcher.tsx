@@ -8,14 +8,8 @@ import { accountLabel, type ShellLineAccount } from './types';
 export interface AccountSwitcherProps {
   accounts: ShellLineAccount[];
   selectedId: string | null;
-  /**
-   * Called with the chosen account id. When omitted, the switcher posts a
-   * plain form to `action` with `accountId` and `returnTo`.
-   */
   onSelect?: (accountId: string) => void;
-  /** Form target used when `onSelect` is not given. */
   action?: string;
-  /** Sent as `returnTo` so the handler can redirect back. */
   returnTo?: string;
 }
 
@@ -30,11 +24,6 @@ function Avatar({ account }: { account: ShellLineAccount }) {
   );
 }
 
-/**
- * Menu button that picks the LINE account every screen works on.
- * Keyboard: Enter, Space or ↓ opens the menu on the current account;
- * ↑ ↓ Home End move; Enter or Space chooses; Esc and Tab close.
- */
 export function AccountSwitcher({ accounts, selectedId, onSelect, action, returnTo }: AccountSwitcherProps) {
   const baseId = `acct${useId()}`;
   const [open, setOpen] = useState(false);

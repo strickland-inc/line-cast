@@ -1,4 +1,3 @@
-// POST /api/broadcasts/:id/send（今すぐ送る。owner・admin）
 import { defineHandler } from 'void';
 import { requireRole } from '../../../../src/server/auth';
 import { sendBroadcastNow } from '../../../../src/server/broadcasts';

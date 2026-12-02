@@ -1,5 +1,3 @@
-// GET /api/friends/:id/score（今のスコアと履歴。友だちが居なくても 200）
-// POST /api/friends/:id/score（手での加算。友だちが居なければ 404）
 import { defineHandler } from 'void';
 import { ok } from '../../../../src/server/http';
 import { addFriendScoreBody, addManualScore, getFriendScoreWithHistory } from '../../../../src/server/scoring';

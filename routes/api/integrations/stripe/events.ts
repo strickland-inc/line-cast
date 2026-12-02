@@ -1,4 +1,3 @@
-// GET /api/integrations/stripe/events（受け取った Stripe イベントの一覧）。limit は既定 100、上限 1000
 import { defineHandler } from 'void';
 import { ok, readLimitOffset } from '../../../../src/server/http';
 import { STRIPE_EVENTS_DEFAULT_LIMIT, STRIPE_EVENTS_MAX_LIMIT, listStripeEvents } from '../../../../src/server/stripe';

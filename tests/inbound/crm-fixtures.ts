@@ -1,4 +1,3 @@
-// 友だち・チャット・受信箱のテストのデータ作り。tests/helpers の factories に無いもの。
 import { autoReplies, chats, formSubmissions, forms, friendTags, messagesLog, operators, tags } from '@schema';
 import { testDb } from '../helpers';
 
@@ -16,7 +15,6 @@ export async function tagFriend(friendId: string, tagId: string) {
   await testDb().insert(friendTags).values({ friendId, tagId });
 }
 
-/** messages_log の1行。createdAt は JST の `…+09:00` か素の文字列 */
 export async function logMessage(values: Partial<typeof messagesLog.$inferInsert> & { friendId: string }) {
   const [row] = await testDb()
     .insert(messagesLog)
@@ -57,13 +55,11 @@ export async function makeFormSubmission(friendId: string, data: Record<string, 
     .returning();
   const [sub] = await testDb()
     .insert(formSubmissions)
-    // アプリ（フォームの送信）は jstNow() の `…+09:00` で書く
     .values({ id: crypto.randomUUID(), formId: form!.id, friendId, data: JSON.stringify(data), createdAt: jstMinutesAgo(1) })
     .returning();
   return { form: form!, submission: sub! };
 }
 
-/** 今から `minutes` 分前の JST の時刻（`…+09:00`） */
 export function jstMinutesAgo(minutes: number): string {
   const d = new Date(Date.now() - minutes * 60_000 + 9 * 3_600_000);
   return d.toISOString().slice(0, -1) + '+09:00';

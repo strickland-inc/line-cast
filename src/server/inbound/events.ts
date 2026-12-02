@@ -1,6 +1,3 @@
-// webhook のイベントごとの処理。
-// - 受信の記録（テキスト・テキスト以外・postback）に line_account_id を書く
-// - 紹介ルートの intro の push も sendAndLog を通し、messages_log に残す
 import { entryRoutes, messagesLog } from '@schema';
 import { and, db, eq } from 'void/db';
 import { matchAndReply } from '../autoreplies/match';
@@ -23,22 +20,13 @@ import { jstNow } from '../time';
 import { nonTextLabel, stickerContent, storeIncomingImage, type ImageBucket, type IncomingNonText } from './content';
 
 export interface InboundContext {
-  /** 受けたアカウントのトークンの LineClient */
   client: LineClient;
-  /** 受けたアカウント。env のアカウントなら null */
   lineAccountId: string | null;
-  /** env の WORKER_URL、無ければ要求の origin */
   workerUrl: string;
-  /** env の LIFF_URL */
   liffUrl?: string;
-  /** R2 の IMAGES。無ければ受信画像を保存しない */
   images?: ImageBucket;
 }
 
-/**
- * follow の直後、`/auth/callback` が並行して friends.ref_code を書くことがある。空なら少し待って読み直す
- * （200ms × 5 回）。テストは待ち時間を 0 にする
- */
 export const inboundTiming = { refCodeRetries: 5, refCodeRetryDelayMs: 200 };
 
 type EntryRouteRow = typeof entryRoutes.$inferSelect;
@@ -77,7 +65,6 @@ async function friendForMessage(ctx: InboundContext, lineUserId: string): Promis
   });
 }
 
-/** 1 件のイベントを処理する。group と room、扱わない種類は何もしない */
 export async function handleWebhookEvent(ctx: InboundContext, event: WebhookEvent): Promise<void> {
   const lineUserId = userIdOf(event);
   if (!lineUserId) return;
@@ -85,7 +72,6 @@ export async function handleWebhookEvent(ctx: InboundContext, event: WebhookEven
     case 'follow':
       return handleFollow(ctx, event, lineUserId);
     case 'unfollow':
-      // イベントバスは発火しない。シナリオは配信のときに completed にする
       return recordUnfollow(lineUserId);
     case 'postback':
       return handlePostback(ctx, event, lineUserId);
@@ -97,8 +83,6 @@ export async function handleWebhookEvent(ctx: InboundContext, event: WebhookEven
       return;
   }
 }
-
-// ─── follow ──────────────────────────────────────────────────────────────────
 
 async function findEntryRoute(refCode: string): Promise<EntryRouteRow | null> {
   const [row] = await db
@@ -121,14 +105,6 @@ async function waitForRefCode(friend: FriendRow): Promise<string | null> {
   return null;
 }
 
-/**
- * 1. プロフィールを取り（失敗しても続ける）、友だちを作るか更新し、line_account_id を受けたアカウントにする
- * 2. マイル friend_registered（キーは first_followed_at。再フォローで二重にならない）
- * 3. ref_code から紹介ルートを引く。`run_account_friend_add_scenarios=0` ならアカウントの friend_add を飛ばす
- * 4. friend_add のシナリオに登録し、step 1 が今なら reply で送る（2つ目以降は reply token が使えず cron の push）
- * 5. 紹介ルートの intro を push、ルートのシナリオに登録して step 1 が今なら push
- * 6. friend_add を発火する（reply token は渡さない）
- */
 async function handleFollow(ctx: InboundContext, event: FollowEvent, lineUserId: string): Promise<void> {
   let profile: Awaited<ReturnType<LineClient['getProfile']>> | null = null;
   try {
@@ -214,7 +190,6 @@ async function applyEntryRouteOnFollow(
   }
   if (route.scenarioId) {
     try {
-      // reply token は friend_add で使った後かもしれないので push
       const enrollment = await enrollFriendInScenario(friend.id, route.scenarioId);
       if (enrollment) await pushImmediateFirstStep(friend.id, route.scenarioId, pushContext, { enrollment });
     } catch (error) {
@@ -223,12 +198,6 @@ async function applyEntryRouteOnFollow(
   }
 }
 
-// ─── postback ────────────────────────────────────────────────────────────────
-
-/**
- * postback.data を incoming の text として残し（source='postback'）、自動応答に照合する（正規化しない）。
- * chats は変えない（リッチメニューのタップで未対応を汚さない）。`postback_received` を発火する
- */
 async function handlePostback(ctx: InboundContext, event: PostbackEvent, lineUserId: string): Promise<void> {
   const friend = await friendForMessage(ctx, lineUserId);
   const data = event.postback.data;
@@ -251,12 +220,6 @@ async function handlePostback(ctx: InboundContext, event: PostbackEvent, lineUse
   });
 }
 
-// ─── message ─────────────────────────────────────────────────────────────────
-
-/**
- * 受信を残し、マイル message_received、自動応答。一致しなければ chats を未対応にする。
- * `message_received` を発火する（reply token は自動応答が使っていなければ渡す）
- */
 async function handleTextMessage(ctx: InboundContext, event: MessageEvent, lineUserId: string, text: string): Promise<void> {
   const friend = await friendForMessage(ctx, lineUserId);
   const now = jstNow();
@@ -293,7 +256,6 @@ async function handleTextMessage(ctx: InboundContext, event: MessageEvent, lineU
   });
 }
 
-/** テキスト以外は残して、マイルと chats だけ。自動応答とイベントバスには進まない */
 async function handleNonTextMessage(ctx: InboundContext, event: MessageEvent, lineUserId: string): Promise<void> {
   const friend = await friendForMessage(ctx, lineUserId);
   const message = event.message as IncomingNonText;

@@ -19,10 +19,6 @@ const DEFAULTS = {
 
 type Key = keyof typeof DEFAULTS;
 
-/**
- * LINE アカウントの登録（owner だけに出す）。Messaging API の3項目とアカウント名は必須。
- * LINE Login・LIFF・リンクプレビューは任意で、折りたたみの中に置く。
- */
 export function CreateAccountForm({ base, onCancel, onCreated }: { base: string; onCancel: () => void; onCreated: () => void }) {
   const form = useForm('/admin/accounts?create', DEFAULTS as never, { throwOnError: false, onSuccess: onCreated });
   const data = form.data as Record<Key, string>;

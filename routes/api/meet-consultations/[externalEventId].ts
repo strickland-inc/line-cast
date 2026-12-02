@@ -1,4 +1,3 @@
-// DELETE /api/meet-consultations/:externalEventId（相談とリマインダを cancelled にする。物理削除しない）
 import { defineHandler } from 'void';
 import { fail, ok } from '../../../src/server/http';
 import { cancelMeetConsultation } from '../../../src/server/meet';

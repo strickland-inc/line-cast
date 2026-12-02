@@ -1,5 +1,3 @@
-// 一斉配信の作成と編集のフォーム。種別と本文、リンクするイベント、対象、配信のタイミングを1画面で決める。
-// 作成は Idempotency-Key 相当の idempotencyKey（フォームを開いたときの UUID）を送り、二重に押しても1件にする。
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '../../Button';
 import { Card } from '../../layout';
@@ -29,14 +27,10 @@ export interface BroadcastFormProps {
   initial?: FormInitial;
   tags: Array<{ id: string; name: string }>;
   events: Array<{ id: string; name: string }>;
-  /** 重複除外の配信先の候補（有効なアカウント、表示順） */
   accounts: DedupAccount[];
-  /** 予約は owner・admin だけ */
   canSchedule: boolean;
-  /** 選択中のアカウント名。単独配信の送信元 */
   accountName: string | null;
   onCancel: () => void;
-  /** 編集の保存に成功したとき */
   onSaved?: () => void;
 }
 
@@ -89,7 +83,6 @@ export function BroadcastForm({ mode, initial, tags, events, accounts, canSchedu
       if (seq === latest.current && result?.kind === 'dedupPreview' && result.preview) setDedupPreview(result.preview);
     }, 500);
     return () => clearTimeout(timer);
-    // dedupKey が priority と tagId をまとめている
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [targetType, lockedDedup, dedupKey]);
 

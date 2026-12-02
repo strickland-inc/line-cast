@@ -1,4 +1,3 @@
-// /admin/rich-menus。LINE 公式アカウントの現状（デフォルト、メニュー数、LINE 上のメニューの表）と、管理画面で作るメニューのカード。
 import '../../../src/styles/pages/delivery.css';
 import { Link } from '@void/react';
 import { useState } from 'react';

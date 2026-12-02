@@ -1,7 +1,3 @@
-// HLS の配信 URL に埋めるトークン。
-// `<exp>.<base64url(HMAC-SHA256(LINE_CHANNEL_SECRET, "<slug>:<exp>"))>`。exp は epoch 秒。
-// 視聴者には結び付かない（URL を知る人は exp まで見られる）。DRM ではなく、直リンクの抑止が目的。
-
 function base64Url(buf: ArrayBuffer): string {
   let s = '';
   for (const b of new Uint8Array(buf)) s += String.fromCharCode(b);
@@ -17,7 +13,6 @@ export async function signWebinarToken(secret: string, slug: string, exp: number
   return `${exp}.${await sign(secret, `${slug}:${exp}`)}`;
 }
 
-/** 署名が合い、期限内なら true。比較は時間一定 */
 export async function verifyWebinarToken(secret: string, slug: string, token: string, now: number): Promise<boolean> {
   const dot = token.indexOf('.');
   if (dot <= 0 || !secret) return false;

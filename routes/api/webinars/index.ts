@@ -1,5 +1,3 @@
-// GET /api/webinars（一覧。アカウントで絞らない）
-// POST /api/webinars（owner・admin。作成。成功は 201 でなく 200）
 import { defineHandler } from 'void';
 import { requireRole } from '../../../src/server/auth';
 import { ok } from '../../../src/server/http';

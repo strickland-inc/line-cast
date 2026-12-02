@@ -94,7 +94,6 @@ describe('POST /api/admin/broadcasts/:id/reset-to-draft', () => {
   });
 });
 
-/** 同じ画像の token を持つ2人（別アカウント）と、別人1人 */
 async function people() {
   const [acc1, acc2] = [await createLineAccount({ name: 'A1' }), await createLineAccount({ name: 'A2' })];
   const p1a = await createFriend({ lineAccountId: acc1.id, pictureUrl: pictureUrl('person1') });
@@ -130,7 +129,6 @@ describe('content-leak-check・broadcast-coverage・tag-remove-content-dups', ()
     const tag = await makeTag({ name: 'rest' });
     await tagFriend(p1a.id, tag.id);
     await tagFriend(p2.id, tag.id);
-    // p1a と同一人物の p1b が別アカウントで受け取っている
     await logMessage({ friendId: p1b.id, content: 'https://video.example/launch' });
 
     const leak = await call('POST', '/api/admin/content-leak-check', {

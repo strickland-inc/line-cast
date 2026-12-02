@@ -1,4 +1,3 @@
-// /admin/booking/bookings の絞り込み・期間分け・並べ替え。日付は JST で決める。
 import { jstParts, jstToday } from './format';
 
 export type BookingStatus = 'requested' | 'confirmed' | 'rejected' | 'expired' | 'cancelled' | 'completed' | 'no_show';
@@ -64,7 +63,6 @@ export const ACTION_LABEL: Record<BookingAction, string> = {
   cancel: '取消',
 };
 
-/** 状態ごとに出す操作。それ以外は「操作なし」 */
 export function actionsFor(status: BookingStatus): BookingAction[] {
   if (status === 'requested') return ['approve', 'reject'];
   if (status === 'confirmed') return ['complete', 'no_show', 'cancel'];
@@ -83,7 +81,6 @@ export function readSort(value: string | undefined): SortOrder {
   return value === 'received' ? 'received' : 'starts';
 }
 
-/** 予約日（JST）が今日より前か、今日か、明日以降か */
 export function timeGroupOf(startsAt: string, today: string): TimeGroup {
   const day = jstParts(startsAt)?.ymd ?? '';
   if (day < today) return 'past';
@@ -106,7 +103,6 @@ export function matchesPeriod(group: TimeGroup, period: PeriodFilter): boolean {
   }
 }
 
-/** 受付から 72 時間以内なら「NEW」 */
 export function isRecentlyReceived(requestedAt: string, now: Date = new Date()): boolean {
   const at = jstParts(requestedAt)?.date.getTime();
   if (at === undefined) return false;
@@ -117,7 +113,6 @@ function time(value: string): number {
   return jstParts(value)?.date.getTime() ?? 0;
 }
 
-/** 予約日時が近い順（過去は新しい日付から）か、受付が新しい順 */
 export function sortBookings(rows: BookingRow[], sort: SortOrder, group: TimeGroup): BookingRow[] {
   const copy = [...rows];
   if (sort === 'received') return copy.sort((a, b) => time(b.requested_at) - time(a.requested_at));
@@ -131,7 +126,6 @@ export interface BookingView {
   total: number;
 }
 
-/** 件数（絞り込み前）と、絞り込んで期間ごとに分けた行 */
 export function buildBookingView(
   rows: BookingRow[],
   filters: { period: PeriodFilter; status: StatusFilter; sort: SortOrder },
@@ -155,7 +149,6 @@ export function buildBookingView(
   return { counts, statusCounts, groups, total: groups.today.length + groups.upcoming.length + groups.past.length };
 }
 
-/** 要望の 45 字のプレビュー */
 export function notePreview(note: string, max = 45): string {
   const chars = Array.from(note.replace(/\s+/g, ' ').trim());
   return chars.length > max ? `${chars.slice(0, max).join('')}…` : chars.join('');

@@ -1,11 +1,8 @@
-// /admin/form-submissions の読み取り。フォームの定義は全アカウント共通、回答は選択中のアカウントの友だちの分を出す。
-// `scope=all` のときは全アカウントの回答（友だちの無い回答も含む）。
 import { db, sql } from 'void/db';
 import { serializeSubmission } from './repo';
 
 export type SubmissionScope = 'account' | 'all';
 
-/** 回答の一覧（新しい順、友だちの表示名つき）。accountId を渡すと、その友だちの回答だけ */
 export async function listFormSubmissionsForAccount(formId: string, accountId: string | null) {
   const rows = await db.all<{
     id: string;

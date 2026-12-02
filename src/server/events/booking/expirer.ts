@@ -1,6 +1,3 @@
-// 承認待ちのまま 24 時間たったイベント予約を expired にする。
-// 6 時間ごと（0 */6）だけで走る。通知は送らない（サロン予約の期限切れは送る）。
-// 条件付き UPDATE（status = 'requested'）なので、管理画面の承認や2つの cron と重なっても1回だけ。
 import { db, sql } from 'void/db';
 import type { JobContext } from '../../jobs/context';
 import { purgeExpiredEventIdempotency } from './idempotency';

@@ -1,4 +1,3 @@
-// /admin/auto-replies の読み取り。返信方法で選ぶテンプレートの一覧（全アカウント共通）。
 import { templates } from '@schema';
 import { asc, db } from 'void/db';
 

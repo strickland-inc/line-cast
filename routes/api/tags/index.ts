@@ -1,4 +1,3 @@
-// GET /api/tags（`?withCounts=1` で friendCount を付ける）、POST /api/tags（作成。名前の重複は 409）
 import { defineHandler } from 'void';
 import { createAdminTag, createTagBody, listAdminTags } from '../../../src/server/crm/tag-admin';
 import { ok } from '../../../src/server/http';

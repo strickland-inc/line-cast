@@ -1,4 +1,3 @@
-// 「新規シナリオ」のダイアログ。手順1で配信方式、手順2で名前と開始条件を決め、作成して詳細へ移る。
 import { Link } from '@void/react';
 import { useEffect, useState } from 'react';
 import type { Href } from 'void/routes';
@@ -17,19 +16,12 @@ export interface CreateScenarioDialogProps {
   tags: Array<{ id: string; name: string }>;
   run: Run;
   pending: boolean;
-  /** action の誤り（ダイアログの中に出す） */
   error: string | null;
-  /** 開始条件の初期値（友だち追加時設定から開くときは friend_add） */
   defaultTrigger?: 'friend_add' | 'tag_added' | 'manual';
-  /** 作成の action。既定は /admin/scenarios?create */
   actionUrl?: string;
-  /** 名前の初期値 */
   defaultName?: string;
-  /** action に足す値（作成先のアカウントなど） */
   extraData?: Record<string, unknown>;
-  /** 開始条件を defaultTrigger に固定する（友だち追加時設定） */
   lockTrigger?: boolean;
-  /** 手順2の補足 */
   note?: string;
 }
 

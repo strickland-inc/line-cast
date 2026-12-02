@@ -1,4 +1,3 @@
-// 本送信の確認。対象人数と送信元を見せ、送信ボタンは3秒のカウントダウンが終わるまで押せない。
 import { useEffect, useState } from 'react';
 import { Button } from '../../Button';
 import { Dialog } from '../../Dialog';
@@ -8,12 +7,10 @@ export interface SendConfirmDialogProps {
   open: boolean;
   title: string;
   count: number | null;
-  /** 送信元のアカウント名。重複除外ならアカウント別の送信数 */
   accounts: Array<{ name: string; sendCount?: number }>;
   pending: boolean;
   onCancel: () => void;
   onConfirm: () => void;
-  /** 待つ秒数。既定は3 */
   countdownSeconds?: number;
 }
 

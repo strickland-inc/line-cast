@@ -1,4 +1,3 @@
-// /admin/rich-menus/new。テンプレートを選んで下書きを作り、編集へ移る。
 import '../../../src/styles/pages/delivery.css';
 import { useState } from 'react';
 import type { Href } from 'void/routes';

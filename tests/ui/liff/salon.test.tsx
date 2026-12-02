@@ -1,4 +1,3 @@
-// サロン予約（?page=salon-book）。偽の API（mock/fixtures/salon.ts）を fetch に差して、選ぶ順、送る中身、失敗の表示を確かめる。
 import "../happy";
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
@@ -210,7 +209,6 @@ describe("サロン予約", () => {
   it("その他の送信の失敗は、時間をおく案内を出す", async () => {
     install("fail");
     await show();
-    // fail では一覧が出ないので、確認の画面だけ別に確かめる
     mounted!.unmount();
     install("1");
     await show();

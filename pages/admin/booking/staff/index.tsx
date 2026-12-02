@@ -1,4 +1,3 @@
-// /admin/booking/staff。予約を受けるスタッフ（指名なし枠を含む）の一覧、作成、編集、削除。受付時間はシフトの画面で決める。
 import '../../../../src/styles/pages/booking.css';
 import '../../../../src/styles/pages/booking-staff.css';
 import { Link, useForm } from '@void/react';

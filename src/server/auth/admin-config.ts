@@ -1,8 +1,3 @@
-// 管理画面の cookie と CORS の決め方。
-// 管理画面と API が別サイト（*.pages.dev と *.workers.dev など）だと、cookie は
-// SameSite=None; Secure でしか届かない。届かない cookie を黙って出さないよう、
-// 設定の食い違いは misconfigured として返し、login が 500 で断る。
-
 export type AdminSameSite = 'Strict' | 'Lax' | 'None';
 
 export interface AdminAuthEnv {
@@ -20,7 +15,6 @@ export interface AdminAuthConfig {
   misconfigured: string | null;
 }
 
-/** サブドメインごとに別サイトとして扱うホスト（Public Suffix List のうち、この配備で使うものだけ） */
 const MULTI_TENANT_SUFFIXES = ['pages.dev', 'workers.dev', 'github.io', 'vercel.app', 'netlify.app'];
 
 export function stripTrailingSlash(value: string): string {
@@ -60,7 +54,6 @@ export function isCrossSite(originA: string, originB: string): boolean {
   try {
     return registrableDomain(new URL(originA).hostname) !== registrableDomain(new URL(originB).hostname);
   } catch {
-    // 分からないときは、安全側としてクロスサイトとみなす
     return true;
   }
 }
@@ -85,10 +78,6 @@ export function parseAllowedOrigins(env: AdminAuthEnv): string[] {
     .filter((value): value is string => value !== null);
 }
 
-/**
- * 許可リストの origin と同じか。Cloudflare Pages はプロジェクトの origin と、
- * 配備ごとのプレビュー（`https://<hash>.<project>.pages.dev`）を同じものとして扱う。
- */
 export function isAllowedAdminOrigin(origin: string, allowedOrigin: string): boolean {
   const candidate = normalizeOrigin(origin);
   const allowed = normalizeOrigin(allowedOrigin);
@@ -111,7 +100,6 @@ export function resolveAdminAuthConfig(
   opts: { requestOrigin?: string } = {},
 ): AdminAuthConfig {
   const allowedOrigins = parseAllowedOrigins(env);
-  // WORKER_URL が無いときは、リクエストの origin（= Worker 自身）で判定する
   const workerOrigin = normalizeOrigin(env.WORKER_URL) ?? normalizeOrigin(opts.requestOrigin);
   const crossSite =
     allowedOrigins.length > 0 &&
@@ -137,10 +125,6 @@ export function resolveAdminAuthConfig(
   return { allowedOrigins, sameSite, secure: true, crossSite, misconfigured };
 }
 
-/**
- * CORS で反射する origin。許可しないときは ''（Access-Control-Allow-Origin を付けない）。
- * Origin の無い呼び出し（SDK、MCP、サーバー間）と同一 origin は常に許す。
- */
 export function resolveCorsOrigin(
   env: AdminAuthEnv,
   origin: string | null | undefined,
@@ -154,7 +138,6 @@ export function resolveCorsOrigin(
   }
   if (!origin) return requestOrigin;
 
-  // ローカル開発: Worker が loopback で動いているときだけ、loopback の Origin を許す
   if (isLoopbackOrigin(requestOrigin) && isLoopbackOrigin(origin)) return origin;
 
   const normalized = normalizeOrigin(origin);
@@ -167,7 +150,6 @@ export function resolveCorsOrigin(
   return '';
 }
 
-// 設定漏れの知らせは、読み込まれた Worker ごとに1回だけ出す。認可には関わらない。
 let warnedMissingAdminOrigin = false;
 
 function warnMissingAdminOrigin(env: AdminAuthEnv, requestUrl: string): void {
@@ -181,7 +163,6 @@ function warnMissingAdminOrigin(env: AdminAuthEnv, requestUrl: string): void {
   if (!pathname.startsWith('/api/auth/')) return;
   warnedMissingAdminOrigin = true;
   const configured = Boolean(env.ADMIN_ORIGIN?.trim());
-  // Origin、パス、設定値は書かない（誤って秘密を入れた値をログに残さない）
   console.warn(
     JSON.stringify({
       component: 'admin-auth',

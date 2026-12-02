@@ -1,4 +1,3 @@
-// アフィリエイトとコンバージョンの入力の検査。文言は line-harness-oss と同じ。
 import type { Context } from 'hono';
 import { z } from 'zod';
 
@@ -41,10 +40,6 @@ export const approvalBody = z.object({
   status: z.enum(['approved', 'rejected'], { error: 'status must be approved or rejected' }),
 });
 
-/**
- * 本文を JSON のオブジェクトとして読む。読めなければ空のオブジェクト。
- * 壊れた本文は必須の欄の 400 になる。
- */
 export async function readJsonObject(c: Context): Promise<Record<string, unknown>> {
   const body: unknown = await c.req.json().catch(() => ({}));
   return body && typeof body === 'object' && !Array.isArray(body) ? (body as Record<string, unknown>) : {};

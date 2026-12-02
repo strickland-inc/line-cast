@@ -1,4 +1,3 @@
-// POST /api/links/wrap（staff）。URL を LIFF のリダイレクトの URL で包む
 import { defineHandler } from 'void';
 import { z } from 'zod';
 import { ok } from '../../../src/server/http';

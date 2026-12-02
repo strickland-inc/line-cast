@@ -1,4 +1,3 @@
-// R2 バケット（本番のバインディング名は IMAGES）の、メモリ上の代わり。使う範囲だけを持つ。
 interface StoredObject {
   key: string;
   data: Uint8Array;

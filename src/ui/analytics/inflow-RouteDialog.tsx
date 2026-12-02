@@ -1,6 +1,3 @@
-// リファラルリンク（流入経路）の作成・編集・未登録の ref の登録のダイアログ。
-// 上書きモードで起動シナリオも即時 push も無いときは、保存の前に「配信されない設定です」を出し、
-// 「それでも保存」を押したときだけ保存する（主の保存ボタンを2回押しても抜けられない）。
 import { useState, type FormEvent } from 'react';
 import { Button } from '../Button';
 import { Dialog } from '../Dialog';
@@ -28,7 +25,6 @@ export interface RouteDialogOptions {
 
 export interface RouteDialogProps {
   open: boolean;
-  /** 'create': 新規、'edit': 編集、'register': 未登録の ref の登録（ref_code は変えられない） */
   mode: 'create' | 'edit' | 'register';
   initial: RouteDraft;
   options: RouteDialogOptions;

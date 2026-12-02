@@ -1,7 +1,3 @@
-// cron の Meet 個別相談のリマインダ送信。
-// sendAndLog で直接送るので、同時に2本走ると messages_log が2行になる。そのため
-// 送る前に retry_count の条件付き UPDATE で行を確保し、1本だけが送る。retry key は行の id。
-// 確保のあと送る前に落ちたら、行は pending のまま残り、次の回に同じ retry key で送り直す（LINE が 24 時間まとめる）。
 import { db, sql } from 'void/db';
 import { pushToFriend } from '../booking/push';
 import { jobClientForAccount, type JobContext } from '../jobs/context';

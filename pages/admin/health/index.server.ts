@@ -1,6 +1,3 @@
-// /admin/health のサーバー側。アカウントごとの BAN リスクとエラーの記録、友だちの移行と移行履歴。全アカウントを見る画面。
-// 見るのは全員。移行は友だちの一括操作なので owner と admin。
-// 移行は src/server/platform/health.ts の migrateAccount。移行先も友だち追加している人を付け替える。
 import { defineHandler, defineHead, type InferProps } from 'void';
 import { z } from 'zod';
 import { listLineAccountRows } from '../../../src/server/accounts';

@@ -1,6 +1,3 @@
-// `?page=salon-book`。メニュー → 担当者 → 日時 → 確認 → 完了。履歴は `/api/liff/booking/me`。
-// 入口: `?view=history` は履歴から、`?mode=peek` は空き状況の確認、`?menu_id=` はメニューを飛ばして担当者から。
-// 友だちの確認と `/api/liff/link` は FriendGate が済ませている。
 import { useEffect, useState } from "react";
 import "../../../styles/pages/liff/salon.css";
 import type { LiffPageContext } from "../session";
@@ -30,7 +27,6 @@ export default function SalonBooking({ ctx }: SalonBookingProps) {
   const [menu, setMenu] = useState<MenuItem | null>(null);
   const [staff, setStaff] = useState<StaffItem | null>(null);
   const [slot, setSlot] = useState<Slot | null>(null);
-  // `?menu_id=` は 1 回だけ読む。戻ってメニューを選び直すときに、また同じメニューに固定されないように
   const [initialMenuId] = useState(params.get("menu_id"));
   const [resolvingMenu, setResolvingMenu] = useState(Boolean(initialMenuId) && view === "booking");
 
@@ -47,8 +43,6 @@ export default function SalonBooking({ ctx }: SalonBookingProps) {
         }
       })
       .catch(() => {
-        // 解決できなければ通常のメニュー一覧へ（一覧が同じ API をもう一度呼び、失敗はそこで見せる）。
-        // 指定のメニューが公開されていないときも、黙って別のメニューへ進めない
       })
       .finally(() => {
         if (active) setResolvingMenu(false);

@@ -1,4 +1,3 @@
-// `routes/api/liff/events/**` の応答。管理 API と同じく { success, data } の封筒を使わず、本文をそのまま返す
 export interface EventDetail {
   id: string;
   name: string;
@@ -10,7 +9,6 @@ export interface EventDetail {
   max_bookings_per_friend: number | null;
   requires_approval: number;
   cancel_deadline_hours_before: number | null;
-  /** 別のアカウント経由の予約も、同じ人なら入る。未予約は null */
   my_existing_booking?: {
     id: string;
     status: string;

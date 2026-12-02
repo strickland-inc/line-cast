@@ -74,7 +74,6 @@ describe('枠と予約', () => {
     expect(booked.status).toBe(201);
     expect(booked.json().data).toMatchObject({ eventId: 'evt-1', status: 'confirmed', title: '相談' });
     expect(booked.json().data).not.toHaveProperty('metadata');
-    // 保存したトークンを復号して Google に渡す
     expect(google.calls('POST', '/calendar/v3/calendars/c/events')[0]!.headers.get('authorization')).toBe('Bearer tok');
 
     const res = await call('GET', `/api/integrations/google-calendar/slots?connectionId=${conn.id}&date=2026-12-01&startHour=9&endHour=13`, {

@@ -1,7 +1,3 @@
-// X のエンゲージメントゲート。
-// ブラウザから X Harness を直接呼ぶ。入力した X のユーザー名がその origin へ送られる。
-//   GET {base}/api/engagement-gates/:gateId/repliers          フォームを開いたときの先読み。候補の一覧
-//   GET {base}/api/engagement-gates/:gateId/verify?username=  入力欄を離れたとき（候補を選んだときはすぐ）
 import { useEffect, useId, useRef, useState } from 'react';
 import { FormField, Icon, LoadingState, Notification } from '../../index';
 import { normalizeXUsername } from './logic';
@@ -13,7 +9,6 @@ export interface Replier {
 }
 
 export interface GateTarget {
-  /** X Harness の origin。無ければ先読みも確認もしない */
   base: string | null;
   gateId: string | null;
 }
@@ -43,7 +38,6 @@ const CONDITION_LABELS: Array<[string, string]> = [
 
 const SUGGEST_LIMIT = 5;
 const MIN_QUERY = 3;
-/** 候補を選ぶ前に入力欄の blur が走るので、その分だけ待ってから候補を閉じる */
 const BLUR_CLOSE_MS = 150;
 const BLUR_VERIFY_MS = 300;
 
@@ -51,7 +45,6 @@ function gateUrl(target: GateTarget, tail: string): string | null {
   return target.base && target.gateId ? `${target.base}/api/engagement-gates/${encodeURIComponent(target.gateId)}/${tail}` : null;
 }
 
-/** 候補の先読み。失敗しても止めず、空の一覧で「読み込み済み」にする */
 export function useReplierPool(target: GateTarget): { pool: Replier[]; ready: boolean } {
   const [state, setState] = useState<{ pool: Replier[]; ready: boolean }>({ pool: [], ready: false });
   const { base, gateId } = target;
@@ -83,9 +76,7 @@ export interface XUsernameFieldProps {
   target: GateTarget;
   pool: Replier[];
   poolReady: boolean;
-  /** 2 ページ目で、候補の先読みが終わるまで入力を止める */
   waitForPool: boolean;
-  /** 確認が通ったユーザー名。入力を変えると空に戻る */
   verified: string;
   onVerified: (username: string) => void;
 }
@@ -100,7 +91,6 @@ export function XUsernameField(props: XUsernameFieldProps) {
   const [verify, setVerify] = useState<VerifyState>({ kind: 'none' });
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const verifyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // 入力が変わったあとに返った古い確認の結果を捨てる
   const sequence = useRef(0);
   const loading = waitForPool && !poolReady;
 
@@ -135,7 +125,6 @@ export function XUsernameField(props: XUsernameFieldProps) {
       if (mine !== sequence.current) return;
       if (!json.data) throw new Error('verify failed');
       setVerify({ kind: 'result', result: json.data });
-      // 見つかったユーザーは送信を許す（最後の資格の判定はサーバーが行う）
       if (!json.data.userNotFound) {
         onVerified(clean);
         onChange(clean);
@@ -253,7 +242,6 @@ export function XUsernameField(props: XUsernameFieldProps) {
                   role="option"
                   aria-selected={i === focused}
                   className="lc-xgate__option"
-                  // blur で候補が閉じる前に選ぶため、mousedown で受ける
                   onMouseDown={(e) => {
                     e.preventDefault();
                     select(s.username);

@@ -1,6 +1,3 @@
-// アカウントを横断した重複除外の一斉配信。
-// 同じ人（プロフィール画像の URL の利用者部分、users の UUID、それも無ければ友だちの行）を、
-// 優先順の高いアカウントの1行にだけ割り当てて送る。
 import { broadcasts, lineAccounts } from '@schema';
 import { db, eq, inArray } from 'void/db';
 import type { JobContext } from '../jobs/context';
@@ -23,10 +20,8 @@ import { parseJsonArray, setBroadcastLastError, setBroadcastLineRequest, type Br
 
 export const MULTICAST_BATCH_SIZE = 500;
 export const PERSONALIZED_PUSH_BATCH_SIZE = 10;
-/** 1 回の実行でこの時間を超えたら残りを次の tick に回す（Worker の時間制限で止まらないため） */
 export const DEDUP_MAX_RUN_MS = 10_000;
 
-/** LINE のプロフィール画像の URL の利用者部分。チャネルが違っても同じ人なら同じ値になる */
 const URL_TOKEN_SQL = `
   CASE
     WHEN f.picture_url LIKE 'https://sprofile.line-scdn.net/%' THEN SUBSTR(f.picture_url, 42, 80)
@@ -59,10 +54,6 @@ export interface DedupPreviewResult {
   perAccount: DedupPreviewPerAccount[];
 }
 
-/**
- * 重複除外の試算（プレビューと送信の両方が使う）。追従中で line_account_id があり、
- * 選んだアカウントの友だちを、同じ人ごとに優先順（無ければ 999）→ 作成の古い順で1行に絞る。
- */
 export async function computeDedupBroadcastPreview(
   accountIds: string[],
   dedupPriority: string[],
@@ -145,7 +136,6 @@ async function activeAccountIds(ids: string[]): Promise<Set<string>> {
   return new Set(rows.filter((r) => r.isActive === 1).map((r) => r.id));
 }
 
-/** 有効なアカウントだけの宛先（送信の実数）。プレビュー・送信前の見積り・total_count が同じ値を使う */
 export async function activeDedupBreakdown(
   broadcast: Pick<BroadcastRow, 'accountIds' | 'dedupPriority' | 'targetTagId'>,
 ): Promise<{ total: number; missingName: number; perAccount: Array<{ accountId: string; sendCount: number }> }> {
@@ -169,7 +159,6 @@ export async function activeDedupBreakdown(
 
 interface DedupProgress {
   sentIdentKeys: string[];
-  /** この配信で上限不足を通知したアカウント（tick ごとの連続通知を止める） */
   quotaNotifiedAccountIds?: string[];
 }
 
@@ -186,7 +175,6 @@ function parseProgress(raw: string | null | undefined): DedupProgress {
       };
     }
   } catch {
-    // 壊れた進捗は最初からやり直す
   }
   return { sentIdentKeys: [] };
 }
@@ -195,24 +183,15 @@ export interface DedupRunResult {
   totalCount: number;
   successCount: number;
   failedAccountIds: string[];
-  /** 上限不足で飛ばしたアカウントの要約。sent にしたあと last_error へ書き戻す */
   quotaSkippedSummary: string | null;
-  /** false は時間切れか自前の上限で途中で返した（次の tick で続ける） */
   complete: boolean;
 }
 
 export interface DedupRunOptions {
   maxRunMs?: number;
-  /** 経過時間の時計。テストで差し替える */
   clock?: () => number;
 }
 
-/**
- * 重複除外の配信を進める。送るたびに messages_log（sendAndLog）を書き、進捗（送った identKey と
- * success_count）を保存する。アカウントごとに LINE プランの残りを確かめ、足りなければそのアカウントを飛ばす。
- * 1つのアカウントの失敗は failed_account_ids に入れて、ほかのアカウントを続ける。
- * 月間上限の 429（LineMonthlyLimitError）は、そのアカウントを止めて記録する（自動で送り直さない）。
- */
 export async function processMultiAccountDedupBroadcast(
   ctx: JobContext,
   broadcast: BroadcastRow,
@@ -288,7 +267,6 @@ export async function processMultiAccountDedupBroadcast(
       for (let i = 0; i < remaining.length; i += batchSize) {
         const batchIndex = Math.floor(i / batchSize);
         const batch = remaining.slice(i, i + batchSize);
-        // 最低 1 バッチは送って前へ進める。時間切れか自前の上限なら残りを次の tick に回す
         if (sentAnyBatch && clock() - startMs > maxRunMs) {
           yielded = true;
           break;

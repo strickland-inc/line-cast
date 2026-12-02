@@ -1,4 +1,3 @@
-// /admin/webinars/edit。ウェビナー1件の分析と設定。タブは URL の ?tab= に残す。
 import '../../../src/styles/pages/delivery.css';
 import { useRouter } from '@void/react';
 import { useState } from 'react';

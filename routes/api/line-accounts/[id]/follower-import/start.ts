@@ -1,4 +1,3 @@
-// POST /api/line-accounts/:id/follower-import/start（owner・admin）。取り込みを開始状態にする。完了済みならそのまま返す
 import { defineHandler } from 'void';
 import { FollowerImportUnavailableError, requireLineAccount, startFollowerImport } from '../../../../../src/server/accounts';
 import { requireRole } from '../../../../../src/server/auth';

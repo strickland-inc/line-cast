@@ -1,6 +1,3 @@
-// イベント予約の共通の型・定数・状態遷移・識別キー。時刻の列（starts_at、requested_at、decided_at、cancelled_at、
-// expires_at、予約まわりの updated_at）は UTC の ISO（Z 付き）で書く（line-harness-oss と同じ。既存の行と比べるため）。
-// events の created_at などは列の既定値（JST）。
 import { db, sql } from 'void/db';
 
 export type EventBookingStatus = 'requested' | 'confirmed' | 'rejected' | 'cancelled' | 'expired' | 'no_show' | 'attended';
@@ -36,10 +33,6 @@ export function nextStatus(from: string, action: EventBookingAction): EventBooki
   return next;
 }
 
-/**
- * 同じ人を見分けるキー（一斉配信の重複除外と同じ式）。
- * プロフィール画像の URL の利用者ごとの部分 > `uid:<user_id>` > `solo:<friend.id>` の順。
- */
 export function computeIdentityKey(friend: { id: string; user_id: string | null; picture_url: string | null }): string {
   const pic = friend.picture_url;
   if (pic) {
@@ -57,18 +50,15 @@ export function computeIdentityKey(friend: { id: string; user_id: string | null;
 
 const JST_OFFSET_MS = 9 * 3600_000;
 
-/** 通知の日時の表示（`YYYY-MM-DD HH:MM`、JST） */
 export function startsAtJst(utcIso: string): string {
   const jst = new Date(new Date(utcIso).getTime() + JST_OFFSET_MS).toISOString();
   return `${jst.slice(0, 10)} ${jst.slice(11, 16)}`;
 }
 
-/** 今の時刻（UTC の ISO、Z 付き） */
 export function utcNow(): string {
   return new Date().toISOString();
 }
 
-/** イベントの所有の条件。`single` は line_account_id、`multi-account-dedup` は account_ids に含まれるか */
 export function ownedByAccountSql(accountId: string) {
   return sql`(
     (target_type = 'single' AND line_account_id = ${accountId})
@@ -76,7 +66,6 @@ export function ownedByAccountSql(accountId: string) {
   )`;
 }
 
-/** そのアカウントが扱える、削除されていないイベントか */
 export async function ownsEvent(eventId: string, accountId: string): Promise<boolean> {
   const row = await db.get<{ id: string }>(sql`
     SELECT id FROM events WHERE id = ${eventId} AND deleted_at IS NULL AND ${ownedByAccountSql(accountId)}`);
@@ -89,7 +78,6 @@ export function hasKey(body: Row, key: string): boolean {
   return Object.prototype.hasOwnProperty.call(body, key);
 }
 
-/** 本文を JSON として読む。読めないか object でなければ空の object */
 export async function readJsonObject(req: { json(): Promise<unknown> }): Promise<Row> {
   const body = await req.json().catch(() => ({}));
   return body && typeof body === 'object' && !Array.isArray(body) ? (body as Row) : {};

@@ -1,9 +1,3 @@
-/* 設定の画面（pages/admin/staff・accounts・pools・users・health・emergency、src/ui/settings）。値は tokens.css の変数だけを使う。
-   画面ごとの節に分けて書く。ほかの画面の節は触らない。 */
-
-/* ─── スタッフ管理 /admin/staff ─────────────────────────────────────────── */
-/* staff・pools・users・health・emergency で共通に使う小さな部品もここに置く */
-
 .lc-settings-mono {
   font-family: var(--lc-font-family-mono);
   overflow-wrap: anywhere;
@@ -13,7 +7,6 @@
   overflow-wrap: anywhere;
 }
 
-/* 表の中の短い値（ロール、伏せたキー）を折り返さない */
 .lc-settings-nowrap {
   white-space: nowrap;
 }
@@ -28,7 +21,6 @@
   line-height: var(--lc-line-height-heading);
 }
 
-/* 開閉のボタン（aria-expanded） */
 .lc-settings-disclosure {
   display: inline-flex;
   gap: var(--lc-space-4);
@@ -63,8 +55,6 @@
   padding-inline-start: var(--lc-space-24);
 }
 
-/* ─── プール管理 /admin/pools ─────────────────────────────────────────── */
-
 .lc-settings-meta {
   display: flex;
   flex-wrap: wrap;
@@ -90,8 +80,6 @@
 .lc-settings-inline-form > .lc-field {
   flex: 1 1 16rem;
 }
-
-/* ─── ユーザー一覧 /admin/users ─────────────────────────────────────────── */
 
 .lc-settings-filters {
   display: flex;
@@ -127,8 +115,6 @@
   margin: 0;
 }
 
-/* ─── BAN 検知 /admin/health ─────────────────────────────────────────── */
-
 .lc-settings-health-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
@@ -137,7 +123,6 @@
   align-items: start;
 }
 
-/* 開いたカードは表が入るので、行の幅いっぱいに広げる */
 .lc-settings-health-card--open {
   grid-column: 1 / -1;
 }
@@ -163,10 +148,6 @@
   accent-color: var(--lc-color-key-line);
 }
 
-/* ─── 緊急コントロール /admin/emergency ─────────────────────────────────────────── */
-
-/* ─── LINE アカウント /admin/accounts ─────────────────────────────────────────── */
-
 .lc-account-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr));
@@ -185,7 +166,6 @@
   padding: var(--lc-space-24);
 }
 
-/* 操作中は枠を太くし、文字の「操作中」も添える（色だけに頼らない） */
 .lc-account-card--selected {
   border-color: var(--lc-color-key-line);
   box-shadow: inset 0 0 0 1px var(--lc-color-key-line);

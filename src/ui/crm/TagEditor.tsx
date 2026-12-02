@@ -1,5 +1,3 @@
-// 友だち1人のタグの付け外し。付いているタグ（「外す」で外す）と、付いていないタグの選択と「追加」。
-// 送信先はページの action（`<page>?addTag`・`<page>?removeTag`、本文 friendId・tagId）。成功すると loader が動き直す。
 import { useId, useState } from 'react';
 import { Button } from '../Button';
 import { Notification } from '../feedback';
@@ -18,13 +16,9 @@ export interface TagOption {
 export interface TagEditorProps {
   friendId: string;
   friendName: string;
-  /** Tags on the friend. */
   tags: TagOption[];
-  /** Every tag (for the 「タグを追加」 choices). */
   allTags: TagOption[];
-  /** Page path whose actions `addTag` and `removeTag` handle the change, e.g. `/admin/friends`. */
   actionPath: string;
-  /** Heading level for 「付いているタグ」. */
   headingLevel?: 2 | 3 | 4;
 }
 

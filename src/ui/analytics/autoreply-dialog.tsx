@@ -1,5 +1,3 @@
-// /admin/auto-replies の作成と編集のダイアログ。
-// 返信方法ごとに欄を出し分ける。誤りはサーバーが欄ごとの文で返し、欄の下に出す。
 import { Link } from '@void/react';
 import { useEffect, useState, type FormEvent } from 'react';
 import type { Href } from 'void/routes';
@@ -52,7 +50,6 @@ export function emptyAutoReplyDraft(hasAccount: boolean): AutoReplyDraft {
   };
 }
 
-/** 保存されているルールを、ダイアログの欄に戻す */
 export function draftFromRule(rule: AutoReplyRuleLike): AutoReplyDraft {
   const base = { ...emptyAutoReplyDraft(true), id: rule.id, keyword: rule.keyword, isActive: rule.isActive };
   const draft: AutoReplyDraft = {
@@ -67,7 +64,6 @@ export function draftFromRule(rule: AutoReplyRuleLike): AutoReplyDraft {
     try {
       pretty = JSON.stringify(JSON.parse(rule.responseContent), null, 2);
     } catch {
-      // 読めない本文はそのまま出す
     }
     return { ...draft, mode: 'flex', flexJson: pretty };
   }

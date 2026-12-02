@@ -1,4 +1,3 @@
-// /admin/affiliates?tab=offers。ASP 案件の一覧、作成、編集、削除。
 import { useRouter } from '@void/react';
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import type { Props } from '../../../pages/admin/affiliates/index.server';
@@ -54,7 +53,6 @@ function OfferDialog({
   const save = useServerAction();
   const [draft, setDraft] = useState<OfferDraft>(() => draftOf(offer));
   const { reset } = save;
-  // 開くたびに、対象の案件の値で入力を作り直す
   useEffect(() => {
     if (!open) return;
     setDraft(draftOf(offer));

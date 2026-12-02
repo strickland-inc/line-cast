@@ -1,4 +1,3 @@
-// GET /api/inbox/activity-digest（直近 N 時間の新しい行動のまとめ。hours は整数の 1〜168、既定 3）
 import { defineHandler } from 'void';
 import { getActivityDigest, parseDigestHours } from '../../../src/server/chats';
 import { fail, ok } from '../../../src/server/http';

@@ -1,5 +1,3 @@
-// /admin/notifications。未対応インボックス。
-// 全アカウント横断。30秒ごとの自動更新は loader の読み直し（画面が非表示か5分操作が無いと止める）。
 import '../../../src/styles/pages/analytics.css';
 import '../../../src/styles/pages/notifications.css';
 import { useRef } from 'react';
@@ -16,7 +14,6 @@ import type { Props } from './index.server';
 
 export default function NotificationsPage(props: Props) {
   const polling = useInboxPolling();
-  // 更新に失敗したら、前回の内容を出し続けて、失敗したことを知らせる
   const lastGood = useRef(props);
   if (!props.loadFailed) lastGood.current = props;
   const hasPrevious = !lastGood.current.loadFailed;

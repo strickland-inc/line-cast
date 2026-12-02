@@ -200,7 +200,6 @@ describe('webhook の署名', () => {
   });
 
   it('既知の値と一致する（LINE の仕様の計算）', async () => {
-    // node:crypto で計算した値: createHmac('sha256','channel-secret').update(body).digest('base64')
     const { createHmac } = await import('node:crypto');
     expect(await computeLineSignature(fixtureChannelSecret, body)).toBe(createHmac('sha256', fixtureChannelSecret).update(body).digest('base64'));
   });

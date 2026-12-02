@@ -1,5 +1,3 @@
-// 自動応答の管理。
-// 作成・変更・削除は owner と admin だけ。役割の検査はルートが持つ。
 import { autoReplies, automations, lineAccounts } from '@schema';
 import { and, asc, db, desc, eq, isNull, or } from 'void/db';
 import { z } from 'zod';
@@ -69,17 +67,12 @@ async function requireAutoReply(id: string): Promise<AutoReplyRow> {
   return row;
 }
 
-/** template_id は templates を外部キーで参照する。無い id は 400（外部キーの違反を 500 にしない） */
 async function requireTemplate(templateId: string) {
   const template = await getTemplateById(templateId);
   if (!template) throw new ApiError(400, 'Template not found');
   return template;
 }
 
-/**
- * keyword → send_message を持つアカウント付きのオートメーションのアカウント。
- * silent の行でも、同じキーワードのオートメーションがそのアカウントで返信するなら `reply/automation` と出す
- */
 async function automationKeywordIndex(): Promise<Map<string, Set<string>>> {
   const rows = await db
     .select({ lineAccountId: automations.lineAccountId, conditions: automations.conditions, actions: automations.actions })
@@ -120,7 +113,6 @@ function effectiveAccounts(
   });
 }
 
-/** 一覧（新しい順）。accountId を渡すと、そのアカウントの行とアカウント未指定の行 */
 export async function listAutoReplies(accountId?: string) {
   const where = accountId ? or(isNull(autoReplies.lineAccountId), eq(autoReplies.lineAccountId, accountId)) : undefined;
   const [rows, accounts, index] = await Promise.all([
@@ -139,10 +131,6 @@ export async function getAutoReply(id: string) {
   return serializeAutoReply(await requireAutoReply(id));
 }
 
-/**
- * 作る。template_id があって本文か型が空なら、テンプレートの今の値を写して保存する
- * （テンプレートを消すと template_id が NULL になり、空の本文を返すのを防ぐ）
- */
 export async function createAutoReply(body: CreateAutoReplyBody) {
   let responseType = body.responseType ?? 'text';
   let responseContent = body.responseContent ?? '';
@@ -166,10 +154,6 @@ export async function createAutoReply(body: CreateAutoReplyBody) {
   return serializeAutoReply(await requireAutoReply(id));
 }
 
-/**
- * 送られた項目だけ変える。templateId を渡して responseContent を渡さないと、テンプレートの値で本文
- * （responseType も渡していなければ型も）を上書きする
- */
 export async function updateAutoReply(id: string, body: UpdateAutoReplyBody) {
   await requireAutoReply(id);
   const set: Partial<typeof autoReplies.$inferInsert> = {};

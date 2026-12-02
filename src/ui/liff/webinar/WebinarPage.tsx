@@ -1,5 +1,3 @@
-// `?page=webinar&slug=<slug>`。自動ウェビナー（疑似ライブ）。FriendGate の中で描かれる。
-// 入場できるのはプレビュー（?preview=1）か、この回を予約した本人だけ。時刻の権威はサーバー。
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from '../../index';
 import '../../../styles/pages/liff/webinar.css';
@@ -51,7 +49,6 @@ export default function WebinarPage({ ctx, slug }: WebinarPageProps) {
     setRegisterError(false);
     try {
       await api.registerSession(ctx, slug, sessionStartAt);
-      // 今の回を開始 5 分以内に予約したときは、サーバーの予約判定を通して再生へ切り替わる
       await load();
     } catch {
       setRegisterError(true);
@@ -113,7 +110,6 @@ interface PickerOrIdleProps {
   nowSeconds: number;
 }
 
-/** 予約メニュー、または開催予定が無いときの待機画面。開始時刻になったら読み直す */
 function PickerOrIdle({ state, registering, registerError, onRegister, onStart, nowSeconds }: PickerOrIdleProps) {
   const countdown = useCountdown(state.nextSessionAt, onStart);
   if ((state.upcoming?.length ?? 0) > 0) {

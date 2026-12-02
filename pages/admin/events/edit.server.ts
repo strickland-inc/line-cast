@@ -1,5 +1,3 @@
-// /admin/events/edit?id= のサーバー側。イベントの概要・予約枠・公開設定の編集と、イベントの削除。
-// 処理は管理 API と同じ関数（src/server/events/booking/admin.ts）を呼ぶ。役割は全員（予約とイベントの対応）。
 import type { Context } from 'hono';
 import { defineHandler, defineHead, type InferProps } from 'void';
 import type { Href } from 'void/routes';
@@ -43,7 +41,6 @@ export const loader = defineHandler(async (c) => {
   };
 });
 
-/** id と選択中のアカウントを確かめて、管理 API を呼ぶ形にする */
 async function target(c: Context) {
   const staff = await requirePageStaff(c);
   const id = c.req.query('id');

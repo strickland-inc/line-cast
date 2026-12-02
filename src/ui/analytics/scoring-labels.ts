@@ -1,5 +1,3 @@
-// /admin/scoring（マイル）の表記。イベント種別の名前、付与の上限の説明、コミットの段階。
-
 export const MILEAGE_EVENT_LABELS: Record<string, string> = {
   message_received: 'メッセージ',
   link_clicked: 'リンククリック',
@@ -35,7 +33,6 @@ export interface MileageRuleConditions {
   uniquePerReferredFriendPerSubject?: boolean;
 }
 
-/** ルールの条件から、付与の上限の説明を作る */
 export function ruleLimitText(conditions: MileageRuleConditions | Record<string, unknown>): string {
   const c = conditions as MileageRuleConditions;
   if (c.uniquePerReferredFriendPerSubject) return '紹介された人・対象ごとに1回';
@@ -48,7 +45,6 @@ export function ruleLimitText(conditions: MileageRuleConditions | Record<string,
 
 export type CommitmentTone = 'danger' | 'warning' | 'success' | 'neutral';
 
-/** コミットの段階。行動の件数と保有マイルで決める */
 export function commitmentLevel(actions: number, miles: number): { label: string; tone: CommitmentTone } {
   if (actions >= 30 || miles >= 200) return { label: 'コミット強', tone: 'danger' };
   if (actions >= 10 || miles >= 80) return { label: '高アクション', tone: 'warning' };

@@ -1,4 +1,3 @@
-// GET /api/scenarios/:id/preview?startAt=（配信予定の時刻表。揺らぎなし）
 import { defineHandler } from 'void';
 import { ok } from '../../../../src/server/http';
 import { previewScenario } from '../../../../src/server/scenario-admin';

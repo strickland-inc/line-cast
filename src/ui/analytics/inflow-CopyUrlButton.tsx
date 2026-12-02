@@ -1,4 +1,3 @@
-// 表の行に置く「コピー」。欄を出さずにボタンだけ置き、結果は文字で知らせる。
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '../Button';
 import { VisuallyHidden } from '../VisuallyHidden';
@@ -10,7 +9,6 @@ async function writeClipboard(text: string): Promise<boolean> {
       return true;
     }
   } catch {
-    // 下の方法で試す
   }
   try {
     const area = document.createElement('textarea');
@@ -30,7 +28,6 @@ async function writeClipboard(text: string): Promise<boolean> {
 
 export interface CopyUrlButtonProps {
   url: string;
-  /** ボタンの後ろに読み上げだけで足す補足（「春の LP の URL」） */
   label: string;
 }
 

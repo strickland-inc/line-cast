@@ -18,10 +18,6 @@ export interface EmergencyStopView {
   results: Record<EmergencyCategoryKey, { stopped: number; failed: number; errors: string[] }>;
 }
 
-/**
- * Result of an emergency stop, per category. When anything failed the
- * banner says so (never 「完了」), and the failed rows list their errors.
- */
 export function EmergencyResult({
   result,
   categories,

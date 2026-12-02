@@ -1,5 +1,3 @@
-// /admin/scenarios。シナリオ配信の一覧、作成、有効の切り替え、削除。
-// 閲覧は全員。作成・変更・削除は owner・admin。
 import { defineHandler, defineHead, type InferProps } from 'void';
 import type { Href } from 'void/routes';
 import { listAdminTags } from '../../../src/server/crm/tag-admin';
@@ -41,7 +39,6 @@ const TRIGGERS = ['friend_add', 'tag_added', 'manual'];
 const MODES = ['relative', 'elapsed', 'absolute_time'];
 
 export const actions = {
-  /** 作成して詳細へ。選択中のアカウントの line_account_id を入れる */
   create: defineHandler(async (c) => {
     await requirePageStaff(c, ...MANAGER_ROLES);
     const body = await readActionBody(c);

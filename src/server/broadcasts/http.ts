@@ -1,4 +1,3 @@
-// 送信の route の応答と、queue を裏で進める waitUntil。
 import type { Context } from 'hono';
 import { fail, ok } from '../http';
 import { createJobContext } from '../jobs/context';
@@ -6,10 +5,6 @@ import { processQueuedBroadcasts } from './queue';
 import type { SendContext, SendOutcome } from './service';
 import { env } from 'void/env';
 
-/**
- * 応答を返したあとも Worker に queue を進めさせる。失敗しても次の cron が拾う。
- * 同じ行を cron と取り合っても、batch_offset の claim で一方だけが送る。
- */
 export function queueKicker(c: Context): SendContext {
   return {
     workerUrl: env.WORKER_URL?.trim() || undefined,
@@ -20,7 +15,6 @@ export function queueKicker(c: Context): SendContext {
       try {
         c.executionCtx.waitUntil(task);
       } catch {
-        // waitUntil の無い環境。task はそのまま走り、間に合わなければ cron が拾う
       }
     },
   };

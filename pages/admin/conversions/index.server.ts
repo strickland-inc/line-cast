@@ -1,5 +1,3 @@
-// /admin/conversions。CV ポイントの定義（全アカウント共通）と、選択中のアカウントの CV 件数・売上の集計。
-// 集計は選択中のアカウントで絞り、期間でも絞れる。作成と削除の失敗は画面に出す。
 import { defineHandler, defineHead, type InferProps } from 'void';
 import { z } from 'zod';
 import { readSelectedAccount } from '../../../src/server/admin-shell';
@@ -57,7 +55,6 @@ const createBody = z.object({
 
 const deleteBody = z.object({ id: z.string({ error: 'id is required' }).min(1) });
 
-// CV ポイントの作成と削除は全員ができる
 export const actions = {
   create: defineHandler(
     pageGuard(),

@@ -1,6 +1,5 @@
 import type { BadgeTone } from '../../index';
 
-/** 状態の表示。色だけでなく文字でも伝える（StatusBadge が記号を添える） */
 export const STATUS_LABEL: Record<string, { text: string; tone: BadgeTone }> = {
   requested: { text: '承認待ち', tone: 'warning' },
   confirmed: { text: '確定', tone: 'success' },

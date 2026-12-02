@@ -1,5 +1,3 @@
-// 一斉配信の行（broadcasts）と insight（broadcast_insights）の読み書き。
-// 状態は status・batch_offset（-1 がロック）・batch_lock_at・dedup_progress の4つの組で表す。
 import { broadcastInsights, broadcasts } from '@schema';
 import { and, db, desc, eq, inArray, sql } from 'void/db';
 import { jstNow, toJstString } from '../time';
@@ -9,7 +7,6 @@ export type BroadcastRow = typeof broadcasts.$inferSelect;
 export type BroadcastInsightRow = typeof broadcastInsights.$inferSelect;
 export type BroadcastStatus = BroadcastRow['status'];
 
-/** `batch_lock_at` と比べる時刻の形（`strftime('%Y-%m-%dT%H:%M:%f','now','+9 hours')` と同じ、末尾なし） */
 export function naiveJst(date: Date): string {
   return toJstString(date).slice(0, 23);
 }
@@ -38,7 +35,6 @@ export function parseJsonObject(value: unknown): Record<string, unknown> | null 
   }
 }
 
-/** API の形（line-harness-oss と同じ項目と順。altText は出さない） */
 export function serializeBroadcast(row: BroadcastRow) {
   return {
     id: row.id,
@@ -72,10 +68,6 @@ export async function getBroadcastById(id: string): Promise<BroadcastRow | null>
   return row ?? null;
 }
 
-/**
- * 一覧。アカウントを指定すると、そのアカウントの行と、
- * `account_ids` にそのアカウントを含む重複除外配信を返す。並びは送信・予約・作成の新しい順。
- */
 export async function listBroadcasts(lineAccountId?: string): Promise<BroadcastRow[]> {
   const where = lineAccountId
     ? sql`(${broadcasts.lineAccountId} = ${lineAccountId} OR (${broadcasts.targetType} = 'multi-account-dedup'
@@ -135,25 +127,17 @@ export async function deleteBroadcastRow(id: string): Promise<void> {
   await db.delete(broadcasts).where(eq(broadcasts.id, id));
 }
 
-/** 変更の行数 */
 export function changes(result: unknown): number {
   return (result as { meta?: { changes?: number } } | undefined)?.meta?.changes ?? 0;
 }
 
 export interface StatusUpdate {
-  /** 渡すとその値を書く。`sending`・`sent` で渡さなければ NULL に戻す */
   lastError?: string | null;
   totalCount?: number;
   successCount?: number;
   now?: Date;
 }
 
-/**
- * 状態を変える。
- * - `sent`: sent_at、dedup_progress=NULL、batch_lock_at=NULL を同じ文で書く
- * - `sending`・`sent`: last_error を渡さなければ消す
- * - `draft`: last_error と dedup_progress を残す
- */
 export async function updateBroadcastStatus(id: string, status: BroadcastStatus, update: StatusUpdate = {}): Promise<void> {
   const set: Partial<typeof broadcasts.$inferInsert> = { status };
   if (status === 'sent') {
@@ -176,7 +160,6 @@ export async function setBroadcastLineRequest(id: string, lineRequestId: string 
   await db.update(broadcasts).set({ lineRequestId, aggregationUnit }).where(eq(broadcasts.id, id));
 }
 
-/** ロックを外して位置を保存する */
 export async function saveBatchProgress(id: string, batchOffset: number, additionalSuccess = 0): Promise<void> {
   await db
     .update(broadcasts)
@@ -184,7 +167,6 @@ export async function saveBatchProgress(id: string, batchOffset: number, additio
     .where(eq(broadcasts.id, id));
 }
 
-/** pending の insight 行を1つだけ作る（あれば何もしない） */
 export async function createBroadcastInsight(broadcastId: string): Promise<void> {
   const [existing] = await db
     .select({ id: broadcastInsights.id })
@@ -205,7 +187,6 @@ export async function latestInsight(broadcastId: string): Promise<BroadcastInsig
   return row ?? null;
 }
 
-/** queue の対象。作成順 */
 export async function listQueuedBroadcasts(): Promise<BroadcastRow[]> {
   return db
     .select()
@@ -221,7 +202,6 @@ export async function listQueuedBroadcasts(): Promise<BroadcastRow[]> {
     .orderBy(broadcasts.createdAt);
 }
 
-/** queue の行を取る。batch_offset が期待どおりのときだけ -1 にする */
 export async function claimQueuedBroadcast(id: string, expectedOffset: number, now: Date): Promise<boolean> {
   const result = await db
     .update(broadcasts)
@@ -231,7 +211,6 @@ export async function claimQueuedBroadcast(id: string, expectedOffset: number, n
   return changes(result) > 0;
 }
 
-/** draft か scheduled の行を sending にする。取れたら元の状態を返す */
 export async function claimForSend(id: string): Promise<'draft' | 'scheduled' | null> {
   for (const from of ['draft', 'scheduled'] as const) {
     const result = await db
@@ -244,7 +223,6 @@ export async function claimForSend(id: string): Promise<'draft' | 'scheduled' | 
   return null;
 }
 
-/** queue へ移す（draft・scheduled のときだけ）。取れなければ false */
 export async function claimIntoQueue(
   id: string,
   values: { totalCount?: number; segmentConditions?: string | null },
@@ -260,7 +238,6 @@ export async function claimIntoQueue(
   return changes(result) > 0;
 }
 
-/** 送信元の失敗を書く。終わった行（sent）には書かない */
 export async function recordSenderFailure(id: string, message: string): Promise<void> {
   try {
     await db
@@ -268,17 +245,9 @@ export async function recordSenderFailure(id: string, message: string): Promise<
       .set({ lastError: message })
       .where(and(eq(broadcasts.id, id), inArray(broadcasts.status, ['draft', 'scheduled', 'sending'])));
   } catch {
-    // 記録の失敗で送信元の代わりに落とさない（fail closed）
   }
 }
 
-/**
- * ロックしたまま止まった queue の行を戻す。
- * - 未着手（success_count=0）: 約 30 分（0.021 日）
- * - 重複除外の途中（dedup_progress あり）: 約 3 分（0.0021 日）。送った人を identKey で持つので再開しても二重にならない
- * - 個人宛て差し込み（`{{name}}`）: 約 3 分。messages_log と retry key で二重にならない
- * success_count>0 で再開の手がかりが無い行は戻さない（手で直す）。戻した行数を返す。
- */
 export async function recoverStalledBroadcastRows(now: Date): Promise<number> {
   const current = naiveJst(now);
   const base = `UPDATE broadcasts SET batch_offset = 0, batch_lock_at = NULL

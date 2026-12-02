@@ -1,4 +1,3 @@
-// PUT・DELETE /api/webhooks/outgoing/:id（owner・admin）。DELETE は無い id でも成功
 import { defineHandler } from 'void';
 import { requireRole } from '../../../../src/server/auth';
 import { ok } from '../../../../src/server/http';

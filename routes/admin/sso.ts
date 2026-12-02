@@ -1,6 +1,3 @@
-// GET /admin/sso?token=…。外部の発行元が作った署名つきトークンを、owner の管理画面セッションに換える（公開）。
-// ADMIN_SSO_SECRET が無ければ、登録の無いパスと同じ 404。拒否の理由は利用者に返さず、どれも同じ 403 の画面にする。
-// セッションは env API_KEY でログインしたときと同じ cookie（lh_admin_session と lh_csrf）。
 import { defineHandler } from 'void';
 import { env } from 'void/env';
 import { createSession, adminAuthConfig } from '../../src/server/auth/session';
@@ -66,7 +63,6 @@ export const GET = defineHandler(async (c) => {
   const { jti, exp, sub } = verified.payload;
   const subject = sanitizeForLog(sub);
 
-  // 使い捨てにできないなら、セッションを出さずに閉じる
   let ledger: Awaited<ReturnType<typeof consumeSsoJti>>;
   try {
     ledger = await consumeSsoJti(jti, exp, now);

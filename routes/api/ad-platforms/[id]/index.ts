@@ -1,4 +1,3 @@
-// PUT・DELETE /api/ad-platforms/:id（owner・admin）。PUT の応答も config を伏せる。DELETE は無い id でも成功
 import { defineHandler } from 'void';
 import { deleteAdPlatform, updateAdPlatform } from '../../../../src/server/adplatforms';
 import { requireRole } from '../../../../src/server/auth';

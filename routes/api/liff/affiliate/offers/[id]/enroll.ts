@@ -1,4 +1,3 @@
-// POST /api/liff/affiliate/offers/:id/enroll（LIFF。案件に参加。何度呼んでも同じリンク）
 import { defineHandler } from 'void';
 import { enrollSelfInOffer, readJsonObject, resolveFriendFromLineToken } from '../../../../../../src/server/affiliates';
 

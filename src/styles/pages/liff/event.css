@@ -1,5 +1,3 @@
-/* `?page=event` と `?page=event-me`。共通の面と一覧は liff.css の lc-liff-* を使い、ここには足りない分だけ置く */
-
 .lc-event-hero {
   inline-size: 100%;
   block-size: auto;
@@ -46,7 +44,6 @@
   text-align: start;
 }
 
-/* 薄い面にして、緑の文字（5.51:1）と補足の灰色の文字を 4.5:1 以上に保つ */
 .lc-event-slot:not(:disabled):hover,
 .lc-event-item:hover {
   background-color: var(--lc-color-bg-hover);

@@ -1,13 +1,9 @@
-// アフィリエイター本人への LINE 通知。
-// 友だち追加（applyRefAttribution）と CV の承認で送る。失敗は記録して握りつぶし、呼び出し側を止めない。
-// 送信は sendAndLog を通し messages_log に残す。
 import { getFriendById } from '../friends';
 import { resolveSenderForFriend, sendAndLog } from '../line';
 import { getAffiliateById } from './links';
 
 export const AFFILIATE_NOTIFY_SOURCE = 'affiliate_notify';
 
-/** affiliates.friend_id の友だちへテキストを送る。結び付いた友だちが居なければ何もしない */
 export async function notifyAffiliate(affiliateId: string, text: string): Promise<void> {
   try {
     const affiliate = await getAffiliateById(affiliateId);
@@ -25,7 +21,6 @@ export async function notifyAffiliate(affiliateId: string, text: string): Promis
   }
 }
 
-/** 新しい友だちがこの人のリンクから追加された。offerName が無ければ汎用リンク */
 export async function notifyAffiliateFriendAdd(affiliateId: string, offerName: string | null): Promise<void> {
   const offer = offerName?.trim() ? offerName : '汎用リンク';
   await notifyAffiliate(
@@ -34,7 +29,6 @@ export async function notifyAffiliateFriendAdd(affiliateId: string, offerName: s
   );
 }
 
-/** 帰属した CV が承認された。案件があれば確定報酬の行を入れる */
 export async function notifyAffiliateApproval(affiliateId: string, offerName: string | null, rewardAmount: number): Promise<void> {
   const text = offerName?.trim()
     ? `✅ 成果が承認されました！\n案件: ${offerName}\n確定報酬: ¥${new Intl.NumberFormat('en-US').format(rewardAmount)}\n『アフィリ』と送るとマイページで確認できます`

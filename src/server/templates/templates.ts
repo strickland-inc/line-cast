@@ -1,4 +1,3 @@
-// 汎用テンプレート（templates。シナリオ・自動応答・オートメーションから参照）の管理 API。
 import { autoReplies, automations, scenarioSteps, scenarios, templates } from '@schema';
 import { and, asc, count, db, desc, eq, isNotNull } from 'void/db';
 import { z } from 'zod';
@@ -25,15 +24,11 @@ type TemplateBody = z.infer<typeof templateBody>;
 
 const str = (v: unknown) => (typeof v === 'string' ? v : undefined);
 
-/**
- * messageType の不正値は DB の CHECK に任せず 400 で断る。
- */
 function checkType(value: string): TemplateMessageType {
   if (!(TEMPLATE_MESSAGE_TYPES as readonly string[]).includes(value)) throw new ApiError(400, TYPE_MESSAGE);
   return value as TemplateMessageType;
 }
 
-/** automations の actions（JSON）から、params.template_id を読む。壊れた行は飛ばす */
 function actionTemplateIds(actions: string): string[] {
   try {
     const parsed = JSON.parse(actions) as Array<{ params?: { template_id?: unknown } }>;
@@ -44,7 +39,6 @@ function actionTemplateIds(actions: string): string[] {
   }
 }
 
-/** 一覧と使用数（自動応答 + オートメーションのアクション + シナリオのステップ）。新しい順 */
 export async function listTemplatesWithUsage(category?: string) {
   const rows = await db
     .select()
@@ -60,7 +54,6 @@ export async function listTemplatesWithUsage(category?: string) {
     .where(isNotNull(autoReplies.templateId))
     .groupBy(autoReplies.templateId);
   for (const r of replyCounts) if (r.id) add(r.id, r.n);
-  // D1 の LIKE は「pattern too complex」に当たるので、actions は JS で読む
   for (const r of await db.select({ actions: automations.actions }).from(automations)) {
     for (const id of actionTemplateIds(r.actions)) add(id, 1);
   }
@@ -88,7 +81,6 @@ export async function getTemplate(id: string): Promise<TemplateRow | null> {
   return row ?? null;
 }
 
-/** `GET /api/templates/:id` と削除の判定に使う参照（自動応答とオートメーション） */
 export async function getTemplateUsage(templateId: string) {
   const replies = await db
     .select({ id: autoReplies.id, keyword: autoReplies.keyword, matchType: autoReplies.matchType, lineAccountId: autoReplies.lineAccountId })
@@ -122,7 +114,6 @@ export async function getTemplateDetail(id: string) {
   };
 }
 
-/** `GET /api/templates/:id/usages`（自動応答とシナリオのステップ。中身は上の usedBy と違う） */
 export async function getTemplateUsages(id: string) {
   if (!(await getTemplate(id))) throw new ApiError(404, 'Template not found');
   const replies = await db
@@ -164,7 +155,6 @@ export async function createTemplate(body: TemplateBody) {
   return { id: row!.id, name: row!.name, category: row!.category, messageType: row!.messageType, createdAt: row!.createdAt };
 }
 
-/** 送った項目だけ更新する。更新のあとで存在を見て 404 `Not found` */
 export async function updateTemplate(id: string, body: TemplateBody) {
   const set: Partial<typeof templates.$inferInsert> = {};
   const name = str(body.name);
@@ -187,10 +177,6 @@ export type DeleteTemplateResult =
   | { deleted: true }
   | { deleted: false; error: string; usedBy: Awaited<ReturnType<typeof getTemplateUsage>> };
 
-/**
- * 削除。オートメーションの actions は FK が無く、消すと空の送信になるので、参照があれば断る。
- * 自動応答は FK の ON DELETE SET NULL と、保存してある本文に任せる。存在しなくても成功。
- */
 export async function deleteTemplate(id: string): Promise<DeleteTemplateResult> {
   const usedBy = await getTemplateUsage(id);
   if (usedBy.automations.length > 0) {

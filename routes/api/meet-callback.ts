@@ -1,4 +1,3 @@
-// POST /api/meet-callback（Meet Harness から）。staff 認証の代わりに、ヘッダの共有秘密を時間一定で照合する（公開の入口にしない）
 import { defineHandler } from 'void';
 import { fail, ok } from '../../src/server/http';
 import { handleMeetCallback, MEET_CALLBACK_SECRET_HEADER, verifyMeetCallbackSecret, type MeetCallbackBody } from '../../src/server/meet';

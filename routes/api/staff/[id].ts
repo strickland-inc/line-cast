@@ -1,4 +1,3 @@
-// GET・PATCH・DELETE /api/staff/:id。owner だけ
 import { defineHandler } from 'void';
 import { z } from 'zod';
 import { currentStaff, requireRole } from '../../../src/server/auth/roles';

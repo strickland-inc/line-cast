@@ -1,20 +1,14 @@
-// LINE のリッチメニュー API をそのまま中継する系統。D1 にメニューを持たない。
-// グループの系統（rich_menu_groups）とは別に動くので、こちらで消したり既定にしたりすると、グループの状態とずれる。
 import { friends } from '@schema';
 import { db, eq } from 'void/db';
 import { env } from 'void/env';
 import { ApiError } from '../http';
 import { LineClient, LineApiError, clientForAccount, getLineAccount, resolveDefaultLineAccount, type RichMenuObject } from '../line';
 
-/** 有効なアカウントがちょうど1つならそのトークン、そうでなければ env のトークン */
 async function defaultClient(): Promise<LineClient> {
   const account = await resolveDefaultLineAccount();
   return new LineClient(account?.channelAccessToken || env.LINE_CHANNEL_ACCESS_TOKEN);
 }
 
-/**
- * `?accountId=` のアカウントがあればそのトークン。無いか見つからなければ既定（見つからないときも黙って既定に落ちる）。
- */
 export async function clientForQuery(accountId: string | undefined): Promise<LineClient> {
   if (accountId) {
     const account = await getLineAccount(accountId);
@@ -23,7 +17,6 @@ export async function clientForQuery(accountId: string | undefined): Promise<Lin
   return defaultClient();
 }
 
-/** 友だちのアカウントのトークン。アカウントが無ければ既定 */
 async function clientForFriend(friendId: string): Promise<{ client: LineClient; lineUserId: string }> {
   const [friend] = await db
     .select({ lineUserId: friends.lineUserId, lineAccountId: friends.lineAccountId })
@@ -39,7 +32,6 @@ function errorText(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
 }
 
-/** 処理の失敗を、500 `<label>: <例外の文>` にする。ApiError はそのまま通す */
 export async function asRichMenuFailure<T>(label: string, run: () => Promise<T>): Promise<T> {
   try {
     return await run();
@@ -55,7 +47,6 @@ export async function listLineRichMenus(accountId: string | undefined) {
   return (await client.getRichMenuList()).richmenus ?? [];
 }
 
-/** 本文は LINE の RichMenuObject として、検査せずに渡す（LINE が検査する） */
 export async function createLineRichMenu(accountId: string | undefined, body: unknown) {
   const client = await clientForQuery(accountId);
   return client.createRichMenu(body as RichMenuObject);
@@ -69,10 +60,6 @@ export async function setLineDefaultRichMenu(accountId: string | undefined, rich
   await (await clientForQuery(accountId)).setDefaultRichMenu(richMenuId);
 }
 
-/**
- * メニューに画像を上げる。JSON なら `image` か `imageData`（base64、`data:image/...;base64,` の前置きは外す）と
- * `contentType`（`image/jpeg` のときだけ JPEG）。`image/` を含む Content-Type なら本文がそのまま画像。
- */
 export async function uploadLineRichMenuImage(
   accountId: string | undefined,
   richMenuId: string,
@@ -108,10 +95,6 @@ export async function unlinkFriendRichMenu(friendId: string): Promise<void> {
   await client.unlinkRichMenuFromUser(lineUserId);
 }
 
-/**
- * 友だちに今出ているメニュー。個別のメニューが無ければ全体の既定。名前は LINE の一覧から引く（失敗しても id は返す）。
- * 個別の取得の 404 だけを「個別なし」にする。ほかの失敗（トークン切れなど）は 500 にして、既定を誤って見せない。
- */
 export async function getFriendRichMenu(friendId: string) {
   const { client, lineUserId } = await clientForFriend(friendId);
   let id: string | null = null;
@@ -130,7 +113,6 @@ export async function getFriendRichMenu(friendId: string) {
     try {
       name = (await client.getRichMenuList()).richmenus?.find((m) => m.richMenuId === id)?.name ?? null;
     } catch {
-      // 名前は出せないが id は返す
     }
   }
   return { id, name, isDefault };

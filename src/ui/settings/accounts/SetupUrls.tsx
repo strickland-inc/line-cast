@@ -1,6 +1,5 @@
 import { CopyField } from '../../booking';
 
-/** LINE Developers に登録する URL（Webhook、LINE Login の Callback、LIFF の Endpoint）。base は Worker の URL */
 export function SetupUrls({ base, liffId }: { base: string; liffId?: string | null }) {
   const liffEndpoint = `${base}/?liffId=${encodeURIComponent(liffId || '<LIFF ID>')}`;
   return (

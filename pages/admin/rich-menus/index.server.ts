@@ -1,5 +1,3 @@
-// /admin/rich-menus。管理画面のリッチメニューと LINE 上の現状の一覧、友だちへの表示、削除、取り込み。
-// 閲覧と削除と取り込みは全員。友だちへの表示（apply-to-tag）は owner・admin（API の apply-to-tag と同じ）。
 import { defineHandler, defineHead, type InferProps } from 'void';
 import { createStorage } from 'void/storage';
 import { requirePageStaff } from '../../../src/server/auth/page';
@@ -23,7 +21,6 @@ export const loader = defineHandler(async (c) => {
 });
 
 export const actions = {
-  /** 友だちに表示。all は全フォロワー、tag はタグの友だち、default は全員のデフォルト */
   apply: defineHandler(async (c) => {
     await requirePageStaff(c, ...MANAGER_ROLES);
     const body = await readActionBody(c);
@@ -42,7 +39,6 @@ export const actions = {
     });
   }),
 
-  /** 下書きの削除。登録済みは断る */
   delete: defineHandler(async (c) => {
     await requirePageStaff(c);
     const groupId = requireId(await readActionBody(c), 'groupId');
@@ -51,7 +47,6 @@ export const actions = {
     await runRich(() => removeGroup(groupId, false), '削除できませんでした');
   }),
 
-  /** 管理画面の外のメニューを取り込む */
   importExternal: defineHandler(async (c) => {
     await requirePageStaff(c);
     const accountId = await requireSelectedAccount(c);
@@ -61,7 +56,6 @@ export const actions = {
     setActionResult(c, { kind: 'richMenuImport', id: created.id, name: created.name });
   }),
 
-  /** 管理画面の外のメニューを LINE から消す */
   deleteExternal: defineHandler(async (c) => {
     await requirePageStaff(c);
     const accountId = await requireSelectedAccount(c);

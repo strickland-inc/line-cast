@@ -1,5 +1,3 @@
-// /admin/chats（個別チャット）。左が会話の一覧、中央がメッセージと送信欄、右が友だちの詳細。データと action は index.server.ts。
-// 新着は useChatPolling が数秒ごとに確かめ、変わったら loader を読み直す。
 import '../../../src/styles/pages/crm.css';
 import { Link, useRouter } from '@void/react';
 import type { Href } from 'void/routes';
@@ -31,7 +29,6 @@ const statusTabs: Array<{ value: ChatStatusFilter; label: string }> = [
 ];
 
 function PollingNotice({ state, onResume }: { state: ReturnType<typeof useChatPolling>['state']; onResume: () => void }) {
-  // 動いているあいだは何も出さない。止まったときだけ、理由と再開のボタンを出す
   if (state === 'running') return null;
   const reason =
     state === 'hidden'
@@ -114,7 +111,6 @@ export default function ChatsPage({ account, filters, list, hasMore, thread, ver
     );
   }
 
-  // 絞り込みで一覧に無い会話も、開いているなら一覧の先頭に差し込む
   let rows: ChatRow[] = list ?? [];
   if (thread && 'detail' in thread && !rows.some((r) => r.friendId === thread.detail.friendId)) {
     const d = thread.detail;

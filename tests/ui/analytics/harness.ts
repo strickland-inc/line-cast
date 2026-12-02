@@ -1,7 +1,3 @@
-// 分析と自動化の画面の loader と action を、Hono の文脈で直接呼ぶ道具。
-// 本番では Void のページの仕組みが呼ぶ。ここでは同じ c（cookie の認証、選択中のアカウントの cookie）を作って呼ぶ。
-// - 戻り値が Response ならその status と本文、オブジェクトなら 200 と props
-// - HTTPException は status と message、Void の ValidationError は 422 と欄ごとの誤り
 import { Hono, type Context } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { ValidationError } from 'void/handler';
@@ -12,24 +8,17 @@ type Handler = (c: Context) => unknown;
 
 export interface PageCallOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
-  /** 既定は /admin/test */
   path?: string;
-  /** ログインするスタッフ。'none' はログインしない */
   staff?: StaffRow | 'none';
-  /** cookie lc_account に入れる選択中のアカウント */
   accountId?: string;
   json?: unknown;
 }
 
 export interface PageCallResult<T = any> {
   status: number;
-  /** 2xx（action が何も返さないと Void は 204 にする） */
   ok: boolean;
-  /** loader の props（オブジェクトを返したとき） */
   props: T;
-  /** HTTPException の message、Response の本文 */
   message: string;
-  /** ValidationError と withValidator の 400 の欄ごとの誤り */
   errors: Record<string, string>;
   location: string | null;
 }
@@ -46,7 +35,6 @@ function flattenIssues(body: unknown): Record<string, string> {
   return out;
 }
 
-/** スタッフを1人作る（役割を指定） */
 export function staffWith(role: 'owner' | 'admin' | 'staff'): Promise<StaffRow> {
   return createStaff({ role });
 }

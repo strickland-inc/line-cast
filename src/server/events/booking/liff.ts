@@ -1,6 +1,3 @@
-// イベント予約の LIFF API（/api/liff/events/*）。
-// どのルートも query の liffId でアカウントを決める（無いか合わなければ 400 liff_account_resolution_failed）。
-// 本人確認は `Authorization: Bearer <ID トークン>` を verifyLiffCaller の narrow（env と login_channel_id）で照会する。
 import type { Context } from 'hono';
 import { db, sql } from 'void/db';
 import { friendInAccount, resolveLiffAccount, verifyLiffCaller } from '../../booking/liff-auth';
@@ -21,7 +18,6 @@ async function caller(c: Context): Promise<string | null> {
   return verifyLiffCaller(c.req.header('Authorization'), 'narrow');
 }
 
-/** アカウントと本人を確かめ、そのアカウントの友だちを返す。友だちが無いときは friend: null */
 async function liffContext(c: Context): Promise<{ response: Response } | { accountId: string; friendId: string | null }> {
   const accountId = await liffAccountId(c);
   if (!accountId) return { response: errorJson(c, 'liff_account_resolution_failed', 400) };
@@ -35,7 +31,6 @@ const MY_BOOKING_COLUMNS = sql.raw(`b.id, b.event_id, b.status, b.customer_note,
   e.name AS event_name, e.image_url AS event_image_url, e.venue_name, e.venue_url, e.cancel_deadline_hours_before,
   s.starts_at AS slot_starts_at, s.ends_at AS slot_ends_at`);
 
-/** GET /api/liff/events/me。tab=past か、それ以外は upcoming */
 export async function listMyBookings(c: Context): Promise<Response> {
   const ctx = await liffContext(c);
   if ('response' in ctx) return ctx.response;
@@ -58,7 +53,6 @@ export async function listMyBookings(c: Context): Promise<Response> {
   return c.json({ items });
 }
 
-/** GET /api/liff/events/me/:bookingId。confirmed のときだけ confirmation_message_extra を返す */
 export async function getMyBooking(c: Context): Promise<Response> {
   const ctx = await liffContext(c);
   if ('response' in ctx) return ctx.response;
@@ -73,10 +67,6 @@ export async function getMyBooking(c: Context): Promise<Response> {
   return c.json(row);
 }
 
-/**
- * POST /api/liff/events/me/:bookingId/cancel。締切（開始の N 時間前）までなら友だちが自分で取り消せる。
- * 読んだ状態のときだけ変え、管理画面の操作と重なって負けたら 409（上書きしない）。
- */
 export async function cancelMyBooking(c: Context): Promise<Response> {
   const ctx = await liffContext(c);
   if ('response' in ctx) return ctx.response;
@@ -106,10 +96,6 @@ async function publishedEvent(eventId: string, accountId: string): Promise<Row |
   );
 }
 
-/**
- * GET /api/liff/events/:id。トークンがあれば、同じ人（identity_key）の有効な予約を my_existing_booking に添える。
- * 行全体（SELECT *）を返す（line-harness-oss と同じ。LIFF が列を選んで読む）。
- */
 export async function getPublicEvent(c: Context): Promise<Response> {
   const accountId = await liffAccountId(c);
   if (!accountId) return errorJson(c, 'liff_account_resolution_failed', 400);
@@ -138,7 +124,6 @@ export async function getPublicEvent(c: Context): Promise<Response> {
   return c.json({ ...event, my_existing_booking: existing });
 }
 
-/** GET /api/liff/events/:id/slots。有効で、まだ始まっていない枠と残りの数 */
 export async function listPublicSlots(c: Context): Promise<Response> {
   const accountId = await liffAccountId(c);
   if (!accountId) return errorJson(c, 'liff_account_resolution_failed', 400);
@@ -170,14 +155,6 @@ interface BookingEvent {
   max_bookings_per_friend: number | null;
 }
 
-/**
- * POST /api/liff/events/:id/bookings。
- * 1. Idempotency-Key を予約行で確保する（同じ key の同時の要求は 429、終わった要求は保存済みの応答）
- * 2. 公開・枠・開始前を確かめ、定員の事前検査
- * 3. INSERT してから数え直し、定員を超えていたら `requested_at, id` の順で負けた側（自分）を消す。1人あたりの上限も同じ
- *    （上限が null でも、数え直しは 1 件として扱う）
- * 4. マイル booking_created、confirmed ならリマインダ、受付の通知（失敗しても予約は残す）
- */
 export async function createBooking(c: Context): Promise<Response> {
   const accountId = await liffAccountId(c);
   if (!accountId) return errorJson(c, 'liff_account_resolution_failed', 400);
@@ -260,7 +237,6 @@ async function bookingFlow(
     INSERT INTO event_bookings (id, line_account_id, event_id, slot_id, friend_id, status, customer_note, requested_at, identity_key)
     VALUES (${id}, ${accountId}, ${event.id}, ${slot.id}, ${friend.id}, ${status}, ${(body.customer_note as string | null | undefined) ?? null}, ${now}, ${identityKey})`);
 
-  // 数え直し。定員の中に入れなかったら自分の行を消す
   if (slot.capacity != null && (await activeInSlot()) > slot.capacity) {
     const winners = await db.all<{ id: string }>(sql`
       SELECT id FROM event_bookings WHERE slot_id = ${slot.id} AND status IN ('requested','confirmed')

@@ -167,7 +167,6 @@ describe('GET /t/:linkId', () => {
     const clicks = await clicksOf(link.id);
     expect(clicks.map((c) => c.friendId).sort()).toEqual([null, null, friend.id].sort());
     expect(await testDb().select().from(friendTags).where(eq(friendTags.friendId, friend.id))).toHaveLength(1);
-    // lu は LINE に照会しない。照会したのは lt の 2 回だけ
     expect(lineApi.calls('POST', '/oauth2/v2.1/verify').map((r) => r.form().get('id_token'))).toEqual(['good-token', 'forged-token']);
   });
 
@@ -192,7 +191,6 @@ describe('GET /t/:linkId', () => {
     const res = await call('GET', `/t/${link.shortCode}`, { headers: { 'user-agent': ua } });
     expect(res.status).toBe(302);
     expect(res.headers.get('location')).toBe(`https://liff.line.me/1234-abcd?redirect=${encodeURIComponent(`https://worker.test/t/${link.shortCode}`)}`);
-    // LIFF から lt（古い LIFF は lu）を付けて戻ったら転送する（ループしない。lt が通らなくても戻さない）
     for (const query of ['?lt=any', '?lu=Uxxx']) {
       const back = await call('GET', `/t/${link.shortCode}${query}`, { headers: { 'user-agent': ua } });
       expect(back.headers.get('location')).toBe('https://example.com/lp');

@@ -1,4 +1,3 @@
-// 一斉配信の insight（開封とクリック）。LINE から取り直す route と、1日1回の cron。
 import { broadcastInsights, broadcasts, friends, lineAccounts, messagesLog } from '@schema';
 import { and, db, eq, inArray, sql } from 'void/db';
 import { ApiError } from '../http';
@@ -23,7 +22,6 @@ function rates(n: InsightNumbers) {
   };
 }
 
-/** 送信日（JST）を yyyyMMdd に */
 export function sentDateOf(sentAt: string): string {
   return sentAt.slice(0, 10).replace(/-/g, '');
 }
@@ -58,13 +56,6 @@ export type InsightFetch =
   | { kind: 'all-failed' }
   | { kind: 'no-tracking' };
 
-/**
- * LINE から数を取る。
- * - line_request_id（全員配信）: message event insight
- * - 重複除外: アカウントごとに unit insight を取って足す（無効なアカウントも、トークンがあれば取る）。delivered は success_count で代用
- * - それ以外の unit（tag）: unit insight
- * 失敗は投げる（重複除外は全アカウントが失敗したときだけ all-failed）。
- */
 export async function fetchInsightFromLine(
   target: InsightTarget,
   clients?: ReadonlyMap<string, LineClient>,
@@ -138,7 +129,6 @@ async function saveReady(insightId: string, fetched: { numbers: InsightNumbers; 
     .where(eq(broadcastInsights.id, insightId));
 }
 
-/** `GET /api/broadcasts/:id/insight` の data。無ければ null */
 export async function getStoredInsight(broadcastId: string) {
   const insight = await latestInsight(broadcastId);
   if (!insight) return null;
@@ -155,7 +145,6 @@ export async function getStoredInsight(broadcastId: string) {
   };
 }
 
-/** `POST /api/broadcasts/:id/fetch-insight`。最新の insight 行を更新し、無ければ作る */
 export async function refetchInsight(broadcastId: string) {
   const broadcast = await getBroadcastById(broadcastId);
   if (!broadcast) throw new ApiError(404, 'Broadcast not found');
@@ -185,7 +174,6 @@ export async function refetchInsight(broadcastId: string) {
   return { ...ok.numbers, ...rates(ok.numbers) };
 }
 
-/** `GET /api/broadcasts/:id/per-account-stats`。insight は sent で unit があるときだけ、アカウントごとに並べて取る */
 export async function perAccountStats(broadcastId: string) {
   const broadcast = await getBroadcastById(broadcastId);
   if (!broadcast) throw new ApiError(404, 'Broadcast not found');
@@ -233,24 +221,19 @@ export async function perAccountStats(broadcastId: string) {
   }));
 }
 
-// ─── cron ────────────────────────────────────────────────────────────────────
-
 const INSIGHT_INTERVAL_MS = 24 * 60 * 60_000;
 const INSIGHT_DELAY_MS = 3 * 24 * 60 * 60_000;
 let lastInsightRun = 0;
 
-/** テスト用。24 時間の間引きを戻す */
 export function resetInsightThrottle(): void {
   lastInsightRun = 0;
 }
 
-/** `+09:00` も `Z` も無い古い値は JST として読む */
 function parseJstTime(value: string): number {
   const hasZone = /(Z|[+-]\d{2}:?\d{2})$/.test(value);
   return new Date(hasZone ? value : `${value.replace(' ', 'T')}+09:00`).getTime();
 }
 
-/** 3 回目の失敗で failed、それまでは pending のまま回数を足す */
 async function markInsightFailed(insightId: string, retryCount: number): Promise<void> {
   await db
     .update(broadcastInsights)
@@ -258,10 +241,6 @@ async function markInsightFailed(insightId: string, retryCount: number): Promise
     .where(eq(broadcastInsights.id, insightId));
 }
 
-/**
- * 送ってから 3 日たった pending の insight を取る。isolate のメモリで 24 時間に1回に間引く（
- * 新しい isolate では毎回走るが、取れた行は ready になるので LINE を何度も呼ばない）。
- */
 export async function processInsightFetch(ctx: JobContext): Promise<void> {
   const nowMs = ctx.now.getTime();
   if (nowMs - lastInsightRun < INSIGHT_INTERVAL_MS) return;

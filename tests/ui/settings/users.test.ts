@@ -1,4 +1,3 @@
-// /admin/users の loader と action（owner と admin だけ。読み取り専用）。
 import { beforeEach, describe, expect, it } from 'vite-plus/test';
 import * as page from '../../../pages/admin/users/index.server';
 import { resetDuplicatesCache, resetUsersGroupedCache } from '../../../src/server/users';
@@ -21,7 +20,6 @@ describe('/admin/users', () => {
   it('同じ人を1行にまとめ、集計と絞り込みとページを返す', async () => {
     const a = await createLineAccount({ name: 'A 店' });
     const b = await createLineAccount({ name: 'B 店' });
-    // 同じ user_id の2行は1人にまとまる
     await createFriend({ lineAccountId: a.id, displayName: '重複 太郎', userId: 'u-1' });
     await createFriend({ lineAccountId: b.id, displayName: '重複 太郎', userId: 'u-1' });
     await createFriend({ lineAccountId: a.id, displayName: '単独 花子' });
@@ -55,7 +53,6 @@ describe('/admin/users', () => {
     const owner = await createStaff({ role: 'owner' });
     expect((await loadProps(page, '/admin/users', { apiKey: owner.apiKey })).total).toBe(1);
     await createFriend({ lineAccountId: a.id });
-    // 5分の控えがあるので、まだ1件
     expect((await loadProps(page, '/admin/users', { apiKey: owner.apiKey })).total).toBe(1);
     expect((await callPage(page, 'POST', '/admin/users?recalculate', { apiKey: owner.apiKey })).status).toBeLessThan(300);
     expect((await loadProps(page, '/admin/users', { apiKey: owner.apiKey })).total).toBe(2);

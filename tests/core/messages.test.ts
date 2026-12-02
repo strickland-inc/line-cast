@@ -46,7 +46,6 @@ describe('expandVariables', () => {
   it('{{#if_metadata.KEY}} は値があるときだけ残し、flex では壊れたカンマを直す', () => {
     const flex = '[1,{{#if_metadata.none}}{"x":1}{{/if_metadata.none}},2]';
     expect(expandVariables(flex, friend, { messageType: 'flex' })).toBe('[1,2]');
-    // text では本文のカンマを書き換えない
     expect(expandVariables('a,,b{{#if_metadata.plan}}!{{/if_metadata.plan}}', friend, { messageType: 'text' })).toBe('a,,b!');
   });
 
@@ -131,7 +130,6 @@ describe('揺らぎ', () => {
   it('バッチの間の待ちと、シナリオの時刻の揺らぎ', () => {
     expect(calculateStaggerDelay(50, 1, () => 0)).toBe(100);
     expect(calculateStaggerDelay(50, 1, () => 0.999)).toBe(499);
-    // 2500 人 = 5 バッチ → 20000/4 = 5000ms、揺らぎは最大 500ms
     expect(calculateStaggerDelay(2500, 1, () => 0)).toBe(5000);
     const base = new Date('2026-01-01T00:00:00Z');
     expect(jitterDeliveryTime(base, () => 0).getTime() - base.getTime()).toBe(-5 * 60_000);
@@ -228,12 +226,10 @@ describe('計測リンク', () => {
     expect(await verifyTrackedLinkFriend('Abc1234', 'friend-1', sig)).toBe(true);
     expect(await verifyTrackedLinkFriend('Abc1234', 'friend-2', sig)).toBe(false);
     expect(await verifyTrackedLinkFriend('Abc1234', 'friend-1', null)).toBe(false);
-    // リンクの code を署名に含めるので、転送された本文の f＋fs を別のリンクに使い回せない
     expect(await verifyTrackedLinkFriend('Xyz9876', 'friend-1', sig)).toBe(false);
   });
 
   it('fs は決まった作り方の値になり、版を替える前に配った URL が通る', async () => {
-    // 作り方: HMAC-SHA256(API_KEY, "line-cast:tracked-link-friend:v1\n<code>\n<friendId>") の先頭 16 バイトを base64url
     const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(FAKE_ENV_KEY), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
     const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode('line-cast:tracked-link-friend:v1\nAbc1234\nfriend-1'))).slice(0, 16);
     const legacy = btoa(String.fromCharCode(...mac)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');

@@ -1,4 +1,3 @@
-// POST /api/affiliates/click（公開。LIFF が ref のたびに呼ぶ。守りはレート制限だけ）
 import { defineHandler } from 'void';
 import { affiliateClickBody, recordAffiliateClick } from '../../../src/server/affiliates';
 import { ok } from '../../../src/server/http';

@@ -5,11 +5,6 @@ import { Dialog } from '../../Dialog';
 import { Fieldset, Textarea, TextField } from '../../form';
 import { ActionForm, renderFormError } from '../../booking';
 
-/**
- * アカウントの編集。Channel ID は変えられない。トークンと Secret は空欄なら変えない（owner だけに出す）。
- * LINE Login・LIFF・リンクプレビューは空にすると消す。Login の Channel ID を消すと Secret も一緒に消える。
- * 何も変えていなければ、送らずに閉じる。
- */
 export function EditAccountDialog({
   account,
   canChangeCredentials,

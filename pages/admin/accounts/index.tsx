@@ -1,4 +1,3 @@
-// /admin/accounts。登録した全アカウントの管理（選択中のアカウントでは絞らない）。owner・admin だけが開ける。
 import '../../../src/styles/pages/settings.css';
 import { useShared } from '@void/react';
 import { useState } from 'react';

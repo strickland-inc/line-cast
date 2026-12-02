@@ -1,5 +1,3 @@
-// メインの画面: /admin の転送、友だち管理と詳細、タグ管理、個別チャット。
-// loader と action（認証、役割、選択中のアカウントでの絞り込み、入力の誤り）と、画面の主要な表示。
 import { chats, friendTags, messagesLog, tags } from '@schema';
 import { describe, expect, it } from 'vite-plus/test';
 import { and, eq } from 'void/db';
@@ -27,8 +25,6 @@ async function twoAccounts() {
   const b = await createLineAccount({ name: '見本の支店', displayOrder: 1 });
   return { a, b };
 }
-
-// ─── 書式 ────────────────────────────────────────────────────────────
 
 describe('書式と URL', () => {
   it('経過時間、抜粋、リッチメニュー切替', () => {
@@ -60,8 +56,6 @@ describe('書式と URL', () => {
   });
 });
 
-// ─── /admin ──────────────────────────────────────────────────────────
-
 describe('/admin', () => {
   it('友だち管理へ転送する', async () => {
     const res = await callPage(indexServer.loader, { path: '/admin' });
@@ -69,8 +63,6 @@ describe('/admin', () => {
     expect(res.location).toBe('/admin/friends');
   });
 });
-
-// ─── 友だち ──────────────────────────────────────────────────────────
 
 describe('/admin/friends', () => {
   it('選択中のアカウントの友だちだけを、検索・タグ・未対応で絞り、20件ずつ出す', async () => {
@@ -168,8 +160,6 @@ describe('/admin/friends', () => {
   });
 });
 
-// ─── タグ ────────────────────────────────────────────────────────────
-
 describe('/admin/tags', () => {
   it('一覧は全アカウント共通で友だち数つき。staff にはマイル設定と削除を出さない', async () => {
     const tag = await makeTag({ name: '見込み客' });
@@ -232,8 +222,6 @@ describe('/admin/tags', () => {
     expect(await testDb().select().from(tags).where(eq(tags.id, tag.id))).toHaveLength(0);
   });
 });
-
-// ─── 個別チャット ──────────────────────────────────────────────────────
 
 describe('/admin/chats', () => {
   async function seedChats() {

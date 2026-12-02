@@ -1,5 +1,3 @@
-// アカウントをまたいで同一人物をまとめた一覧。
-// 全件の集計を isolate のメモリに 5 分持つ（`refresh=1` で取り直す）。
 import { db } from 'void/db';
 import { rawSql } from '../mileage/raw';
 import { identityKeySql, identityKindSql } from './identity';
@@ -56,12 +54,10 @@ interface IdentRow {
 
 let cached: { rows: UnifiedUserRow[]; at: number } | null = null;
 
-/** テストの間でメモリの集計を持ち越さないため */
 export function resetUsersGroupedCache(): void {
   cached = null;
 }
 
-/** フォーム回答のキー名から、メールと電話らしい値を拾う（英語と日本語の名前） */
 function collectContacts(data: Record<string, unknown>, emails: Set<string>, phones: Set<string>): void {
   for (const [key, value] of Object.entries(data)) {
     if (typeof value !== 'string' || !value) continue;
@@ -92,7 +88,6 @@ async function computeAllRows(): Promise<UnifiedUserRow[]> {
         JOIN line_accounts la ON la.id = f.line_account_id
        WHERE f.is_following = 1 AND la.is_active = 1`),
   );
-  // 新しい回答を先に読む（同じ友だちの x_username は最新を採る）
   const submissions = await db.all<{ friend_id: string; data: string }>(
     rawSql(`
       SELECT fs.friend_id, fs.data
@@ -120,7 +115,6 @@ async function computeAllRows(): Promise<UnifiedUserRow[]> {
   for (const [identityKey, members] of groups) {
     members.sort((a, b) => b.updated_at.localeCompare(a.updated_at));
     const head = members[0]!;
-    // 同じアカウントに行が複数（ブロックして再フォローなど）なら、更新の新しい行だけを残す
     const seen = new Set<string>();
     const accounts: AccountMembership[] = [];
     for (const m of members) {
@@ -145,7 +139,6 @@ async function computeAllRows(): Promise<UnifiedUserRow[]> {
       for (const raw of submissionsByFriend.get(m.friend_id) ?? []) {
         const data = parseObject(raw);
         if (!data) continue;
-        // metadata に保存しないフォームでも x_username を拾う
         if (!xUsername && typeof data.x_username === 'string' && data.x_username) xUsername = data.x_username.replace(/^@/, '');
         collectContacts(data, emails, phones);
       }
@@ -165,7 +158,6 @@ async function computeAllRows(): Promise<UnifiedUserRow[]> {
     });
   }
 
-  // アカウントの多い人を先に、同数なら最近の人を先に
   rows.sort((a, b) => b.accounts.length - a.accounts.length || b.lastActivityAt.localeCompare(a.lastActivityAt));
   return rows;
 }
@@ -176,7 +168,6 @@ function applyFilters(rows: UnifiedUserRow[], opts: UsersGroupedOptions): Unifie
   if (opts.account) filtered = filtered.filter((r) => r.accounts.some((a) => a.accountId === opts.account));
   if (opts.q) {
     const q = opts.q.toLowerCase();
-    // 画面は x_username を `@yamada` で出すので、`@` を付けた検索も当てる
     const qNoAt = q.replace(/^@/, '');
     filtered = filtered.filter(
       (r) =>
@@ -201,11 +192,9 @@ export async function computeUsersGrouped(opts: UsersGroupedOptions = {}) {
     allRows = cached.rows;
   } else {
     allRows = await computeAllRows();
-    // 空の結果は持たない（設定の誤りを 5 分隠さないため）
     cached = allRows.length > 0 ? { rows: allRows, at: Date.now() } : null;
   }
   const filtered = applyFilters(allRows, opts);
-  // 数でない page・pageSize は NaN のまま通さず、既定値に寄せる
   const page = Math.max(1, Math.trunc(finiteOr(opts.page, 1)));
   const pageSize = Math.min(MAX_PAGE_SIZE, Math.max(1, Math.trunc(finiteOr(opts.pageSize, DEFAULT_PAGE_SIZE))));
   const start = (page - 1) * pageSize;

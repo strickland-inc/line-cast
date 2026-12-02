@@ -1,5 +1,3 @@
-// /admin/staff のサーバー側。管理画面にログインするスタッフと API キーの管理。owner だけ。
-// 処理は src/server/staff/members.ts（/api/staff と同じ関数）。全アカウント共通の画面。
 import { defineHandler, defineHead, type InferProps } from 'void';
 import { z } from 'zod';
 import { requirePageStaff } from '../../../src/server/auth/page';
@@ -20,7 +18,6 @@ export const head = defineHead(() => ({ title: 'スタッフ管理' }));
 
 export type Props = InferProps<typeof loader>;
 
-/** 一覧に出すキーは先頭4字と末尾4字だけ。平文は返さない */
 function maskForList(key: string): string {
   return key.length > 8 ? `${key.slice(0, 4)}••••••••${key.slice(-4)}` : '••••••••';
 }
@@ -38,7 +35,6 @@ const MESSAGES: Record<string, string> = {
   [STAFF_NOT_FOUND]: 'スタッフが見つかりません。画面を読み直してください',
 };
 
-/** 画面から作れる役割。owner は作らない */
 const role = z.enum(['admin', 'staff'], { error: 'ロールを選んでください' });
 const id = z.string().min(1, { error: 'スタッフを指定してください' });
 const flag = z
@@ -52,7 +48,6 @@ const email = z
   .optional();
 const name = z.string().trim().min(1, { error: '名前を入力してください' }).max(100, { error: '名前は100字以内で入力してください' });
 
-/** owner の行は画面から変えない（操作ボタンを出さない）。サーバーでも断る */
 async function requireEditableTarget(targetId: string) {
   const target = await getStaffMember(targetId);
   if (!target) failAction(404, MESSAGES[STAFF_NOT_FOUND]!);
@@ -68,7 +63,6 @@ export const actions = {
       MESSAGES,
       'スタッフを追加できませんでした',
     );
-    // 発行したキーはこの応答で一度だけ画面に返す
     setSettingsResult(c, { kind: 'apiKey', staffName: row.name, apiKey: row.apiKey });
   }),
 

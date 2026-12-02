@@ -1,6 +1,3 @@
-// テストの環境変数。setup.ts が `void/env` の `env` をこれに差し替え、テストごとに既定値へ戻す。
-// 値は全部テスト用の作り物。本番のトークンを入れない。
-/** env の API_KEY に入れる作り物の値。テストからはこの名前で参照する */
 export const FAKE_ENV_KEY = 'test-env-api-key';
 
 export const TEST_ENV_DEFAULTS: Readonly<Record<string, string | undefined>> = Object.freeze({
@@ -19,7 +16,6 @@ export const TEST_ENV_DEFAULTS: Readonly<Record<string, string | undefined>> = O
 
 export const testEnv: Record<string, string | undefined> = { ...TEST_ENV_DEFAULTS };
 
-/** テストの中で env を変える。次のテストの前に既定値へ戻る */
 export function setEnv(values: Record<string, string | undefined>): void {
   Object.assign(testEnv, values);
 }

@@ -1,5 +1,3 @@
-// /admin/affiliates。アフィリエイター・案件・成果承認。
-// タブは URL の ?tab=（既定はアフィリエイター）。切り替えると loader がそのタブに要るものだけ読む。
 import '../../../src/styles/pages/analytics.css';
 import { Link } from '@void/react';
 import type { Href } from 'void/routes';

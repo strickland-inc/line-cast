@@ -1,4 +1,3 @@
-// /admin/health。LINE アカウントごとの BAN リスクとエラーの記録を見て、危険なアカウントの友だちを移す。
 import '../../../src/styles/pages/settings.css';
 import { useState } from 'react';
 import {

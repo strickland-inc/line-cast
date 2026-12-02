@@ -1,5 +1,3 @@
-// 「友だちに表示」。LINE に登録したメニューを、全員、タグの友だち、全員のデフォルトのどれかに割り当てる。
-// 結果（人数と回数）は、ダイアログの中に出す。「全員のデフォルト」は同じダイアログの 2 段目で確かめる。
 import { useEffect, useState } from 'react';
 import { Button } from '../../Button';
 import { Dialog } from '../../Dialog';

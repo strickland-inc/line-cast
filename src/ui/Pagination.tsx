@@ -4,20 +4,15 @@ import { Icon } from './Icon';
 import { VisuallyHidden } from './VisuallyHidden';
 
 export interface PaginationProps {
-  /** Current page, starting at 1. */
   page: number;
   totalPages: number;
-  /** URL of a page. Keep filters in the query so the loader can read them. */
   hrefFor: (page: number) => Href;
-  /** Name of the navigation landmark. */
   label?: string;
-  /** e.g. 「1〜20件 / 全134件」, shown beside the links. */
   summary?: string;
 }
 
 type Item = { type: 'page'; page: number } | { type: 'gap'; key: string };
 
-/** Pages to show: first, last, and two on each side of the current page. */
 export function pageItems(page: number, totalPages: number): Item[] {
   const items: Item[] = [];
   const pages = new Set<number>([1, totalPages]);

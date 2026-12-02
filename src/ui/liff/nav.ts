@@ -1,7 +1,3 @@
-// 別の URL へ移る（LINE のトーク、友だち追加のあとの redirect、計測リンク）。
-// テストで差し替えられるよう、location への代入はここだけで行う。
-// 開発の偽物（mock/）で描いているときは移らずに記録だけする（撮っている途中で LINE へ飛ばないように）。
-
 declare global {
   interface Window {
     __LIFF_MOCK__?: boolean;

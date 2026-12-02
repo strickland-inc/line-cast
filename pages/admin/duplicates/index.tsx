@@ -1,4 +1,3 @@
-// /admin/duplicates。アカウント間の友だちの重複と配信コストの浪費。
 import '../../../src/styles/pages/analytics.css';
 import { useEffect, useState } from 'react';
 import {
@@ -19,7 +18,6 @@ import type { Props } from './index.server';
 type Stats = NonNullable<Props['stats']>;
 type AccountRow = Stats['perAccount'][number];
 
-/** 「N分前に計算」を1分ごとに進める（API は呼び直さない） */
 function useMinuteClock(initial: number): number {
   const [now, setNow] = useState(initial);
   useEffect(() => {

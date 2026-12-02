@@ -1,4 +1,3 @@
-// GET /api/reminders/:id（ステップつき）、PUT（name・description・isActive。owner・admin）、DELETE（owner・admin。無くても 200）
 import { defineHandler } from 'void';
 import { requireRole } from '../../../../src/server/auth';
 import { fail, ok } from '../../../../src/server/http';

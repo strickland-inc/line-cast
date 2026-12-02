@@ -1,8 +1,3 @@
-// HLS の動画。R2 のバインディング IMAGES の `webinars/<slug>/<revision>/…` に置く。
-// - アップロード（PUT /api/webinars/:id/assets/:revision/*）: 1 要求で 1 ファイル、.m3u8 と .ts だけ、20 MiB まで。
-//   公開中のリビジョンには書かない（再生中の人のファイルを上書きしない）
-// - 公開（POST /api/webinars/:id/video）: master → variant → セグメントが全部そろっているかを確かめてから video_prefix を切り替える
-// - 配信（GET /webinar-assets/:token/:slug/*）: URL のトークン（token.ts）を確かめて R2 から返す。Range には対応しない
 import { ApiError } from '../http';
 import { getWebinarById, getWebinarBySlug, updateWebinarRow } from './repo';
 import { verifyWebinarToken } from './token';
@@ -19,7 +14,6 @@ const CONTENT_TYPES: Record<string, string> = {
 const REPLACED_WARNING =
   '現在視聴中の人がいる場合、この切替で新しい動画に切り替わります。再生が途中で乱れたり止まったりすることがあるため、再読み込みが必要になる場合があります。';
 
-/** `%` の壊れた並びでも投げずに元の文字列を返す */
 export function safeDecode(value: string): string {
   try {
     return decodeURIComponent(value);
@@ -31,14 +25,12 @@ export function safeDecode(value: string): string {
 export interface UploadInput {
   webinarId: string;
   revision: string;
-  /** `/assets/<revision>/` より後のパス（デコード前） */
   rawRest: string;
   contentLength: string | undefined;
   readBody: () => Promise<ArrayBuffer>;
 }
 
 export async function uploadWebinarAsset(bucket: R2Bucket, input: UploadInput): Promise<{ key: string }> {
-  // 数字だけ。`/` や `..` を含むとほかのウェビナーの場所へ書けてしまう
   if (!/^\d+$/.test(input.revision)) throw new ApiError(400, 'revision must be digits');
   const webinar = await getWebinarById(input.webinarId);
   if (!webinar) throw new ApiError(404, 'webinar not found');
@@ -47,10 +39,8 @@ export async function uploadWebinarAsset(bucket: R2Bucket, input: UploadInput): 
     throw new ApiError(409, 'このリビジョンは現在公開中です。新しいリビジョンでアップロードし直してください。');
   }
   const rest = safeDecode(input.rawRest);
-  // 2重にエンコードした `..`（%252e）は1回のデコードでは `%2e` で残るので、`%` が残るものも拒む
   if (!rest || rest.includes('..') || rest.startsWith('/') || rest.includes('%')) throw new ApiError(400, 'bad path');
   if (!UPLOADABLE_EXTENSIONS.some((ext) => rest.endsWith(ext))) throw new ApiError(400, 'only .m3u8 and .ts may be uploaded');
-  // 本文を読む前に宣言の大きさで断る
   if (Number(input.contentLength ?? '0') > MAX_ASSET_BYTES) throw new ApiError(413, 'file too large');
   const body = await input.readBody();
   if (body.byteLength > MAX_ASSET_BYTES) throw new ApiError(413, 'file too large');
@@ -61,7 +51,6 @@ export async function uploadWebinarAsset(bucket: R2Bucket, input: UploadInput): 
   return { key };
 }
 
-/** プレイリストの URI（コメントと空行を除いた行。query は R2 のキーに含めない） */
 function playlistUris(text: string): string[] {
   return text
     .split('\n')
@@ -81,7 +70,6 @@ async function listKeys(bucket: R2Bucket, prefix: string): Promise<Set<string>> 
   }
 }
 
-/** アップロード済みのリビジョンを公開に切り替える。status は変えない */
 export async function promoteWebinarVideo(
   bucket: R2Bucket,
   webinarId: string,
@@ -110,7 +98,6 @@ export async function promoteWebinarVideo(
     const variant = await bucket.get(variantKey);
     if (!variant) throw new ApiError(400, `variant playlist missing: ${variantKey} — upload is incomplete`);
     const segments = playlistUris(await variant.text());
-    // セグメントの URI は variant のディレクトリからの相対
     const variantDir = variantKey.slice(0, variantKey.lastIndexOf('/'));
     if (segments.length === 0) throw new ApiError(400, `${variantKey} references no segments — upload is incomplete`);
     const missing = segments.map((uri) => `${variantDir}/${uri}`).filter((key) => !keys.has(key));
@@ -123,10 +110,6 @@ export async function promoteWebinarVideo(
   return { videoPrefix, ...(isReplacement ? { warning: REPLACED_WARNING } : {}) };
 }
 
-/**
- * HLS を返す。トークンは slug と期限だけに署名しているので、ウェビナーの status は見ない。
- * `?at=<秒>` 付きの m3u8 には `#EXT-X-START` を差し込み、master なら variant の URI にも `?at=` を伝える。
- */
 export async function serveWebinarAsset(
   bucket: R2Bucket,
   input: { token: string; slug: string; rawRest: string; at: string | undefined; secret: string; now: number },
@@ -152,7 +135,6 @@ export async function serveWebinarAsset(
       out.push(isMaster && line.trim() !== '' && !line.startsWith('#') ? `${line.trim()}${line.includes('?') ? '&' : '?'}at=${at}` : line);
       if (line.startsWith('#EXTM3U')) out.push(`#EXT-X-START:TIME-OFFSET=${at},PRECISE=YES`);
     }
-    // 開始位置は見た時刻で変わるのでキャッシュさせない
     headers.set('Cache-Control', 'private, no-store');
     return new Response(out.join('\n'), { headers });
   }

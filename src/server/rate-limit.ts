@@ -1,13 +1,9 @@
-// レート制限。
-// isolate のメモリ上のスライディングウィンドウなので、コールドスタートで数え直しになる。
-// 長期の上限ではなく、短い時間の集中を止めるためのもの。
 import type { Context, MiddlewareHandler } from 'hono';
 import { SESSION_COOKIE, parseCookieHeader } from './auth/cookies';
 
 const WINDOW_MS = 60_000;
 export const AUTHENTICATED_MAX = 1000;
 export const UNAUTHENTICATED_MAX = 100;
-/** トークンつきの要求の IP ごとの天井。偽のトークンを替えながら枠を増やすのを止める */
 export const IP_CEILING_MAX = 3000;
 
 const PRUNE_INTERVAL_MS = 60_000;
@@ -45,21 +41,18 @@ export function resetRateLimits(): void {
   lastPrune = Date.now();
 }
 
-/** 未認証の入口（IP ごとに 100 回/分） */
 const UNAUTHENTICATED_PATHS: Array<string | RegExp> = ['/webhook', /^\/api\/forms\/[^/]+\/submit$/];
 
 function isUnauthenticatedPath(path: string): boolean {
   return UNAUTHENTICATED_PATHS.some((p) => (typeof p === 'string' ? path === p : p.test(path)));
 }
 
-/** 制限の対象外。Void の内部の `/__void` を含む */
 function isExempt(path: string): boolean {
   return (
     path === '/docs' ||
     path === '/openapi.json' ||
     path.startsWith('/r/') ||
     path.startsWith('/__void') ||
-    // Vite の開発用のモジュールと、ビルド済みの静的ファイル。数えると開発中の画面が壊れる
     path.startsWith('/@') ||
     path.startsWith('/node_modules/') ||
     path.startsWith('/src/') ||
@@ -98,7 +91,6 @@ export const rateLimit: MiddlewareHandler = async (c, next) => {
   let max: number;
   const token = isUnauthenticatedPath(path) ? null : requestToken(c);
   if (token) {
-    // トークンは先頭 16 文字だけを鍵にする（秘密の全体を持たない）
     key = `key:${token.slice(0, 16)}`;
     max = AUTHENTICATED_MAX;
     const ceiling = check(`ip-ceiling:${clientIp(c)}`, IP_CEILING_MAX);

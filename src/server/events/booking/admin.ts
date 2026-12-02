@@ -1,6 +1,3 @@
-// イベント予約の管理 API（/api/events/admin/*）。
-// どのルートも query の account_id が要り、そのスタッフの扱えるアカウントかを先に確かめる。
-// 応答は封筒なしの JSON（line-harness-oss と同じ。MCP クライアントが読む）（行そのもの、`{ items }`、`{ error }`）。DELETE は 204。
 import type { Context } from 'hono';
 import { db, sql, type SQL } from 'void/db';
 import { currentStaff } from '../../auth';
@@ -28,14 +25,11 @@ export function errorJson(c: Context, code: string, status: Status = 422): Respo
   return c.json({ error: code }, status);
 }
 
-/** 管理 API の入口。アカウントを確かめてから fn を呼ぶ */
 export async function withAdminAccount(c: Context, fn: (accountId: string) => Promise<Response>): Promise<Response> {
   const check = await requireManageableAccount(c, 'account_id_required');
   if (!check.ok) return check.response;
   return fn(check.accountId);
 }
-
-// ─── 入力の検査 ─────────────────────────
 
 const TEXT_FIELDS = ['venue_name', 'venue_url', 'image_url', 'og_title', 'og_description', 'og_image_url'] as const;
 const FLAG_FIELDS = ['description_centered', 'requires_approval', 'reminder_day_before_enabled', 'is_published'] as const;
@@ -83,7 +77,6 @@ export function validateEventInput(body: Row, isCreate: boolean): string | null 
     if (hasKey(body, key) && v != null && v !== 0 && v !== 1) return `invalid_${key}`;
   }
   if (hasKey(body, 'sort_order') && body.sort_order != null && !Number.isInteger(body.sort_order)) return 'invalid_sort_order';
-  // 型を見ずに D1 へ渡すと object で 500 になるので、文字列か null に限る
   for (const key of TEXT_FIELDS) {
     const v = body[key];
     if (hasKey(body, key) && v != null && typeof v !== 'string') return `invalid_${key}`;
@@ -107,8 +100,6 @@ async function eventRow(id: string): Promise<Row | null> {
   return (await db.get<Row>(sql`SELECT * FROM events WHERE id = ${id}`)) ?? null;
 }
 
-// ─── イベント ────────────────────────────────────────────────────────────────
-
 export function createEvent(c: Context): Promise<Response> {
   return withAdminAccount(c, async (accountId) => {
     const body = await readJsonObject(c.req);
@@ -119,7 +110,6 @@ export function createEvent(c: Context): Promise<Response> {
     const multi = targetType === 'multi-account-dedup';
     const accountIds = multi ? (body.account_ids as string[]) : null;
     const dedupPriority = multi ? ((body.dedup_priority as string[] | undefined) ?? null) : null;
-    // multi のときは line_account_id（NOT NULL）に account_ids[0] を入れる
     const lineAccountId = multi ? accountIds![0]! : accountId;
     const v = (key: string, fallback: unknown = null) => (body[key] ?? fallback) as string | number | null;
     await db.run(sql`
@@ -194,7 +184,6 @@ export function updateEvent(c: Context): Promise<Response> {
     if (body.target_type === 'multi-account-dedup' && Array.isArray(body.account_ids) && body.account_ids.length > 0) {
       sets.push(['line_account_id', body.account_ids[0]]);
     }
-    // multi から single に戻すときは、呼んだアカウントを line_account_id に書き戻す
     if (body.target_type === 'single') sets.push(['line_account_id', accountId]);
     if (sets.length === 0) return c.json(await eventRow(id));
 
@@ -206,7 +195,6 @@ export function updateEvent(c: Context): Promise<Response> {
   });
 }
 
-/** イベントを論理削除する。承認待ちか確定の予約が残っていれば 409（消すと管理できないままリマインダが届くため） */
 export function deleteEvent(c: Context): Promise<Response> {
   return withAdminAccount(c, async (accountId) => {
     const id = c.req.param('id')!;
@@ -221,8 +209,6 @@ export function deleteEvent(c: Context): Promise<Response> {
     return c.body(null, 204);
   });
 }
-
-// ─── 枠 ──────────────────────────────────────────────────────────────────────
 
 interface SlotInput {
   starts_at?: unknown;
@@ -260,7 +246,6 @@ export function listSlots(c: Context): Promise<Response> {
   });
 }
 
-/** 枠をまとめて足す。全部を確かめてから入れる（途中の1件が落ちても前の分が残らない） */
 export function createSlots(c: Context): Promise<Response> {
   return withAdminAccount(c, async (accountId) => {
     const eventId = c.req.param('id')!;
@@ -332,9 +317,6 @@ export function deleteSlot(c: Context): Promise<Response> {
   });
 }
 
-// ─── 予約の対応 ─────────────────────────────────────────────────────────────
-
-/** 承認待ちの件数。予約の line_account_id で数える（multi のイベントで別アカウント経由の予約は数えない） */
 export function pendingCount(c: Context): Promise<Response> {
   return withAdminAccount(c, async (accountId) => {
     const row = await db.get<{ c: number }>(sql`
@@ -374,7 +356,6 @@ interface BookingForAction {
   decided_at: string | null;
 }
 
-/** 予約は event_id だけで引く。multi のイベントでは別アカウント経由の予約も、所有するアカウントから扱える */
 async function bookingForAction(eventId: string, bookingId: string): Promise<BookingForAction | null> {
   return (
     (await db.get<BookingForAction>(sql`
@@ -400,7 +381,6 @@ export function decideBooking(c: Context): Promise<Response> {
     if (!canTransition(booking.status, action)) return errorJson(c, 'invalid_state', 409);
     const next = nextStatus(booking.status, action);
     const now = utcNow();
-    // 2人の担当者が同時に決めても、片方だけが通る
     const updated = await db.run(sql`
       UPDATE event_bookings SET status = ${next}, decided_at = ${now}, decided_by_staff_id = ${currentStaff(c).id}, updated_at = ${now}
        WHERE id = ${booking.id} AND status = ${booking.status} AND decided_at IS NULL`);

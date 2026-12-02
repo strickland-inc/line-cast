@@ -1,5 +1,3 @@
-// GET /api/meet-consultations?status=（既定 confirmed、cancelled・completed・all）
-// POST /api/meet-consultations（externalEventId で upsert。入力の誤りは文をそのまま 400、友だちが居なければ 404）
 import { defineHandler } from 'void';
 import { fail, ok } from '../../../src/server/http';
 import {

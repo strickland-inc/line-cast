@@ -1,6 +1,3 @@
-// 外部からの行動イベントの受け口（`POST /api/mileage/events` と
-// `POST /api/integrations/ig-harness/engagement`）。行動を1回だけ残してキューに積むだけで、マイルの計算は cron が行う。
-// 入力の検査の順と文（snake_case のコードを含む）は line-harness-oss と同じ（既存の呼び出し元が読む）。
 import { enqueueEngagementEvent } from '../mileage/events';
 
 export type IngestResult =
@@ -22,7 +19,6 @@ function isFriendNotFound(error: unknown): boolean {
   return error instanceof Error && error.message.startsWith('Mileage friend not found:');
 }
 
-/** `POST /api/mileage/events`。本文は JSON を読んだもの */
 export async function ingestMileageEvent(body: Record<string, unknown>): Promise<IngestResult> {
   const friendId = str(body.friendId);
   const eventType = str(body.eventType);
@@ -59,7 +55,6 @@ export const INSTAGRAM_EVENT_TYPES: ReadonlySet<string> = new Set([
   'instagram_story_mentioned',
 ]);
 
-/** `POST /api/integrations/ig-harness/engagement`。source は `instagram` に固定 */
 export async function ingestInstagramEngagement(body: Record<string, unknown>): Promise<IngestResult> {
   const friendId = str(body.friendId);
   const eventType = str(body.eventType, false);
@@ -87,7 +82,6 @@ export async function ingestInstagramEngagement(body: Record<string, unknown>): 
   }
 }
 
-/** 本文を JSON として読む。読めないか object でなければ null */
 export async function readJsonObject(req: { json(): Promise<unknown> }): Promise<Record<string, unknown> | null> {
   try {
     const body = await req.json();

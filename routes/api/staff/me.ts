@@ -1,4 +1,3 @@
-// GET /api/staff/me。ログイン中のスタッフ自身。役割は問わない
 import { defineHandler } from 'void';
 import { currentStaff } from '../../../src/server/auth/roles';
 import { ok } from '../../../src/server/http';

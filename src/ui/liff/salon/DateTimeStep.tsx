@@ -1,5 +1,3 @@
-// 週のカレンダーと時刻。7 日 × 30 分の格子では 375px で 1 マスが 44px を切るので、
-// 「日を選ぶ（7 つ）→ その日の時刻を選ぶ」の 2 段にする。
 import { useMemo, useState } from "react";
 import { Button, EmptyState, VisuallyHidden } from "../../index";
 import type { LiffPageContext } from "../session";
@@ -7,7 +5,6 @@ import { createSalonApi, type AvailabilityResponse, type MenuItem, type StaffIte
 import { addDays, formatDate, formatDateShort, jstToday, weekdayOf } from "./datetime";
 import { BackButton, ErrorBlock, LoadingBlock, StepHeader, useLoad } from "./parts";
 
-/** API が返す範囲。`from`〜`to` の差は 28 日までで、ここでは 14 日を取る */
 const RANGE_DAYS = 14;
 const DAYS_PER_WEEK = 7;
 const WEEK_COUNT = RANGE_DAYS / DAYS_PER_WEEK;
@@ -22,7 +19,6 @@ export interface DateTimeStepProps {
   menu: MenuItem;
   staff: StaffItem;
   selected: Slot | null;
-  /** 空き状況の確認モード（`?mode=peek`）。時刻を選んでも先へ進まず、「この時間で予約に進む」を出す */
   peek: boolean;
   onSelect: (slot: Slot) => void;
   onProceed: () => void;
@@ -56,12 +52,10 @@ function firstWeekWithSlots(
   selected: Slot | null,
 ): number {
   const weeks = Array.from({ length: WEEK_COUNT }, (_, w) => w);
-  // 確認から戻ったときは、選んだ枠のある週を出す（2 週目の選択が見えなくならないように）
   const withSelected = selected
     ? weeks.find((w) => weekDates(today, w).includes(selected.date))
     : undefined;
   if (withSelected !== undefined) return withSelected;
-  // 今週が全部埋まっていて来週にだけ空きがあるとき、離脱されないよう空きのある週まで進めておく
   return weeks.find((w) => weekDates(today, w).some((d) => (byDate[d]?.length ?? 0) > 0)) ?? 0;
 }
 
@@ -142,7 +136,6 @@ export default function DateTimeStep({
   const currentWeek = week ?? firstWeekWithSlots(today, byDate, selected);
   const dates = weekDates(today, currentWeek);
   const hasSlots = (d: string) => (byDate[d]?.length ?? 0) > 0;
-  // 週が変わったら、その週で最初に空きのある日（選んだ枠があればその日）を開く
   const activeDay =
     [day, selected?.date, ...dates].find(
       (d): d is string => Boolean(d) && dates.includes(d!) && hasSlots(d!),

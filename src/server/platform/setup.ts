@@ -1,5 +1,3 @@
-// GET /setup（導入ガイド）と、ルートが返す簡単な HTML の共通の枠（/admin/sso の拒否画面でも使う）。
-// line-harness-oss の create-line-harness は使わず、この配備の手順を案内する。
 import tokensCss from '../../styles/tokens.css?raw';
 
 export function escapeHtml(value: string): string {
@@ -69,10 +67,6 @@ a:focus-visible {
 .muted { color: var(--lc-color-text-muted); }
 `;
 
-/**
- * 1 枚の HTML。title と本文の HTML を受ける。本文はこのファイルとルートが組み立てたものだけを渡す
- * （外から来た文字は escapeHtml を通してから入れる）。
- */
 export function htmlDocument(options: { title: string; bodyHtml: string; noindex?: boolean }): string {
   return `<!DOCTYPE html>
 <html lang="ja">
@@ -96,7 +90,6 @@ ${options.bodyHtml}
 </html>`;
 }
 
-/** 見出しと短い文だけのカード */
 export function messagePage(title: string, messageHtml: string, options: { noindex?: boolean } = {}): string {
   return htmlDocument({
     title,
@@ -107,7 +100,6 @@ export function messagePage(title: string, messageHtml: string, options: { noind
 
 export const SETUP_TITLE = 'LINE CAST 導入ガイド';
 
-/** `GET /setup` の HTML。workerUrl は Webhook の URL の表示に使う（env WORKER_URL か要求の origin） */
 export function setupPage(workerUrl: string): string {
   const base = escapeHtml(workerUrl.replace(/\/+$/, ''));
   return htmlDocument({

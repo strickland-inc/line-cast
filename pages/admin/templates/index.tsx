@@ -1,4 +1,3 @@
-// /admin/templates。メッセージテンプレートの一覧。種類と使用数で絞り（URL の ?filter=）、詳細は ?id= で開く。
 import '../../../src/styles/pages/delivery.css';
 import { Link, useRouter } from '@void/react';
 import { useState } from 'react';

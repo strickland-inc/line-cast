@@ -1,4 +1,3 @@
-// /api/users/:id（owner・admin）。GET は1件、PUT は送った項目だけ更新、DELETE は存在しなくても成功
 import { defineHandler } from 'void';
 import { requireRole } from '../../../src/server/auth';
 import { ok } from '../../../src/server/http';

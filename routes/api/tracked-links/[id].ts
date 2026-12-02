@@ -1,4 +1,3 @@
-// GET（クリック履歴つき）・PATCH・DELETE /api/tracked-links/:id。staff
 import { defineHandler } from 'void';
 import { z } from 'zod';
 import {

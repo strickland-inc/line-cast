@@ -1,5 +1,3 @@
-// POST /api/accounts/:id/migrate。移行元の友だちのうち、移行先も友だち追加している人を移行先に付け替える。
-// 友だちの一括操作なので owner と admin だけ
 import { defineHandler } from 'void';
 import { z } from 'zod';
 import { requireRole } from '../../../../src/server/auth/roles';

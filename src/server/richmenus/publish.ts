@@ -1,5 +1,3 @@
-// グループの公開・解除・一括適用
-// LINE のリッチメニューは作り直すしかないので、alias を新しいメニューへ張り替えることで「更新」を表す。
 import { friendTags, friends } from '@schema';
 import { and, db, eq } from 'void/db';
 import { ApiError } from '../http';
@@ -20,13 +18,10 @@ import {
   type PageWithAreas,
 } from './store';
 
-/** R2 の IMAGES のうち、使う範囲 */
 export type ImageBucket = Pick<R2Bucket, 'get' | 'put'>;
 
-/** LINE の bulk link は 1 回 500 人まで */
 export const BULK_LINK_CHUNK = 500;
 
-/** タブ切替の行き先（targetPageId）を alias に置き換えた、LINE に送る areas */
 export function lineAreasFor(page: PageWithAreas, group: GroupWithPages): RichMenuObject['areas'] {
   const aliasByPageId = new Map(group.pages.map((p) => [p.id, buildAliasId(group.id, p.orderIndex)]));
   return page.areas.map((area) => {
@@ -48,17 +43,9 @@ async function readImage(bucket: ImageBucket, key: string): Promise<Uint8Array> 
   return new Uint8Array(await object.arrayBuffer());
 }
 
-/**
- * グループを LINE に公開する。ページごとに:
- * 1. メニューを作る 2. R2 の画像を上げる 3. alias を消して作り直す 4. 古いメニューを消す（失敗は無視）
- * 5. D1 の line_richmenu_id をそのページの分だけ書く
- * D1 はページごとに書く。全ページが済んでからまとめて書くと、途中の失敗で LINE は新しいメニューなのに
- * D1 は消えた古い ID のまま残る。
- */
 async function publishPages(group: GroupWithPages, line: RichMenuLine, bucket: ImageBucket) {
   const size = RICH_MENU_DIMENSIONS[group.size];
   const pages = [...group.pages].sort((a, b) => a.orderIndex - b.orderIndex);
-  // タブ切替の行き先は、どのページも作る前に全部確かめる
   const areasByPage = new Map(pages.map((page) => [page.id, lineAreasFor(page, group)]));
   const results: Array<{ pageId: string; newRichMenuId: string }> = [];
 
@@ -77,7 +64,6 @@ async function publishPages(group: GroupWithPages, line: RichMenuLine, bucket: I
     try {
       await line.deleteAlias(aliasId);
     } catch {
-      // alias の削除の失敗は、作成で分かる
     }
     await line.createAlias(aliasId, richMenuId);
 
@@ -95,8 +81,6 @@ async function publishPages(group: GroupWithPages, line: RichMenuLine, bucket: I
   if (group.isDefaultForAll === 1 && results.length > 0) {
     await line.setDefault(results[0]!.newRichMenuId);
   } else {
-    // 自分のメニューが全体の既定なら外す（別のグループの既定は壊さない）。
-    // ここで失敗しても新しいメニューは公開済みなので、公開は成功として扱う
     try {
       const current = await line.currentDefault();
       const own = new Set([...group.pages.map((p) => p.lineRichmenuId), ...results.map((r) => r.newRichMenuId)]);
@@ -126,10 +110,6 @@ export async function publishGroup(groupId: string, bucket: ImageBucket) {
   }
 }
 
-/**
- * LINE から alias・メニュー・全体の既定を消して下書きに戻す。404 は成功として扱うので、何度呼んでもよい。
- * LINE 側の失敗は warnings に積んで続け、D1 は必ず下書きに戻す。
- */
 export async function unpublishGroup(groupId: string) {
   const group = await getGroupWithPages(groupId);
   if (!group) throw new ApiError(404, 'not found');
@@ -166,7 +146,6 @@ export async function unpublishGroup(groupId: string) {
   return { pages, warnings };
 }
 
-/** そのアカウントでフォロー中の友だちの LINE ユーザー ID。tagId があればそのタグの友だちだけ */
 export async function followingLineUserIds(accountId: string, tagId: string | null): Promise<string[]> {
   const where = and(eq(friends.lineAccountId, accountId), eq(friends.isFollowing, 1));
   const rows = tagId
@@ -181,12 +160,6 @@ export async function followingLineUserIds(accountId: string, tagId: string | nu
 
 export type ApplyMode = 'bulk-link' | 'set-default';
 
-/**
- * 公開済みのグループの既定ページ（無ければ先頭ページ）のメニューを、
- * - bulk-link: タグの友だち（tagId が null ならアカウントの全フォロワー）へ 500 人ずつ割り当てる
- * - set-default: アカウントの「全員の既定」にし、同じアカウントのほかのグループの is_default_for_all を外す
- * 途中のチャンクで失敗したら 500 にする。済んだ分は戻さない。
- */
 export async function applyGroup(groupId: string, mode: ApplyMode, tagId: string | null) {
   const group = await getGroupWithPages(groupId);
   if (!group) throw new ApiError(404, 'not found');

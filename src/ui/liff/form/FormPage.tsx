@@ -1,10 +1,3 @@
-// `?page=form&id=<formId>`。LINE のアンケートと応募のフォーム。
-// 友だちの関門（FriendGate）の外で描く。友だちでなくても開き、回答の送信はサーバーが本人を確かめる。
-//   GET  /api/forms/:id               公開形。Bearer を付ける（staff の認証に失敗しても通る）
-//   POST /api/liff/link               投げっぱなし。友だちの metadata に回答が入るよう users と結ぶ
-//   POST /api/forms/:id/opened        投げっぱなし
-//   POST /api/forms/:id/partial       2 ページのフォームの 1 ページ目を保存する
-//   POST /api/forms/:id/submit        {data, trackedLinkId?}。201。外部 webhook の不合格も 201 で webhookPassed:false
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import '../../../styles/pages/liff/form.css';
 import { Button, Icon, Notification, VisuallyHidden } from '../../index';
@@ -65,7 +58,6 @@ export default function FormPage({ session, formId }: FormPageProps) {
     (async () => {
       const path = `/api/forms/${encodeURIComponent(formId)}`;
       const [profile, res] = await Promise.all([liff.getProfile(), apiCall(path, { headers: authHeaders(liff) })]);
-      // 友だちと users を結ぶ（フォームの回答が友だちの metadata に入るように）。結果は待たない
       const idToken = liff.getIDToken();
       if (idToken) void linkUser({ idToken, displayName: profile.displayName, existingUuid: getSavedUuid() });
       if (!active) return;
@@ -128,14 +120,12 @@ interface FormViewProps {
 function FormView({ session, form, profile }: FormViewProps) {
   const { liff, params } = session;
   const xField = form.fields.find((f) => f.name === X_USERNAME_FIELD);
-  // 2 ページ: 1 ページ目がアンケート、2 ページ目が X のユーザー名（ゲートの確認）
   const twoPage = Boolean(xField) && form.hasSubmitWebhook;
   const surveyFields = form.fields.filter((f) => f.name !== X_USERNAME_FIELD);
   const target = {
     base: xField ? resolveXHarnessBaseUrl(params.get('xh'), form.webhookOrigin) : null,
     gateId: resolveGateId(params.get('gate'), form.webhookGateId),
   };
-  // ゲートが分かるときだけ、送信の前に X のユーザー名の確認を求める。ゲートの無い webhook はサーバーの判定に任せる
   const gateActive = form.hasSubmitWebhook && Boolean(target.base && target.gateId);
   const refTrackedLinkId = params.get('ref');
   const { pool, ready: poolReady } = useReplierPool(target);
@@ -151,7 +141,6 @@ function FormView({ session, form, profile }: FormViewProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const xHeadingRef = useRef<HTMLHeadingElement>(null);
 
-  // 誤りのある最初の欄へフォーカスを移す（画面の外の誤りを見落とさないように）
   useEffect(() => {
     if (focusTick === 0) return;
     const first = rootRef.current?.querySelector<HTMLElement>('.lc-field--invalid input, .lc-field--invalid select, .lc-field--invalid textarea');
@@ -187,7 +176,6 @@ function FormView({ session, form, profile }: FormViewProps) {
     if (Object.keys(found).length > 0) return showErrors(found);
     setErrors({});
     setBusy('next');
-    // 保存できなくても先へ進める
     await apiCall(`/api/forms/${encodeURIComponent(form.id)}/partial`, {
       method: 'POST',
       headers: authHeaders(liff),
@@ -224,7 +212,6 @@ function FormView({ session, form, profile }: FormViewProps) {
         body: JSON.stringify(body),
       });
       if (form.hasSubmitWebhook) {
-        // サーバーが外部 webhook でもう一度判定した結果。不合格は 201 で返る
         if (result?.webhookPassed === false) {
           setSubmitError(form.onSubmitWebhookFailMessage || '条件を満たしていません');
           return;
@@ -336,7 +323,6 @@ function FormView({ session, form, profile }: FormViewProps) {
   );
 }
 
-/** 改行（実際の改行と、文字としての `\n`）を <br> にする */
 function lines(text: string): ReactNode {
   return splitLines(text).map((line, i) => (i === 0 ? line : [<br key={i} />, line]));
 }
@@ -345,12 +331,10 @@ function SuccessView({ liff }: { liff: LiffSdk }) {
   const inClient = liff.isInClient();
   useEffect(() => {
     if (!inClient) return;
-    // LINE アプリの中は 3 秒後に閉じる
     const timer = setTimeout(() => {
       try {
         liff.closeWindow();
       } catch {
-        // 閉じられなければ、ボタンで閉じてもらう
       }
     }, 3000);
     return () => clearTimeout(timer);

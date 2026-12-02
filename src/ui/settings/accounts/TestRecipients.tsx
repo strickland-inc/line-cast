@@ -8,10 +8,6 @@ function nameOf(r: TestRecipient): string {
   return r.displayName || '名前未取得';
 }
 
-/**
- * テスト送信先。2文字以上で300ミリ秒待って、そのアカウントの友だちを10人まで探す。
- * 選ぶか外すたびに保存する。失敗は文で出す。
- */
 export function TestRecipients({ accountId, initial }: { accountId: string; initial: TestRecipient[] }) {
   const baseId = `tr${useId()}`;
   const [recipients, setRecipients] = useState<TestRecipient[]>(initial);

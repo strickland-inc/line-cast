@@ -1,4 +1,3 @@
-// イベントバスの第1段: 広告 CV の送信。イベントが CV 名（eventData.conversionEventName）を持ち、友だちが分かるときだけ送る。
 import { sendAdConversions } from '../../adplatforms';
 import type { EventHandler } from '../bus';
 

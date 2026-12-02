@@ -1,7 +1,3 @@
-// LINE Messaging API の型。使う範囲だけを持つ。仕様は https://developers.line.biz/ja/reference/messaging-api/
-
-// ─── 送るメッセージ ───────────────────────────────────────────────────────────
-
 export interface QuickReplyItem {
   type: 'action';
   imageUrl?: string;
@@ -53,7 +49,6 @@ export interface LocationMessage extends MessageCommon {
   longitude: number;
 }
 
-/** Flex の中身は形が大きいので、ここでは JSON として持つ */
 export type FlexContainer = { type: 'bubble' | 'carousel'; [key: string]: unknown };
 
 export interface FlexMessage extends MessageCommon {
@@ -97,8 +92,6 @@ export type Action =
   | { type: 'richmenuswitch'; label?: string; richMenuAliasId: string; data: string }
   | { type: 'clipboard'; label?: string; clipboardText: string };
 
-// ─── プロフィール、アカウント、上限 ─────────────────────────────────────────
-
 export interface UserProfile {
   userId: string;
   displayName: string;
@@ -117,7 +110,6 @@ export interface BotInfo {
   markAsReadMode: 'auto' | 'manual';
 }
 
-/** type が 'limited' なら value がプランの月間の上限。'none' なら上限なし */
 export interface MessageQuota {
   type: 'none' | 'limited' | string;
   value?: number;
@@ -138,8 +130,6 @@ export interface FollowerIdsPage {
   userIds: string[];
   next?: string;
 }
-
-// ─── リッチメニュー ──────────────────────────────────────────────────────────
 
 export interface RichMenuArea {
   bounds: { x: number; y: number; width: number; height: number };
@@ -163,9 +153,6 @@ export interface RichMenuAlias {
   richMenuId: string;
 }
 
-// ─── narrowcast ─────────────────────────────────────────────────────────────
-
-/** narrowcast の recipient と filter は形が大きいので、JSON として持つ */
 export type NarrowcastRecipient = { type: 'audience' | 'redelivery' | 'operator'; [key: string]: unknown };
 export type NarrowcastFilter = { demographic: Record<string, unknown> };
 
@@ -179,8 +166,6 @@ export interface NarrowcastProgress {
   acceptedTime?: string;
   completedTime?: string;
 }
-
-// ─── Webhook のイベント ──────────────────────────────────────────────────────
 
 export type Source =
   | { type: 'user'; userId: string }

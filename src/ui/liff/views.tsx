@@ -1,13 +1,9 @@
-// LIFF の画面に共通の見た目（読み込み中、エラー、友だち追加、完了）。
-// どの状態でも <main> の中に <h1> を 1 つ置く。LINE アプリの中のスマートフォンで読むので、
-// 幅 375px を基準にし、押す部品は 44px 以上（--lc-size-target）にする。
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Icon, LoadingState, VisuallyHidden } from '../index';
 import type { LiffProfile } from './sdk';
 
 export interface LiffMainProps {
   children: ReactNode;
-  /** 予約やウェビナーなど、カードより広く使う画面 */
   wide?: boolean;
 }
 
@@ -35,11 +31,9 @@ export function LiffLoadingView({ label = '読み込み中' }: { label?: string 
 export interface LiffErrorViewProps {
   title?: string;
   message: string;
-  /** 「やり直す」など */
   action?: ReactNode;
 }
 
-/** 起動や読み込みの失敗。role="alert" ですぐ読み上げる。色だけでなくアイコンと「エラー：」で伝える */
 export function LiffErrorView({ title = 'エラーが発生しました', message, action }: LiffErrorViewProps) {
   return (
     <LiffMain>
@@ -56,7 +50,6 @@ export function LiffErrorView({ title = 'エラーが発生しました', messag
   );
 }
 
-/** LINE のアイコンと表示名。アイコンは飾りなので alt を空にする（名前は文字で並べる） */
 export function ProfileLine({ profile }: { profile: Pick<LiffProfile, 'displayName' | 'pictureUrl'> }) {
   return (
     <div className="lc-liff-profile">
@@ -68,11 +61,9 @@ export function ProfileLine({ profile }: { profile: Pick<LiffProfile, 'displayNa
 
 export interface FriendAddViewProps {
   profile: Pick<LiffProfile, 'displayName' | 'pictureUrl'>;
-  /** `https://line.me/R/ti/p/<basicId>`。basicId が取れなかったときは null */
   addUrl: string | null;
 }
 
-/** 友だちでない人に出す。追加して戻ってくると、呼び出し元が visibilitychange で先へ進める */
 export function FriendAddView({ profile, addUrl }: FriendAddViewProps) {
   return (
     <LiffMain>
@@ -99,13 +90,9 @@ export function FriendAddView({ profile, addUrl }: FriendAddViewProps) {
 
 export interface CompletionViewProps {
   profile: Pick<LiffProfile, 'displayName' | 'pictureUrl'>;
-  /** 前にこの端末で登録していた（localStorage に lh_uuid があった） */
   recovery: boolean;
-  /** 流入の ref。小さく表示する */
   refCode?: string | null;
-  /** 2 秒後に移るトークの URL。待たずに移れるよう、リンクも出す（自動で移るだけだと読み切る前に変わる。WCAG 2.2.1） */
   talkHref?: string | null;
-  /** 友だち追加の画面から替わったとき、見出しへフォーカスを移す（押したボタンが消えるため） */
   focusTitle?: boolean;
 }
 
@@ -143,7 +130,6 @@ export function CompletionView({ profile, recovery, refCode, talkHref, focusTitl
   );
 }
 
-/** 画面が替わったときに見出しへフォーカスを移す。最初の表示では移さない（when が false） */
 export function useFocusOnMount<T extends HTMLElement>(when: boolean) {
   const ref = useRef<T>(null);
   useEffect(() => {

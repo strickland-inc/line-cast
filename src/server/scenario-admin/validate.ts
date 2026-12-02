@@ -1,4 +1,3 @@
-// ステップの条件と日時の検査。失敗は ApiError(400) で投げる。
 import { ApiError } from '../http';
 import { SUPPORTED_CONDITION_TYPES, isSupportedConditionType } from '../scenarios/conditions';
 import type { DeliveryMode } from '../scenarios/schedule';
@@ -8,7 +7,6 @@ export const TRIGGER_TYPES = ['friend_add', 'tag_added', 'manual'] as const;
 export const STEP_MESSAGE_TYPES = ['text', 'image', 'flex'] as const;
 const HHMM_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-/** 本文を JSON として読む。オブジェクトでなければ空のオブジェクト。壊れた JSON は 400 */
 export async function readJsonObject(req: { json(): Promise<unknown> }): Promise<Record<string, unknown>> {
   let body: unknown;
   try {
@@ -19,7 +17,6 @@ export async function readJsonObject(req: { json(): Promise<unknown> }): Promise
   return body && typeof body === 'object' && !Array.isArray(body) ? (body as Record<string, unknown>) : {};
 }
 
-/** 条件の型と値の組。型が空なら何もしない。metadata_* は `{"key":..,"value":..}` の JSON */
 export function assertStepCondition(conditionType: unknown, conditionValue: unknown): void {
   if (conditionType == null || conditionType === '') return;
   if (!isSupportedConditionType(conditionType)) {
@@ -59,7 +56,6 @@ export interface StepScheduleInput {
 
 const isNonNegative = (v: unknown): v is number => typeof v === 'number' && v >= 0;
 
-/** シナリオの delivery_mode ごとに、許す日時の項目を確かめる */
 export function assertStepSchedule(mode: DeliveryMode, body: StepScheduleInput): void {
   if (mode === 'relative') {
     if (body.offsetDays != null || body.offsetMinutes != null || body.deliveryTime != null) {
@@ -87,7 +83,6 @@ export function assertStepSchedule(mode: DeliveryMode, body: StepScheduleInput):
   }
 }
 
-/** 本文の型。不正は D1 の CHECK に任せず 400 */
 export function assertStepMessageType(value: unknown): asserts value is (typeof STEP_MESSAGE_TYPES)[number] {
   if (!(STEP_MESSAGE_TYPES as readonly unknown[]).includes(value)) {
     throw new ApiError(400, 'messageType must be text, image, or flex');
@@ -100,7 +95,6 @@ export function assertTriggerType(value: unknown): asserts value is (typeof TRIG
   }
 }
 
-/** 文字列か null。それ以外の型は undefined（触らない）として扱わず 400 にする */
 export function optionalString(body: Record<string, unknown>, key: string): string | null | undefined {
   const v = body[key];
   if (v === undefined || v === null) return v as null | undefined;

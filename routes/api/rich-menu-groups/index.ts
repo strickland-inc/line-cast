@@ -1,4 +1,3 @@
-// GET /api/rich-menu-groups（アカウントのグループ一覧、サムネつき）と POST（下書きで作成。200 で返す）
 import { defineHandler } from 'void';
 import { fail, ok } from '../../../src/server/http';
 import { createGroupFromBody, listGroups, readJsonBody } from '../../../src/server/richmenus';

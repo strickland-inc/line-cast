@@ -24,7 +24,7 @@ async function confirmedWithReminder() {
 describe('computeRemindersForBooking', () => {
   it('前日は JST 18:00、過去になるものは作らない', () => {
     const out = computeRemindersForBooking({
-      starts_at_utc: '2030-05-10T03:00:00.000Z', // JST 12:00
+      starts_at_utc: '2030-05-10T03:00:00.000Z',
       reminder_day_before_enabled: true,
       reminder_hours_before: 3,
       now: new Date('2030-05-01T00:00:00Z'),

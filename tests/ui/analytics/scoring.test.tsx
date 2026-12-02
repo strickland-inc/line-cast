@@ -1,4 +1,3 @@
-// /admin/scoring（マイル）: 認証、選択中のアカウントでの集計、ルールの変更の役割と入力の誤り、画面の主要な表示。
 import { engagementEvents, mileageLedger, mileageRules } from '@schema';
 import { describe, expect, it } from 'vite-plus/test';
 import { eq } from 'void/db';

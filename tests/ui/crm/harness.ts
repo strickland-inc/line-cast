@@ -1,8 +1,3 @@
-// メインの画面（友だち、タグ、個別チャット）と枠の loader・action を、Hono の文脈で直接呼ぶ道具。
-// 本番では Void のページの仕組みが呼ぶ。ここでは同じ c（cookie の認証、選択中のアカウントの cookie）を作って呼ぶ。
-// - `withShell: true` なら、本番と同じく middleware/07.admin-shell.ts を先に通す
-// - 戻り値が Response ならその status と Location と Set-Cookie、オブジェクトなら 200 と props
-// - HTTPException は status と message、Void の ValidationError は 422 と欄ごとの誤り
 import { Hono, type Context, type MiddlewareHandler } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { ValidationError } from 'void/handler';
@@ -15,11 +10,8 @@ type Handler = (c: Context) => unknown;
 
 export interface PageCallOptions {
   method?: 'GET' | 'POST';
-  /** 既定は /admin/test（query もここに書く） */
   path?: string;
-  /** ログインするスタッフ。'none' はログインしない。既定は owner を1人作る */
   staff?: StaffRow | 'none';
-  /** cookie lc_account に入れる選択中のアカウント */
   accountId?: string;
   json?: unknown;
   form?: Record<string, string>;
@@ -89,7 +81,6 @@ export async function callPage<T = any>(handler: Handler | null, options: PageCa
       status = 422;
     }
   } catch {
-    // 本文が JSON でない
   }
   return {
     status,

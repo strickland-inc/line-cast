@@ -1,4 +1,3 @@
-// PUT /api/friends/:id/metadata（浅いマージ。値が null の項目は消す）
 import { defineHandler } from 'void';
 import { z } from 'zod';
 import { updateFriendMetadata } from '../../../../src/server/crm';

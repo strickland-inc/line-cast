@@ -1,4 +1,3 @@
-// フォーム画面（?page=form）。偽の fetch（mock/fixtures/form.ts）の上で、表示、API に送る中身、失敗の表示を確かめる。
 import '../happy';
 import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
@@ -70,7 +69,6 @@ describe('FormPage', () => {
       expect(root.querySelector(sel), sel).not.toBeNull();
     }
     expect(root.querySelectorAll('.lc-field__required').length).toBeGreaterThanOrEqual(4);
-    // 開いた記録と友だちの結びつけを、Bearer 付きで投げっぱなしに呼ぶ
     const opened = calls.find((c) => c.path.endsWith('/opened'))!;
     expect(opened.method).toBe('POST');
     expect(opened.auth).toMatch(/^Bearer /);
@@ -130,14 +128,12 @@ describe('FormPage', () => {
     expect(calls.find((c) => c.path.endsWith('/partial'))!.body).toEqual({ data: { name: '試験 太郎', contact: 'LINE' } });
 
     const x = root.querySelector<HTMLInputElement>('input[name=x_username]')!;
-    // 確認の前に送ると止まる
     type(x, 'sample_taro');
     click(buttonByText(root, '受け取る'));
     await settle();
     expect(calls.some((c) => c.path.endsWith('/submit'))).toBe(false);
     expect(root.textContent).toContain('入力欄の外をタップして確認してください');
 
-    // 入力欄を離れると verify を呼ぶ
     vi.useFakeTimers();
     act(() => {
       x.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));

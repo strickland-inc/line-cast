@@ -1,4 +1,3 @@
-// 一斉配信1件の確認、編集、テスト送信、本送信、送信中の進み具合、送信後の実績。
 import { useRouter } from '@void/react';
 import { useEffect, useState } from 'react';
 import type { Href } from 'void/routes';

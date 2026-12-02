@@ -3,7 +3,6 @@ import { DataTable, type DataTableColumn } from '../DataTable';
 import { formatJstDate } from './format';
 import type { ShiftRow } from './staff-model';
 
-/** 日付は YYYY-MM-DD。日本時間の0時として曜日つきで書く */
 function dayText(workDate: string): string {
   return formatJstDate(`${workDate}T00:00:00+09:00`, workDate);
 }
@@ -14,7 +13,6 @@ export interface ShiftListProps {
   onDelete: (shift: ShiftRow) => void;
 }
 
-/** 日付別の応急枠。同じ日付では、毎週の受付時間より優先される。画面からは削除だけできる */
 export function ShiftList({ shifts, today, onDelete }: ShiftListProps) {
   const columns: DataTableColumn<ShiftRow>[] = [
     {

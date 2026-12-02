@@ -1,6 +1,3 @@
-// line-harness-oss の D1 と同じ形を保つ（既存のデータをそのまま使えるように）。
-// 列や制約を変えるときは db/migrations に SQL を足し、ここも合わせる。
-// CHECK 制約は SQL の migration 側にあり、ここでは text の enum として型だけを持つ。
 import { sql } from "void/db";
 import {
   blob,
@@ -770,8 +767,6 @@ export const incomingWebhooks = sqliteTable("incoming_webhooks", {
   updatedAt: text("updated_at").notNull().default(sql`(strftime('%Y-%m-%dT%H:%M:%f', 'now', '+9 hours'))`),
 });
 
-// `/api/webhooks/incoming/:id/receive` のために足した表。
-// 本文だけに署名する古い送り手の要求を、署名の値で 24 時間覚えて再送を弾く。received_at は jstNow() の形（JST、+09:00 付き）
 export const incomingWebhookReplays = sqliteTable(
   "incoming_webhook_replays",
   {
@@ -784,8 +779,6 @@ export const incomingWebhookReplays = sqliteTable(
   ],
 );
 
-// `POST /webhook` のために足した表。LINE の webhookEventId を 7 日覚えて重複を除く。
-// received_at は jstNow() の形（JST、+09:00 付き）
 export const lineWebhookEvents = sqliteTable(
   "line_webhook_events",
   {

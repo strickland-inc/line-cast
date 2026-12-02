@@ -29,7 +29,6 @@ const textEvent = (userId: string, text: string) => ({
   message: { type: 'text', id: `m${eventSeq}`, text },
 });
 
-/** 署名つきで /webhook を呼ぶ。secret を省くと env の LINE_CHANNEL_SECRET */
 async function post(body: unknown, secret = TEST_ENV_DEFAULTS.LINE_CHANNEL_SECRET!) {
   const raw = JSON.stringify(body);
   const res = await call('POST', '/webhook', {
@@ -40,7 +39,6 @@ async function post(body: unknown, secret = TEST_ENV_DEFAULTS.LINE_CHANNEL_SECRE
   return res;
 }
 
-/** bot の userId を、トークンから決まる値で返す */
 function mockBotInfo(accounts: Account[]) {
   lineApi.on('GET', '/v2/bot/info', (req) => {
     const account = accounts.find((a) => req.headers.authorization === `Bearer ${a.channelAccessToken}`);

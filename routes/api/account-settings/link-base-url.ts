@@ -1,5 +1,3 @@
-// GET・PUT /api/account-settings/link-base-url。短縮リンク（アフィリエイト）のベース URL（line_account_id は __global__）
-// PUT はリンクのドメイン設定なので owner・admin だけ。空文字で消す
 import { defineHandler } from 'void';
 import { LINK_BASE_URL_KEY, getUrlSetting, setUrlSetting, urlSettingBody } from '../../../src/server/accounts';
 import { requireRole } from '../../../src/server/auth';

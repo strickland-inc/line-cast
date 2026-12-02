@@ -11,9 +11,7 @@ import { DEFAULT_SHELL_ENDPOINTS, roleLabel, type AdminShellData } from './types
 
 export interface AdminShellProps {
   data: AdminShellData;
-  /** Current path, e.g. from `useRouter().path`. Drives `aria-current`. */
   currentPath: string;
-  /** Use instead of the form post when switching accounts (tests, client state). */
   onSelectAccount?: (accountId: string) => void;
   children: ReactNode;
 }
@@ -92,11 +90,6 @@ function LogoutForm({ action }: { action: string }) {
   );
 }
 
-/**
- * Admin frame: skip link, header (product name, signed-in staff, logout),
- * the LINE account switcher and the menu in a sidebar (a drawer below 1024px),
- * and the `<main id="main">` that holds the page.
- */
 export function AdminShell({ data, currentPath, onSelectAccount, children }: AdminShellProps) {
   const baseId = `shell${useId()}`;
   const drawerId = `${baseId}-drawer`;
@@ -119,7 +112,6 @@ export function AdminShell({ data, currentPath, onSelectAccount, children }: Adm
     }
   }, [menuOpen]);
 
-  // Close the drawer after navigating.
   useEffect(() => {
     setMenuOpen(false);
   }, [currentPath]);
@@ -182,7 +174,6 @@ export function AdminShell({ data, currentPath, onSelectAccount, children }: Adm
           }
         }}
         onClick={(event) => {
-          // A click on the backdrop (outside the panel) closes the drawer.
           if (event.target === event.currentTarget) setMenuOpen(false);
         }}
       >

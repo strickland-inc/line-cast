@@ -1,4 +1,3 @@
-// LINE ログインと LIFF（/auth/line、/auth/oauth、/auth/callback、/api/liff/{config,profile,link,send-form-link}）。
 import {
   affiliateLinks,
   affiliates,
@@ -28,7 +27,6 @@ const LINE_USER = 'U' + 'a'.repeat(32);
 
 const now = '2026-11-26T10:00:00.000+09:00';
 
-/** ID トークンの照会。token が `good:<sub>` のときだけ、指定のチャネルで通す */
 function mockIdTokenVerify(channel = ENV_LOGIN, extra: Record<string, unknown> = {}) {
   lineApi.on('POST', '/oauth2/v2.1/verify', (req: RecordedRequest) => {
     const form = req.form();
@@ -154,7 +152,6 @@ describe('GET /auth/callback', () => {
     const [tracking] = await testDb().select().from(refTracking);
     expect(tracking).toMatchObject({ refCode: 'spring', entryRouteId: 'er1', gclid: 'G1', userAgent: IPHONE, ipAddress: '203.0.113.9' });
     expect(await testDb().select().from(friendTags).where(eq(friendTags.friendId, friend!.id))).toHaveLength(1);
-    // トークンの交換は、使ったログインのチャネルと Worker の callback の URL で
     const token = lineApi.calls('POST', '/oauth2/v2.1/token')[0]!.form();
     expect(token.get('redirect_uri')).toBe('https://linecast.test/auth/callback');
     expect(token.get('client_secret')).toBe('test-login-secret');
@@ -298,7 +295,6 @@ describe('POST /api/liff/link', () => {
     const account = await createLineAccount({ loginChannelId: '6000000001' });
     mockIdTokenVerify('6000000001');
     await createFriend({ lineUserId: LINE_USER });
-    // 計測リンクの ref で every-click のタグを付ける
     const tagId = crypto.randomUUID();
     await testDb().insert(tags).values({ id: tagId, name: 'tl-tag' });
     await testDb().insert(trackedLinks).values({ id: 'tl-1', name: 'TL', originalUrl: 'https://example.test', tagId, lineAccountId: account.id });

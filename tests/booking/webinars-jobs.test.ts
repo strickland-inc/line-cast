@@ -116,7 +116,6 @@ describe('個別相談の予約（consultation-slots と consultation-book）', 
     return { ...viewer, w, staffId, menuId, google };
   }
   const auth = (token: string) => ({ Authorization: `Bearer ${token}` });
-  // 2026-12-02 10:00 JST
   const slot = '2026-12-02T01:00:00.000Z';
 
   it('空き枠を返す。フォーム未送信なら 403 form_required', async () => {
@@ -147,7 +146,6 @@ describe('個別相談の予約（consultation-slots と consultation-book）', 
     const push = lineApi.calls('POST', '/v2/bot/message/push')[0]!;
     expect(push.headers['x-line-retry-key']).toBe(data.bookingId);
     expect(await count('messages_log', `friend_id = '${friend.id}' AND source = 'webinar'`)).toBe(1);
-    // 同じ人がもう一度押しても新しく作らず、今の予約を返す
     const again = await call('POST', `/api/liff/webinars/${w.slug}/consultation-book`, { headers: auth(token), json: { startsAt: slot } });
     expect(again.status).toBe(200);
     expect(again.json().data).toMatchObject({ bookingId: data.bookingId, created: false });

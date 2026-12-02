@@ -1,6 +1,3 @@
-// 分析と自動化の画面で出す、種類の名前。サーバーの入力の検査もこの一覧を使う。
-
-/** CV ポイントのイベントタイプ（/admin/conversions） */
 export const CONVERSION_EVENT_TYPES = [
   { value: 'friend_add', label: '友だち追加' },
   { value: 'rich_menu_tap', label: 'リッチメニュータップ' },
@@ -17,7 +14,6 @@ export function conversionEventLabel(value: string): string {
   return CONVERSION_EVENT_TYPES.find((t) => t.value === value)?.label ?? value;
 }
 
-/** オートメーションのトリガー（/admin/automations） */
 export const AUTOMATION_EVENT_TYPES = [
   { value: 'friend_add', label: '友だち追加' },
   { value: 'tag_change', label: 'タグ変更' },
@@ -32,7 +28,6 @@ export function automationEventLabel(value: string): string {
   return AUTOMATION_EVENT_TYPES.find((t) => t.value === value)?.label ?? value;
 }
 
-/** オートメーションのアクション（/admin/automations） */
 export const AUTOMATION_ACTION_TYPES = [
   { value: 'add_tag', label: 'タグ追加' },
   { value: 'remove_tag', label: 'タグ削除' },

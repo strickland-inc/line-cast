@@ -1,5 +1,3 @@
-// イベント予約の管理画面（pages/admin/events）だけが使う読み取り。
-// 書き込みと権限の確認は events/booking/admin.ts の処理を admin-views.ts の invokeAdminHandler で呼ぶ。
 import { lineAccounts } from '@schema';
 import { asc, db } from 'void/db';
 import { z } from 'zod';
@@ -12,7 +10,6 @@ export interface EventAccountOption {
   isActive: boolean;
 }
 
-/** 公開対象の候補と、予約の「経由アカ」の名前に使う。全アカウント（無効も含む）を表示順で返す */
 export async function listEventAccounts(): Promise<EventAccountOption[]> {
   const rows = await db
     .select({
@@ -31,7 +28,6 @@ export async function listActiveEventAccounts(): Promise<EventAccountOption[]> {
   return (await listEventAccounts()).filter((a) => a.isActive);
 }
 
-/** events.account_ids（JSON の文字列）を配列にする。壊れていれば空 */
 export function parseAccountIds(value: unknown): string[] {
   if (Array.isArray(value)) return value.filter((x): x is string => typeof x === 'string');
   if (typeof value !== 'string' || value === '') return [];
@@ -43,16 +39,12 @@ export function parseAccountIds(value: unknown): string[] {
   }
 }
 
-// ─── 画面から受ける本文 ─────────────────────────────────────────────────────
-
-
 const text = (max: number, label: string) =>
   z.string().max(max, { error: `${label}は${max}字以内で入力してください` }).optional().default('');
 const url = (label: string) =>
   text(2048, label).refine((v) => v.trim() === '' || /^https?:\/\//.test(v.trim()), {
     error: 'http:// か https:// で始まる URL を入力してください',
   });
-/** 選択肢の数値。'' は「なし」（null） */
 const choice = z.union([z.string(), z.number(), z.null()]).optional().transform((v, ctx) => {
   if (v === null || v === undefined || v === '') return null;
   const n = Number(v);
@@ -67,7 +59,6 @@ const flag = z
   .optional()
   .transform((v) => v === true || v === '1' || v === 'true');
 
-/** イベントの概要と公開設定（作成・保存で同じ形） */
 export const eventDraftBody = z.object({
   name: z
     .string({ error: 'イベント名は必須です' })
@@ -99,10 +90,6 @@ export type EventDraftBody = z.infer<typeof eventDraftBody>;
 const orNull = (v: string) => (v.trim() === '' ? null : v.trim());
 const bit = (v: boolean) => (v ? 1 : 0);
 
-/**
- * 管理 API（createEvent・updateEvent）に渡す本文にする。全項目を送る。
- * 横断のときは選択中のアカウントを account_ids に必ず入れ、先頭に置く。単一に戻すときは account_ids を消す。
- */
 export function toEventPayload(body: EventDraftBody, currentAccountId: string): Record<string, unknown> {
   const multi = body.target_type === 'multi-account-dedup';
   const ids = multi ? [currentAccountId, ...body.account_ids.filter((id) => id !== currentAccountId)] : null;
@@ -130,7 +117,6 @@ export function toEventPayload(body: EventDraftBody, currentAccountId: string): 
   };
 }
 
-/** 管理 API の誤りのコードを画面の文に */
 export const EVENT_ERROR_MESSAGES: Record<string, string> = {
   account_id_required: 'サイドバーでアカウントを選択してください',
   account_forbidden: 'このアカウントは操作できません',

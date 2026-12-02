@@ -1,6 +1,3 @@
-// LINE ログインの OAuth の state（`/auth/line`・`/auth/oauth` が作り、`/auth/callback` が読む）。
-// 形は `<base64url(JSON)>.<HMAC-SHA256 base64url>`。JSON に期限 `exp`（秒）を入れ、改ざんと使い回しを防ぐ。
-// 鍵は env の LINE_CHANNEL_SECRET。署名が合わないか期限切れの state は、空の state として扱う。
 import { env } from 'void/env';
 
 export const OAUTH_STATE_TTL_SECONDS = 30 * 60;
@@ -19,9 +16,7 @@ export interface OAuthState {
   utmSource: string;
   utmMedium: string;
   utmCampaign: string;
-  /** Messaging API の channel_id（`?account=` か、プールで選んだアカウント） */
   account: string;
-  /** 結び付ける users.id。callback で存在を確かめてから使う */
   uid: string;
   ig: string;
   iga: string;
@@ -60,7 +55,6 @@ export async function encodeOAuthState(state: OAuthState, nowEpochSeconds = Math
   return `${payload}.${await sign(payload)}`;
 }
 
-/** 署名と期限が合えば中身を返す。合わなければ null（呼び出し側は空の state として進める） */
 export async function decodeOAuthState(raw: string | undefined, nowEpochSeconds = Math.floor(Date.now() / 1000)): Promise<OAuthState | null> {
   if (!raw) return null;
   const dot = raw.lastIndexOf('.');

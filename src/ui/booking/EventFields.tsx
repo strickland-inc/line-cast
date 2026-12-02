@@ -1,5 +1,3 @@
-// イベントの「概要」と「公開設定」の入力欄。作成（/admin/events/new）と編集（/admin/events/edit）で使う。
-// 値は親が持つ（EventDraft）。誤りは欄の下に文で出す（aria-describedby で結ぶのは FormField）。
 import { Checkbox, Fieldset, RadioGroup, Select, Textarea, TextField } from '..';
 import {
   CANCEL_DEADLINE_OPTIONS,

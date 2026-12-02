@@ -1,4 +1,3 @@
-// POST /api/rich-menus/:id/image。JSON の base64 か、そのままの画像を LINE のメニューに上げる
 import { defineHandler } from 'void';
 import { ok } from '../../../../src/server/http';
 import { asRichMenuFailure, uploadLineRichMenuImage } from '../../../../src/server/richmenus';

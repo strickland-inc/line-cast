@@ -1,37 +1,3 @@
-// LINE Messaging API 互換のプロキシ `/line-api/*`（api.line.me）と `/line-api-data/*`（api-data.line.me）。
-// 外部のエージェントやスクリプトがベース URL を差し替えるだけで使え、送信を messages_log に残す。
-//
-// - 下の許可リストの method とパスだけを通す。外れたものは 404 `{message:'Not found'}`（リストに無い操作の存在を見せない）
-// - アカウントの設定を変える操作は、harness の API キーで呼んだときは owner だけ（403）。
-//   チャネルアクセストークンで呼んだ人はトークンを持っている＝LINE を直接呼べるので、役割は問わない
-// - 転送するパスは %デコードして検査した形にする。ID の区切りは英数字と `-` `_` だけを通すので、`%2F` や `..` は届かない
-//
-// 許可リスト（ID は英数字と `-` `_`）:
-// | 先         | method          | パス                                                            | 役割  |
-// |------------|-----------------|-----------------------------------------------------------------|-------|
-// | api        | POST            | /v2/bot/message/{push,multicast,broadcast,narrowcast,reply}     | 全員  |
-// | api        | POST            | /v2/bot/message/validate/{push,multicast,broadcast,narrowcast,reply} | 全員 |
-// | api        | GET             | /v2/bot/message/progress/narrowcast                             | 全員  |
-// | api        | GET             | /v2/bot/message/quota、/v2/bot/message/quota/consumption        | 全員  |
-// | api        | GET             | /v2/bot/message/delivery/{reply,push,multicast,broadcast}       | 全員  |
-// | api        | GET             | /v2/bot/message/aggregation/{info,list}                         | 全員  |
-// | api        | GET             | /v2/bot/info、/v2/bot/profile/{userId}、/v2/bot/followers/ids   | 全員  |
-// | api        | GET             | /v2/bot/insight/{message/delivery,followers,demographic,message/event,message/event/aggregation} | 全員 |
-// | api        | GET             | /v2/bot/group/{id}/{summary,members/count,members/ids,member/{userId}}、room も同じ（summary を除く） | 全員 |
-// | api        | POST            | /v2/bot/chat/loading/start、/v2/bot/chat/markAsRead             | 全員  |
-// | api        | GET・POST       | /v2/bot/richmenu/list、/v2/bot/richmenu、/v2/bot/richmenu/validate | 全員 |
-// | api        | GET・DELETE     | /v2/bot/richmenu/{richMenuId}                                   | 全員  |
-// | api        | POST・GET       | /v2/bot/richmenu/batch、/v2/bot/richmenu/validate/batch、/v2/bot/richmenu/progress/batch | 全員 |
-// | api        | POST            | /v2/bot/richmenu/bulk/{link,unlink}                             | 全員  |
-// | api        | GET・POST       | /v2/bot/richmenu/alias/list、/v2/bot/richmenu/alias             | 全員  |
-// | api        | GET・POST・DELETE | /v2/bot/richmenu/alias/{aliasId}                              | 全員  |
-// | api        | GET・DELETE     | /v2/bot/user/{userId}/richmenu（userId=all は全員の既定）        | 全員  |
-// | api        | POST            | /v2/bot/user/{userId}/richmenu/{richMenuId}                     | 全員  |
-// | api        | GET             | /v2/bot/channel/webhook/endpoint                                | 全員  |
-// | api        | PUT             | /v2/bot/channel/webhook/endpoint                                | owner |
-// | api        | POST            | /v2/bot/channel/webhook/test                                    | owner |
-// | data       | GET             | /v2/bot/message/{messageId}/content{,/preview,/transcoding}     | 全員  |
-// | data       | GET・POST       | /v2/bot/richmenu/{richMenuId}/content                           | 全員  |
 import { chats, friends, lineAccounts, messagesLog } from '@schema';
 import type { Context } from 'hono';
 import { count, db, eq, inArray } from 'void/db';
@@ -53,8 +19,6 @@ import {
   readPlanQuotaSnapshot,
   type PlanQuotaShortfall,
 } from './quota-alert';
-
-// ─── 許可リスト ──────────────────────────────────────────────────────────────
 
 type Requirement = 'any' | 'owner';
 
@@ -107,24 +71,16 @@ export const LINE_PROXY_ALLOWLIST: readonly AllowRule[] = [
   rule('data', ['GET', 'POST'], `/v2/bot/richmenu/${ID}/content`),
 ];
 
-/** 許可リストで当たる規則。HEAD は GET として見る。当たらなければ null */
 export function findAllowRule(host: LineProxyHost, method: string, path: string): AllowRule | null {
   const m = method.toUpperCase() === 'HEAD' ? 'GET' : method.toUpperCase();
   return LINE_PROXY_ALLOWLIST.find((r) => r.host === host && r.methods.includes(m) && r.path.test(path)) ?? null;
 }
 
-// ─── 定数 ────────────────────────────────────────────────────────────────────
-
-/** 送信の本文の上限（multicast の 500 人と 5 通で十分） */
 const MAX_SEND_BODY = 1024 * 1024;
-/** 送信以外（リッチメニュー画像など、バイナリ）の上限。LINE の画像の上限 1MB に余裕を持たせた */
 const MAX_BINARY_BODY = 3 * 1024 * 1024;
-/** 知らない宛先の友だちを作る数の上限。1 人ごとに getProfile と D1 の書き込みが要るので、サブリクエストを使い切らない */
 const MAX_FRIEND_CREATIONS = 20;
-/** messages_log は 12 列。D1 の 1 文 100 個の bind に収める */
 const ROWS_PER_INSERT = 8;
 const STATEMENTS_PER_BATCH = 50;
-/** IN (...) の bind も 100 個まで */
 const LOOKUP_CHUNK = 90;
 
 const SEND_PATHS = new Set([
@@ -136,29 +92,21 @@ const SEND_PATHS = new Set([
 ]);
 const BULK_PATHS = new Set(['/v2/bot/message/broadcast', '/v2/bot/message/multicast', '/v2/bot/message/narrowcast']);
 
-/** 送信を止めた 429 の出どころ。message は LINE と同じ文なので、source と reason で LINE 自身の 429 と見分ける */
 const LIMIT_SOURCE = 'line-harness';
 
 const AUTH_FAILED = {
   message: 'Authentication failed. Confirm that the access token in the authorization header is valid.',
 };
 
-/** push と multicast で友だちとして記録するのは実ユーザーだけ。グループ（C…）とルーム（R…）は記録しない */
 const LINE_USER_ID_RE = /^U[0-9a-f]{32}$/;
 
 const RESPONSE_HEADERS = ['content-type', 'x-line-request-id', 'x-line-accepted-request-id', 'retry-after'];
 
-// ─── 呼び出し元の解決 ────────────────────────────────────────────────────────
-
 interface ResolvedCaller {
-  /** LINE に送るときのチャネルアクセストークン */
   upstreamToken: string;
-  /** 登録済みのアカウントなら line_accounts.id。env の既定のトークンなら null */
   lineAccountId: string | null;
   accountName: string | null;
-  /** 有効なアカウントの数 */
   accountCount: number;
-  /** harness の API キーで来たときのスタッフ。チャネルアクセストークンなら null */
   staff: AuthenticatedStaff | null;
 }
 
@@ -166,12 +114,6 @@ function json(body: unknown, status: number): Response {
   return Response.json(body, { status });
 }
 
-/**
- * トークンをチャネルに解決する。順は次のとおり:
- * 1. 有効なアカウントのチャネルアクセストークン → そのアカウント
- * 2. env LINE_CHANNEL_ACCESS_TOKEN → lineAccountId null
- * 3. harness の API キー → X-Line-Account-Id（id か channel_id）、無ければ有効なアカウントがちょうど 1 つならそれ、0 なら env のトークン
- */
 async function resolveCaller(c: Context, token: string): Promise<ResolvedCaller | Response> {
   const active = await db.select().from(lineAccounts).where(eq(lineAccounts.isActive, 1));
   const accountCount = active.length;
@@ -203,8 +145,6 @@ async function resolveCaller(c: Context, token: string): Promise<ResolvedCaller 
   }
   return json({ message: 'No LINE account configured' }, 400);
 }
-
-// ─── messages_log への記録 ──────────────────────────────────────────────────
 
 type LogSource = 'external' | 'manual';
 
@@ -261,10 +201,6 @@ async function friendsByLineUserIds(userIds: string[]): Promise<Map<string, stri
   return found;
 }
 
-/**
- * 見たことの無い宛先の友だちを作る。line_account_id は新しく作った行にだけ入れる
- * （送信で既存の友だちのアカウントを付け替えない）。プロフィールが取れなくても行は作る。
- */
 async function createFriendForRecipient(client: LineClient, userId: string, lineAccountId: string | null): Promise<string | null> {
   try {
     let profile: Awaited<ReturnType<LineClient['getProfile']>> | null = null;
@@ -299,21 +235,12 @@ async function createFriendForRecipient(client: LineClient, userId: string, line
   }
 }
 
-/** 1:1 の push は担当者の手動送信と同じく、チャットを in_progress にする */
 async function touchChat(friendId: string): Promise<void> {
   const now = jstNow();
   await db.insert(chats).values({ id: crypto.randomUUID(), friendId, lastMessageAt: now, createdAt: now, updatedAt: now }).onConflictDoNothing();
   await db.update(chats).set({ status: 'in_progress', lastMessageAt: now, updatedAt: now }).where(eq(chats.friendId, friendId));
 }
 
-/**
- * 上流が 2xx を返した送信を記録する。投げない（送信は済んでいるので、記録の失敗で 200 を変えると再送＝二重送信になる）。
- * - push: 宛先の友だち（居なければ作る）に、メッセージ 1 通につき 1 行。delivery_type='push'。チャットを更新する
- * - multicast: 宛先ごと（重複を除く）に同じ。知らない宛先を作るのは 20 人まで
- * - broadcast: そのチャネルの追従者全員（followersForBroadcastLog）。delivery_type は NULL（月の送信数の数え方に合わせる）
- * - reply・narrowcast: 記録しない。reply の replyToken も narrowcast の対象も、Worker からは受け取った友だちを特定できず、
- *   行を作ると架空の送信になる（内部の reply は sendAndLog が残す）
- */
 async function logProxySend(caller: ResolvedCaller, path: string, rawBody: string, source: LogSource): Promise<void> {
   try {
     const parsed = JSON.parse(rawBody) as ParsedSend;
@@ -381,9 +308,6 @@ async function logProxySend(caller: ResolvedCaller, path: string, rawBody: strin
   }
 }
 
-// ─── 送信の門 ────────────────────────────────────────────────────────────────
-
-/** waitUntil が使えないとき（実行コンテキストの外）は、その場で待つ */
 async function runInBackground(c: Context, task: Promise<unknown>): Promise<void> {
   try {
     c.executionCtx.waitUntil(task);
@@ -392,7 +316,6 @@ async function runInBackground(c: Context, task: Promise<unknown>): Promise<void
   }
 }
 
-/** multicast の宛先のうち、friends に無いものの数（重複を除く） */
 async function countUnknownRecipients(userIds: string[]): Promise<number> {
   const unique = [...new Set(userIds.filter((u): u is string => typeof u === 'string'))];
   let known = 0;
@@ -404,12 +327,10 @@ async function countUnknownRecipients(userIds: string[]): Promise<number> {
   return unique.length - known;
 }
 
-/** 自前の上限（quota.ts）。止めるなら 429 の応答を返す */
 async function checkOwnLimits(caller: ResolvedCaller, path: string, parsed: ParsedSend): Promise<Response | null> {
   const usage = await getQuotaUsage();
   let estimate: number | null = null;
   if (usage.monthlyMessages.max > 0) {
-    // 記録できない一斉送信は、月間の上限があるあいだは通さない（数えられない送信になる）
     if (path === '/v2/bot/message/narrowcast') {
       return json(
         {
@@ -438,7 +359,6 @@ async function checkOwnLimits(caller: ResolvedCaller, path: string, parsed: Pars
     }
   }
   if (usage.exceeded || wouldExceedMonthlyQuota(usage, estimate)) {
-    // usage.exceeded は友だち数の上限でも立つ。理由まで monthly と言うと「追加メッセージを買う」誤った対処に誘う
     const monthlyOver = usage.monthlyMessages.max > 0 && usage.monthlyMessages.used >= usage.monthlyMessages.max;
     const friendsOver = usage.friends.max > 0 && usage.friends.used > usage.friends.max;
     return json(
@@ -453,7 +373,6 @@ async function checkOwnLimits(caller: ResolvedCaller, path: string, parsed: Pars
   return null;
 }
 
-/** 一斉送信の人数（LINE プランの残量と比べる）。multicast は重複を除いた宛先数、broadcast は配信できる友だち数、narrowcast は 0 */
 function bulkAudience(caller: ResolvedCaller, path: string, parsed: ParsedSend): number | (() => Promise<number>) {
   if (path === '/v2/bot/message/multicast') {
     return Array.isArray(parsed.to) ? new Set(parsed.to.filter((t): t is string => typeof t === 'string')).size : 0;
@@ -461,11 +380,9 @@ function bulkAudience(caller: ResolvedCaller, path: string, parsed: ParsedSend):
   if (path === '/v2/bot/message/broadcast' && (caller.lineAccountId || caller.accountCount <= 1)) {
     return allTargetGuardAudience(caller.lineAccountId, caller.accountCount <= 1);
   }
-  // narrowcast と、複数アカウントで未登録の env トークンの broadcast は人数が決まらない。残量 0 のときだけ止める
   return 0;
 }
 
-/** LINE プランの残量の送信前の検査。足りなければ通知を裏で走らせて 429 を返す */
 async function guardLinePlanQuota(c: Context, caller: ResolvedCaller, audience: number | (() => Promise<number>)): Promise<Response | null> {
   const shortfall = await getLinePlanQuotaShortfall(new LineClient(caller.upstreamToken), audience, caller.upstreamToken);
   if (!shortfall) return null;
@@ -479,10 +396,6 @@ async function guardLinePlanQuota(c: Context, caller: ResolvedCaller, audience: 
   );
 }
 
-/**
- * LINE が月間上限の 429 で拒んだ一斉送信を知らせる（送信前の検査が fail-open で通したときの最後の網）。
- * 残量は読み直して添える。読めなければ limit 0 の形で「超過した事実」だけを知らせる。投げない。
- */
 async function notifyUpstreamPlanQuota429(caller: ResolvedCaller, audience: number | (() => Promise<number>)): Promise<void> {
   try {
     let audienceCount = 0;
@@ -493,7 +406,6 @@ async function notifyUpstreamPlanQuota429(caller: ResolvedCaller, audience: numb
     }
     let shortfall: PlanQuotaShortfall = { limit: 0, consumption: 0, remaining: 0, audience: audienceCount };
     try {
-      // 429 の直後なので、送信前のキャッシュ（超過前の残量）を使わない
       const snapshot = await readPlanQuotaSnapshot(new LineClient(caller.upstreamToken));
       if (snapshot) shortfall = { ...snapshot, audience: audienceCount };
     } catch (error) {
@@ -513,7 +425,6 @@ function isMonthlyLimitBody(text: string): boolean {
   }
 }
 
-/** 受け取ったパスを %デコードする。ID に使えない文字（`/` `.` `%` など）はデコード後の許可リストの照合で落ちる */
 function decodePath(encoded: string): string | null {
   try {
     return decodeURIComponent(encoded);
@@ -522,13 +433,6 @@ function decodePath(encoded: string): string | null {
   }
 }
 
-// ─── 入口 ────────────────────────────────────────────────────────────────────
-
-/**
- * `/line-api/*`（host 'api'）と `/line-api-data/*`（host 'data'）の処理。
- * 応答は LINE のものをそのまま返す（返すヘッダは content-type・x-line-request-id・x-line-accepted-request-id・retry-after）。
- * 独自の失敗はどれも `{message}` の形（401 認証、400 アカウント指定と Source ヘッダ、403 役割、404 許可リスト外、413、429 送信の門、502 上流）。
- */
 export async function handleLineProxy(c: Context, host: LineProxyHost): Promise<Response> {
   const prefix = host === 'api' ? '/line-api' : '/line-api-data';
   const url = new URL(c.req.url);
@@ -547,7 +451,6 @@ export async function handleLineProxy(c: Context, host: LineProxyHost): Promise<
 
   const isSend = host === 'api' && method === 'POST' && SEND_PATHS.has(path);
 
-  // 自動の送信と、人が行う個別の返信を分ける。manual は 1:1 の push だけ。上流へは渡さない
   const requestedSource = c.req.header('X-Line-Harness-Source');
   let logSource: LogSource = 'external';
   if (isSend && requestedSource) {
@@ -558,7 +461,6 @@ export async function handleLineProxy(c: Context, host: LineProxyHost): Promise<
     logSource = 'manual';
   }
 
-  // 送信は記録のためにテキストで、それ以外（画像のアップロードなど）はバイトのまま読む
   let rawBody: string | undefined;
   let binaryBody: ArrayBuffer | undefined;
   if (method !== 'GET' && method !== 'HEAD') {
@@ -580,7 +482,6 @@ export async function handleLineProxy(c: Context, host: LineProxyHost): Promise<
     try {
       parsed = JSON.parse(rawBody) as ParsedSend;
     } catch {
-      // 壊れた本文は LINE に断らせる
     }
   }
   let audience: number | (() => Promise<number>) = 0;
@@ -617,8 +518,6 @@ export async function handleLineProxy(c: Context, host: LineProxyHost): Promise<
   }
 
   if (isSend && upstream.ok && rawBody) {
-    // 記録は応答を遅らせない（遅れるとクライアントが再送して二重送信になる）。
-    // ただし月間の上限があるときの broadcast と multicast は、記録してから返す（次の要求の門で数えるため）
     const logging = logProxySend(caller, path, rawBody, logSource);
     const awaitFirst =
       (path === '/v2/bot/message/broadcast' || path === '/v2/bot/message/multicast') && quotaConfig().monthlyMessagesMax > 0;
@@ -637,12 +536,10 @@ export async function handleLineProxy(c: Context, host: LineProxyHost): Promise<
     if (isMonthlyLimitBody(text)) {
       await runInBackground(c, notifyUpstreamPlanQuota429(caller, audience));
     } else {
-      // 文言が合わない 429 は網の外に落ちる。LINE が文言を変えたときに気づけるよう必ず残す
       console.warn(`[line-proxy] bulk send got a non-quota-matched 429 from LINE: ${text.slice(0, 200)}`);
     }
     return new Response(text, { status: upstream.status, headers: responseHeaders });
   }
 
-  // 本文は流したまま返す（api-data の画像や動画を文字列にしない）
   return new Response(upstream.body, { status: upstream.status, headers: responseHeaders });
 }

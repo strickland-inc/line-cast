@@ -1,4 +1,3 @@
-// 一斉配信の一覧。タブ（全部・単アカ配信・複アカ重複除外）は URL の ?tab= を切り替えるリンクで、現在のものに aria-current を付ける。
 import { Link } from '@void/react';
 import { useState } from 'react';
 import type { Href } from 'void/routes';

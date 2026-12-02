@@ -1,10 +1,8 @@
-// ウェビナーのテストのデータ。時刻は vi.setSystemTime で NOW に固定して使う。
 import { sql } from 'drizzle-orm';
 import { vi } from 'vite-plus/test';
 import { createFriend, createLineAccount, testDb } from '../helpers';
 import { mockLiffTokens } from './helpers';
 
-/** 2026-12-01 12:00 JST */
 export const NOW = new Date('2026-12-01T03:00:00Z');
 export const NOW_EPOCH = Math.floor(NOW.getTime() / 1000);
 
@@ -38,7 +36,6 @@ export async function insertWebinar(values: {
 
 export const onceAt = (epoch: number) => ({ type: 'once', at: new Date(epoch * 1000).toISOString() });
 
-/** LIFF のアカウント・友だち・ID トークン（`tok-viewer`） */
 export async function liffViewer() {
   const account = await createLineAccount({ liffId: '2000000001-abcdEFGH', loginChannelId: '2000000001' });
   const friend = await createFriend({ lineAccountId: account.id, isFollowing: 1 });

@@ -1,5 +1,3 @@
-// /admin/rich-menus/edit?id=。ページ（タブ）と領域の編集、画像、LINE への登録と取り下げ、削除。
-// 役割の制限は API と同じく無し（全員）。選択中のアカウントのメニューだけ扱う。
 import { defineHandler, defineHead, type InferProps } from 'void';
 import type { Href } from 'void/routes';
 import { createStorage } from 'void/storage';
@@ -39,7 +37,6 @@ async function groupResult(groupId: string, extra: Record<string, unknown> = {})
 }
 
 export const actions = {
-  /** 下書き保存。名前、文言、初期表示、全ページと全領域。isDefaultForAll は送らず、元のまま */
   save: defineHandler(async (c) => {
     await requirePageStaff(c);
     const body = await readActionBody(c);
@@ -61,7 +58,6 @@ export const actions = {
     setActionResult(c, await groupResult(groupId));
   }),
 
-  /** ページの画像。PNG か JPEG、1MB まで。保存済みのページだけ */
   uploadImage: defineHandler(async (c) => {
     await requirePageStaff(c);
     const body = await readActionBody(c);
@@ -77,7 +73,6 @@ export const actions = {
     setActionResult(c, { kind: 'richMenuImage', pageId, imageR2Key: saved.imageR2Key });
   }),
 
-  /** LINE に登録（再登録）。保存は画面が先に済ませる */
   publish: defineHandler(async (c) => {
     await requirePageStaff(c);
     const groupId = requireId(await readActionBody(c), 'groupId');
@@ -86,7 +81,6 @@ export const actions = {
     setActionResult(c, await groupResult(groupId));
   }),
 
-  /** LINE から取り下げ。警告があれば返す */
   unpublish: defineHandler(async (c) => {
     await requirePageStaff(c);
     const groupId = requireId(await readActionBody(c), 'groupId');
@@ -95,7 +89,6 @@ export const actions = {
     setActionResult(c, await groupResult(groupId, { warnings: result.warnings }));
   }),
 
-  /** 全体の削除。メニュー名を打たせて照合する。登録済みは断る */
   delete: defineHandler(async (c) => {
     await requirePageStaff(c);
     const body = await readActionBody(c);

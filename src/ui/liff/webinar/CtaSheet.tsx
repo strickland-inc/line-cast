@@ -1,4 +1,3 @@
-// CTA のフォームを出すシート。動画は後ろで再生し続ける。Dialog が焦点の閉じ込めと Esc を受け持つ。
 import { Button, Dialog, LoadingState } from '../../index';
 import type { LiffPageContext } from '../session';
 import { Consultation } from './Consultation';

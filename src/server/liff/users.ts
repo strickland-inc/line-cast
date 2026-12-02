@@ -1,5 +1,3 @@
-// 友だちを束ねる users（内部の UUID）。`/auth/callback` と `/api/liff/link` が使う最小の読み書きだけを持つ。
-// users の管理 API（routes/users.ts）は別の領域。
 import { friends, users } from '@schema';
 import { db, eq } from 'void/db';
 import { jstNow } from '../time';

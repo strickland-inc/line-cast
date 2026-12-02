@@ -1,6 +1,3 @@
-// google_calendar_connections の読み書きと、予約（bookings）の Google 同期。
-// トークンの列（access_token、refresh_token、api_key）は token-crypto.ts で暗号化して書き、読むときに戻す。
-// line-harness-oss が平文で入れた行はそのまま読め、次に書くとき（トークンの更新を含む）に暗号化する。
 import { googleCalendarConnections } from '@schema';
 import { db, eq, sql } from 'void/db';
 import { env } from 'void/env';
@@ -17,7 +14,6 @@ import { decryptToken, encryptToken, isEncryptedToken } from './token-crypto';
 
 export type ConnectionRow = typeof googleCalendarConnections.$inferSelect;
 
-/** トークンを復号した接続 */
 export interface CalendarConnection {
   id: string;
   calendarId: string;
@@ -25,7 +21,6 @@ export interface CalendarConnection {
   accessToken: string | null;
   refreshToken: string | null;
   apiKey: string | null;
-  /** 平文のまま残っている列があるか（次に書くときに暗号化する） */
   hasPlaintextSecrets: boolean;
 }
 
@@ -33,7 +28,6 @@ function encryptionKey(): string | undefined {
   return env.TOKEN_ENCRYPTION_KEY?.trim() || undefined;
 }
 
-/** 保存する前のトークンを暗号化する。鍵が無ければ TokenEncryptionUnavailableError */
 export async function sealToken(value: string | null | undefined): Promise<string | null> {
   return encryptToken(value ?? null, encryptionKey());
 }
@@ -58,10 +52,6 @@ export async function decryptConnection(row: Pick<ConnectionRow, 'id' | 'calenda
   };
 }
 
-/**
- * 平文のまま残った行を暗号化し直す（鍵があるときだけ）。失敗しても呼び出し元を止めない。
- * 「次に書くとき」の1つ。トークンを使うたびに呼ぶので、使われた接続から順に暗号化される。
- */
 export async function resealIfPlaintext(connection: CalendarConnection): Promise<void> {
   if (!connection.hasPlaintextSecrets || !encryptionKey()) return;
   try {
@@ -91,7 +81,6 @@ export async function clientForConnection(
     const clientId = credentials.oauthClientId?.trim();
     const clientSecret = credentials.oauthClientSecret?.trim();
     if (!clientId || !clientSecret) throw new Error('google_oauth_client_not_configured');
-    // access_token の期限の列が無いので、使うたびに取り直す
     accessToken = await refreshGoogleOAuthAccessToken({ refreshToken: connection.refreshToken, clientId, clientSecret });
   } else {
     accessToken = connection.accessToken;
@@ -100,8 +89,6 @@ export async function clientForConnection(
   await resealIfPlaintext(connection);
   return new GoogleCalendarClient(connection.calendarId, accessToken);
 }
-
-// ─── スタッフの接続（サロン予約） ───────────────────────────────────────────
 
 export async function getStaffConnectionRow(lineAccountId: string, staffId: string): Promise<ConnectionRow | null> {
   const row = await db.get<{ id: string }>(sql`
@@ -118,7 +105,6 @@ export async function getStaffCalendarConnection(lineAccountId: string, staffId:
   return row ? decryptConnection(row) : null;
 }
 
-/** スタッフの Google の予定。接続が無ければ null。Google が失敗したら投げる */
 export async function getStaffGoogleBusy(input: {
   lineAccountId: string;
   staffId: string;
@@ -132,17 +118,12 @@ export async function getStaffGoogleBusy(input: {
   return client.getFreeBusy(input.timeMin, input.timeMax);
 }
 
-/** 接続を確かめる（今から1分の FreeBusy を引く） */
 export async function verifyCalendarConnection(connection: CalendarConnection, credentials?: GoogleCredentials): Promise<void> {
   const client = await clientForConnection(connection, credentials);
   const now = new Date();
   await client.getFreeBusy(now.toISOString(), new Date(now.getTime() + 60_000).toISOString());
 }
 
-/**
- * スタッフの接続を保存する（OAuth のコールバックとサービスアカウントの接続）。
- * 有効な接続が既にあれば UPDATE、無ければ INSERT。トークンは暗号化して書く。
- */
 export async function upsertStaffConnection(input: {
   lineAccountId: string;
   staffId: string;
@@ -194,12 +175,6 @@ export async function upsertStaffConnection(input: {
   return { id };
 }
 
-// ─── 予約の同期 ─────────────────────────────────────────────────────────────
-
-/**
- * 予約が confirmed になったら Google に予定を作る。
- * external_event_id が空で、スタッフの有効な接続があるときだけ。event id は予約 UUID のハイフン抜き。
- */
 export async function syncConfirmedBookingToGoogle(
   bookingId: string,
   options: { addGoogleMeet?: boolean; credentials?: GoogleCredentials } = {},
@@ -252,7 +227,6 @@ export async function syncConfirmedBookingToGoogle(
   return { synced: true, eventId: created.eventId, calendarId: connection.calendarId, meetUrl: created.meetUrl };
 }
 
-/** 予約の Google の予定を消す。予定か接続が無ければ何もしない */
 export async function removeBookingFromGoogle(bookingId: string, credentials?: GoogleCredentials): Promise<void> {
   const row = await db.get<{ external_event_id: string | null; external_calendar_id: string | null; connection_id: string | null }>(sql`
     SELECT b.external_event_id, b.external_calendar_id, gc.id AS connection_id

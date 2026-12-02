@@ -1,4 +1,3 @@
-// /admin/automations/new。オートメーションの作成。
 import '../../../src/styles/pages/analytics.css';
 import type { Href } from 'void/routes';
 import { LinkButton, PageHeader } from '../../../src/ui';

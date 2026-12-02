@@ -1,6 +1,3 @@
-// 友だち登録と継続フォローの節目のマイル。6 時間ごとの cron から呼ぶ。
-// engagement_events の id と idempotency_key に追従の起点時刻を入れるので、何度走っても節目ごとに1回。
-// ブロックして追加し直すと起点が変わり、継続の節目は数え直しになる。
 import { db } from 'void/db';
 import type { JobContext } from '../jobs/context';
 import { toJstString } from '../time';
@@ -22,7 +19,6 @@ export interface FollowingMileageResult {
 }
 
 export interface FollowingMileageOptions {
-  /** 節目ごとに1回で作る上限。1〜2000、既定 1000（cron は 1000 を渡す） */
   limitPerMilestone?: number;
 }
 
@@ -33,7 +29,6 @@ export async function enqueueFollowingMileageMilestones(
   const limit = Math.min(2000, Math.max(1, options.limitPerMilestone ?? 1000));
   const now = toJstString(ctx.now);
   const totals: FollowingMileageResult = { eventsCreated: 0, queued: 0 };
-  // engagement_events は program_id で mileage_programs を参照する。bootstrap には行が無い
   await ensureDefaultMileageProgram();
 
   for (const milestone of FOLLOWING_MILESTONES) {

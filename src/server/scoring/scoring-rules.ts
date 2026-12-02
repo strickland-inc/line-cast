@@ -1,5 +1,3 @@
-// スコアリングのルール（scoring_rules）と友だちのスコア。
-// 加算そのもの（addScore・applyScoring）は friends の領域にある。
 import { friendScores, friends, scoringRules } from '@schema';
 import { db, desc, eq } from 'void/db';
 import { z } from 'zod';
@@ -29,7 +27,6 @@ export const addFriendScoreBody = z.object({
   reason: z.string().nullish(),
 });
 
-/** 一覧の形（updatedAt を含む） */
 export function serializeScoringRule(row: ScoringRuleRow) {
   return {
     id: row.id,
@@ -75,7 +72,6 @@ export async function deleteScoringRule(id: string): Promise<void> {
   await db.delete(scoringRules).where(eq(scoringRules.id, id));
 }
 
-/** 今のスコアと履歴（新しい順、件数の上限なし）。友だちが居なくても 0 と空の履歴 */
 export async function getFriendScoreWithHistory(friendId: string) {
   const [currentScore, history] = await Promise.all([
     getFriendScore(friendId),
@@ -94,9 +90,6 @@ export async function getFriendScoreWithHistory(friendId: string) {
   };
 }
 
-/**
- * 手でスコアを足す。友だちが無ければ 404（外部キーの誤りを 500 にしない）。
- */
 export async function addManualScore(friendId: string, input: z.infer<typeof addFriendScoreBody>) {
   const [friend] = await db.select({ id: friends.id }).from(friends).where(eq(friends.id, friendId)).limit(1);
   if (!friend) throw new ApiError(404, 'Friend not found');

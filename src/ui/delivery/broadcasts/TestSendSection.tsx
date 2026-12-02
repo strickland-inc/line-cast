@@ -1,4 +1,3 @@
-// テスト送信。アカウントのテスト送信先へだけ送る。送ったあと10秒は押せない。送信先が無ければアカウント設定へ案内する。
 import { Link } from '@void/react';
 import { useEffect, useState } from 'react';
 import type { Href } from 'void/routes';

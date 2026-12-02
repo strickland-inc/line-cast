@@ -1,4 +1,3 @@
-// シナリオの読み取りの画面: 配信予定の時刻表、到達率、登録者1人ずつの状態、手での登録。
 import { messagesLog, scenarioSteps } from '@schema';
 import { and, asc, db, eq, sql } from 'void/db';
 import { getFriendById } from '../friends/friends';
@@ -13,10 +12,6 @@ const WEEKDAY_JA = ['日', '月', '火', '水', '木', '金', '土'] as const;
 const epochDay = (d: Date) => Math.floor(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) / 86_400_000);
 const pad = (n: number) => String(n).padStart(2, '0');
 
-/**
- * 配信予定の時刻表（揺らぎなし）。時刻は「JST の時計の値を UTC の欄に入れた Date」で計算し、`+09:00` を付けて返す。
- * Day N は暦の日の差。表示の時:分と曜日は UTC の欄から読む（実行環境の TZ に頼らない）。
- */
 export async function previewScenario(scenarioId: string, startAtParam: string | undefined, now: Date = new Date()) {
   const scenario = await requireScenario(scenarioId);
   let base = now;
@@ -44,10 +39,6 @@ export async function previewScenario(scenarioId: string, startAtParam: string |
   return { startAt: shiftedToJstString(startAt), steps: timeline };
 }
 
-/**
- * 到達率。分母は登録した友だちの数（同じ友だちの再登録は1人）。
- * 「到達」は messages_log にそのステップの outgoing・source='scenario' の行があること。
- */
 export async function scenarioStats(scenarioId: string) {
   await requireScenario(scenarioId);
   const counts = await db.get<{ total: number; active_count: number; completed_count: number; paused_count: number }>(sql`
@@ -98,11 +89,6 @@ interface EnrollmentRow {
   next_delay_minutes: number | null;
 }
 
-/**
- * 登録者1人ずつの、今いるステップと次のステップ（新しく更新された順）。
- * 次のステップは cron と同じく「current_step_order より大きい最小の step_order」。
- * note は判定ではなく事実（条件の有無と配信待ち）だけを書く。
- */
 export async function listEnrollments(scenarioId: string, statusParam: string | undefined, limitParam: string | undefined) {
   await requireScenario(scenarioId);
   const status = (statusParam ?? '').trim();
@@ -158,10 +144,6 @@ export async function listEnrollments(scenarioId: string, statusParam: string | 
   });
 }
 
-/**
- * 手での登録。その場では送らない（配信は cron）。完了していない登録が既にあれば 409。
- * シナリオの is_active とアカウントの一致は確かめない。
- */
 export async function enrollManually(scenarioId: string, friendId: string): Promise<FriendScenarioRow> {
   await requireScenario(scenarioId);
   if (!(await getFriendById(friendId))) throw new ApiError(404, 'Friend not found');

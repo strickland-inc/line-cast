@@ -1,7 +1,3 @@
-// 回答のあとの個別相談の予約。フォームに `consultationWebinarSlug` があるときだけ。
-//   GET  /api/liff/webinars/:slug/consultation-slots   空き枠
-//   POST /api/liff/webinars/:slug/consultation-book    {startsAt}。409 は枠が埋まったので空き枠を読み直す
-// この 2 本は失敗の形が `{ ok:false, error }`（success ではない）。
 import { useCallback, useEffect, useState } from 'react';
 import { Button, Icon, LoadingState, Notification, VisuallyHidden } from '../../index';
 import { apiCall, bearer } from '../api';
@@ -194,7 +190,6 @@ function SlotPicker({ session, slug, availability, onReload, onBooked }: SlotPic
       });
       onBooked(booked);
     } catch (err) {
-      // 枠が先に埋まったときは、空き枠を読み直して選び直させる
       if (err instanceof ConsultationCallError && err.status === 409) {
         onReload();
         return;

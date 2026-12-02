@@ -1,4 +1,3 @@
-// 着地ページ（/r/:ref、/r/:ref/help、/o）、/api/qr、LIFF の画面のパスの OGP（middleware/06.og-preview.ts）。
 import { affiliateLinks, affiliates, entryRoutes, events, forms, poolAccounts, trafficPools } from '@schema';
 import { eq } from 'drizzle-orm';
 import { describe, expect, it } from 'vite-plus/test';
@@ -135,7 +134,6 @@ describe('LIFF の画面のパスの OGP', () => {
   });
 });
 
-/** PNG を読み、白黒の画素の行を返す（8 ビットのグレースケール、フィルタなしだけ） */
 async function decodePng(bytes: Uint8Array): Promise<{ width: number; rows: Uint8Array[] }> {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   let pos = 8;
@@ -185,7 +183,6 @@ describe('GET /api/qr', () => {
         expect(pixel === 0).toBe(qr.modules[y]![x]);
       }
     }
-    // 余白（quiet zone）は白
     expect(png.rows[0]!.every((p) => p === 255)).toBe(true);
   });
 

@@ -1,13 +1,9 @@
-// GET /api/liff/webinars/:slug の応答は `{success}` で包まれない。
-// 4つの形（見逃し再生・ライブ・待機ルーム・予約メニュー）を live と waiting で見分ける。
-
 export interface LegacyCta {
   label: string;
   url: string;
   showAtSeconds: number;
 }
 
-/** チャット欄に流れる CTA カード。kind='form' は埋め込みフォーム、'url' は外部 URL */
 export interface CtaCard {
   id: string;
   atSeconds: number;
@@ -127,7 +123,6 @@ export interface BookedConsultation {
   created: boolean;
 }
 
-/** シートの状態。開いていなければ null */
 export type SheetState =
   | { cta: CtaCard; phase: 'loading' }
   | { cta: CtaCard; phase: 'form'; def: FormDef }

@@ -1,5 +1,3 @@
-// GET /api/automations（一覧。?lineAccountId= でそのアカウントと共通の行）
-// POST /api/automations（owner・admin。作成。line_account_id は作成の INSERT で書く）
 import { defineHandler } from 'void';
 import { requireRole } from '../../../src/server/auth';
 import { createAutomation, createAutomationBody, listAutomations, serializeAutomation } from '../../../src/server/automations';

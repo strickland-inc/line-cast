@@ -1,5 +1,3 @@
-// GET /api/auto-replies（全員。?accountId でそのアカウントとアカウント未指定の行。アカウントごとに実際に返信するかつき）
-// POST /api/auto-replies（owner・admin。作成）
 import { defineHandler } from 'void';
 import { z } from 'zod';
 import { requireRole } from '../../../src/server/auth';

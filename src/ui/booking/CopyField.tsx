@@ -13,18 +13,12 @@ async function copyText(value: string): Promise<boolean> {
 
 export interface CopyButtonProps {
   value: string;
-  /** Button text, e.g. 「専用URLをコピー」. Include what is copied so the name is unique in a table. */
   children: string;
-  /** Extra context for screen readers when the visible text repeats per row (e.g. the row's name). */
   'aria-label'?: string;
   disabled?: boolean;
   size?: 'sm' | 'md';
 }
 
-/**
- * A button that copies a value. The result is announced in a polite live region next to it.
- * When the clipboard is not available, the value is shown in the status so it can be copied by hand.
- */
 export function CopyButton({ value, children, disabled, size = 'sm', ...rest }: CopyButtonProps) {
   const [status, setStatus] = useState('');
   return (
@@ -49,20 +43,13 @@ export function CopyButton({ value, children, disabled, size = 'sm', ...rest }: 
 }
 
 export interface CopyFieldProps {
-  /** Visible label of the read-only field. */
   label: string;
   value: string;
   hint?: string;
-  /** Label of the copy button. Defaults to 「コピー」. */
   buttonLabel?: string;
   className?: string;
 }
 
-/**
- * A read-only text field with a copy button. The result (「コピーしました」 or
- * 「選択しました。手動でコピーしてください」) is announced in a polite live region.
- * When the clipboard API is not available the text is selected instead.
- */
 export function CopyField({ label, value, hint, buttonLabel = 'コピー', className }: CopyFieldProps) {
   const id = `copy${useId()}`;
   const input = useRef<HTMLInputElement>(null);

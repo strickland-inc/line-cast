@@ -20,7 +20,6 @@ export function BookingConfirmScreen({ ctx, event, slot, onBack, onDone }: Booki
   const [note, setNote] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // 同じ画面での再送は同じキーにして、通信が切れて押し直しても予約が二重にならないようにする
   const [idempotencyKey] = useState(() => crypto.randomUUID());
 
   const submit = async () => {

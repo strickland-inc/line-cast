@@ -1,5 +1,3 @@
-// 動画の再生。iOS は native HLS、それ以外は hls.js を使う側のときだけ動的に読む。
-// ライブは時計（期待位置）が真で、動画は従う側。見逃し再生とプレビューは動画の時間が真。
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { DRIFT_TOLERANCE, buildPlaylistUrl, followsVideoClock } from './helpers';
 
@@ -11,16 +9,13 @@ export interface UsePlayerOptions {
   preview: boolean;
   replay: boolean;
   durationSeconds: number;
-  /** 期待位置（秒）。ライブの時計 */
   getExpected: () => number;
-  /** 配信が終わったら false にする（再同期とやり直しを止める） */
   active: boolean;
 }
 
 export interface PlayerControls {
   muted: boolean;
   paused: boolean;
-  /** 自動再生は始まったが、音声はまだ利用者の操作待ち */
   needsTap: boolean;
   error: PlayerError | null;
   toggleMute: () => void;
@@ -91,16 +86,12 @@ export function usePlayer(options: UsePlayerOptions): PlayerControls {
       listen('pause', () => setPaused(true));
       if (!ownsClock) return;
 
-      // iOS の native HLS は loadedmetadata 直後の currentTime 代入が 0 に巻き戻ることがある。
-      // 再生が立ち上がるイベントで位置を確かめ、ずれていたら入れ直して途中参加を保証する
       const verifyPosition = () => {
         const pos = expectedRef.current();
         if (pos > DRIFT_TOLERANCE && Math.abs(v.currentTime - pos) >= DRIFT_TOLERANCE) v.currentTime = pos;
       };
       listen('canplay', verifyPosition);
       listen('playing', verifyPosition);
-      // ライブに一時停止は無い。イヤホンを外した・経路が変わったなどの OS 起因の pause は再生へ戻し、
-      // 戻ったあとの位置はドリフト補正が追いつかせる。終了後とバックグラウンドは戻さない
       const resumable = () => activeRef.current && document.visibilityState === 'visible' && expectedRef.current() < durationSeconds;
       listen('pause', () => {
         if (!resumable()) return;
@@ -117,7 +108,6 @@ export function usePlayer(options: UsePlayerOptions): PlayerControls {
     };
   }, [videoRef, playlistUrl, preview, replay, durationSeconds, ownsClock, attempt]);
 
-  // タブへ戻ったとき、ライブ位置へ入れ直して再生を続ける。バックグラウンド復帰でブラウザが muted に戻すことがある
   useEffect(() => {
     if (!ownsClock || !active) return;
     const onVisible = () => {

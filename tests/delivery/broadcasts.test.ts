@@ -158,7 +158,6 @@ describe('POST /api/broadcasts/:id/send', () => {
     expect(sent).toHaveLength(1);
     expect(sent[0]!.headers['x-line-retry-key']).toMatch(/^[0-9a-f-]{36}$/);
     expect(await testDb().select().from(broadcastInsights)).toHaveLength(1);
-    // 宛先ごとの記録は書かない（自前の月間上限は success_count で数える）
     expect(await logsFor(row.id)).toHaveLength(0);
     expect((await call('POST', `/api/broadcasts/${row.id}/send`, { bearer: OWNER })).status).toBe(409);
   });
@@ -210,7 +209,6 @@ describe('POST /api/broadcasts/:id/send', () => {
     expect(after.status).toBe('draft');
     expect(after.lastError).toContain('クォータ超過 (429)');
     expect((await testDb().select().from(notifications)).map((n) => n.metadata)).toEqual([expect.stringContaining('upstream-429')]);
-    // cron も拾わない
     await processScheduledBroadcasts(await jobCtx());
     expect(lineApi.calls('POST', '/v2/bot/message/broadcast')).toHaveLength(1);
   });

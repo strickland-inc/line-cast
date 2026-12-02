@@ -1,4 +1,3 @@
-// POST /api/rich-menus/:id/default。全員の既定にする（rich_menu_groups.is_default_for_all は変えない）
 import { defineHandler } from 'void';
 import { ok } from '../../../../src/server/http';
 import { asRichMenuFailure, setLineDefaultRichMenu } from '../../../../src/server/richmenus';

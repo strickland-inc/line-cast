@@ -1,10 +1,7 @@
-// 友だちのマイルの読み取り。残高と履歴。
-// 財布は friends.user_id で束ねる。結び付いていない友だちは、その行だけの財布。
 import { db, sql } from 'void/db';
 import { DEFAULT_MILEAGE_PROGRAM_ID, ensureBuiltInProgram } from './events';
 import type { MileageEntryStatus, MileageEntryType } from './ledger';
 
-/** `ml`（mileage_ledger）と `identity`（その友だちの user_id）が要る。値は friendId を1つ取る */
 export function mileageWalletScope(friendId: string) {
   return sql`(
     ml.beneficiary_friend_id = ${friendId}
@@ -96,7 +93,6 @@ export interface FriendMileage {
   history: MileageHistoryItem[];
 }
 
-/** 友だちの残高と、新しい順の履歴（最大 limit 件、1〜100） */
 export async function getFriendMileage(
   friendId: string,
   options: { limit?: number; programId?: string } = {},

@@ -1,4 +1,3 @@
-// LIFF の入口。中身は src/ui/liff/LiffApp.tsx
 import { LiffApp } from '../src/ui/liff/LiffApp';
 import type { Props } from './index.server';
 

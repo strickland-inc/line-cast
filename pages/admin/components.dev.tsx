@@ -1,5 +1,3 @@
-// /admin/components（開発サーバーだけ）。src/ui の部品と状態を1画面に並べた見本。見た目の確認に使う。
-// 管理画面の枠も、見本のデータ（下の demoShell）で一緒に描く。
 import { useState } from 'react';
 import type { Href } from 'void/routes';
 import {

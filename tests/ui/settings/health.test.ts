@@ -1,4 +1,3 @@
-// /admin/health の loader と action（見るのは全員、移行は owner と admin）。
 import { accountHealthLogs, friends } from '@schema';
 import { eq } from 'drizzle-orm';
 import { describe, expect, it } from 'vite-plus/test';

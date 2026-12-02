@@ -1,4 +1,3 @@
-// /admin/scoring（マイル）。付与ルールの調整と、同じ人をまとめた保有マイルのランキング。
 import '../../../src/styles/pages/analytics.css';
 import { useRouter } from '@void/react';
 import { useState } from 'react';

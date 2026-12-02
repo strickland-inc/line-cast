@@ -1,17 +1,3 @@
-// 開発のときだけ使う、LIFF SDK と LIFF の API の偽物。LINE のアプリも本物の ID トークンも無い手元で、
-// 画面を描いて撮るために使う。`npm run dev` で `/?liffMock=1&page=...` を開く。
-//
-// 本番には入らない仕組みは2重にしてある。
-// 1. pages/index.server.ts の loader は import.meta.env.DEV のときだけ `liffMock` を読む
-// 2. LiffApp は import.meta.env.DEV のときだけこのファイルを import する（build では分岐ごと消える）
-//
-// 印（`?liffMock=` にカンマで並べる）
-// - `1`        友だち・LINE アプリの中・API は正常
-// - `stranger` 友だちでない。1回目の getFriendship だけ false（画面を裏へ回して戻すと追加済みになる）
-// - `browser`  LINE アプリの外（isInClient が false）
-// - `empty`    一覧を空で返す（画面ごとの fixtures が見る）
-// - `fail`     起動に要る API 以外を 500 にする
-// - `slow`     API の応答を 1.5 秒遅らせる（読み込み中の表示を撮る）
 import type { LiffProfile, LiffSdk } from '../sdk';
 import { routes as affiliate } from './fixtures/affiliate';
 import { routes as core } from './fixtures/core';
@@ -29,12 +15,10 @@ export const MOCK_PROFILE: LiffProfile = {
 };
 
 function base64url(value: string): string {
-  // btoa は Latin1 しか受けないので、UTF-8 のバイト列にしてから
   const bytes = new TextEncoder().encode(value);
   return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-/** 形だけの ID トークン（署名は無い）。exp は 1 時間後なので、古いトークンとしては扱われない */
 export function mockIdToken(now: number = Date.now()): string {
   const header = base64url(JSON.stringify({ alg: 'none', typ: 'JWT' }));
   const payload = base64url(JSON.stringify({ sub: MOCK_PROFILE.userId, name: MOCK_PROFILE.displayName, exp: Math.floor(now / 1000) + 3600 }));
@@ -78,7 +62,6 @@ async function readBody(init: RequestInit | undefined): Promise<unknown> {
   }
 }
 
-/** 偽の fetch。ROUTES に当たらない要求は本物の fetch に渡す */
 export function createMockFetch(scenario: MockScenario, realFetch: typeof fetch, routes: MockRoute[] = ROUTES): typeof fetch {
   return async (input, init) => {
     const href = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;

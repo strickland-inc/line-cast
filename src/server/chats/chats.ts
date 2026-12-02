@@ -1,5 +1,3 @@
-// 個別チャット（/api/chats）。
-// 一覧と詳細の `id` は friend_id（`POST /api/chats` だけは chats.id を返す）。
 import { friends, messagesLog } from '@schema';
 import { and, db, desc, eq, isNull, ne, or, sql } from 'void/db';
 import { z } from 'zod';
@@ -18,14 +16,11 @@ import { listAllUnansweredRows } from './unanswered';
 
 const notTest = or(isNull(messagesLog.deliveryType), ne(messagesLog.deliveryType, 'test'));
 
-// ─── 一覧 ─────────────────────────────────────────────────────────────────
-
 export interface ListChatsOptions {
   status?: string;
   operatorId?: string;
   lineAccountId?: string;
   unansweredOnly?: boolean;
-  /** 1〜1000。既定 300 */
   limit?: number;
   beforeAt?: string;
   beforeId?: string;
@@ -52,10 +47,6 @@ export function readChatListLimit(raw: string | undefined): number {
   return Number.isFinite(n) ? Math.min(1000, Math.max(1, n)) : 300;
 }
 
-/**
- * メッセージの履歴（test 配信を除く）か chats の行がある友だち。最後のメッセージが新しい順。
- * `unansweredOnly` のときは全件を取り、未返信の判定で絞って、未返信の受信で上書きして並べ直す（カーソルは見ない）。
- */
 export async function listChats(opts: ListChatsOptions) {
   let unanswered: Map<string, Awaited<ReturnType<typeof listAllUnansweredRows>>[number]> | null = null;
   if (opts.unansweredOnly) {
@@ -84,7 +75,6 @@ export async function listChats(opts: ListChatsOptions) {
     conditions.push('(d.last_message_at < ? OR (d.last_message_at = ? AND d.friend_id < ?))');
     values.push(opts.beforeAt, opts.beforeAt, opts.beforeId);
   }
-  // 未返信だけのときは全件（SQLite の LIMIT -1 は上限なし）
   values.push(opts.unansweredOnly ? -1 : (opts.limit ?? 300));
   const pageNeedsChats = Boolean(opts.status || opts.operatorId);
   const latestChatJoin = `LEFT JOIN chats c ON c.id = (SELECT id FROM chats WHERE friend_id = f.id ORDER BY created_at DESC LIMIT 1)`;
@@ -169,9 +159,6 @@ export async function listChats(opts: ListChatsOptions) {
   return data;
 }
 
-// ─── 詳細 ─────────────────────────────────────────────────────────────────
-
-/** `:id` は chats.id か friend.id。chats の行は作らない。無ければ 404 `Chat not found` */
 export async function getChatDetail(rawId: string) {
   let chat = await getChatById(rawId);
   let friendId: string;
@@ -188,7 +175,6 @@ export async function getChatDetail(rawId: string) {
     .from(friends)
     .where(eq(friends.id, friendId))
     .limit(1);
-  // 新しい 1000 件を古い順に
   const messages = (
     await db
       .select({
@@ -217,8 +203,6 @@ export async function getChatDetail(rawId: string) {
   };
 }
 
-// ─── 作成・更新 ───────────────────────────────────────────────────────────
-
 export const createChatBody = z.object(
   {
     friendId: z.string({ error: 'friendId is required' }).min(1, { error: 'friendId is required' }),
@@ -228,7 +212,6 @@ export const createChatBody = z.object(
   { error: 'friendId is required' },
 );
 
-/** 1 友だち 1 行。既にあればそれを返す。`lineAccountId` があれば既存の行でも上書きする */
 export async function createChatForFriend(input: z.infer<typeof createChatBody>): Promise<ChatRow> {
   const chat = await createChat({ friendId: input.friendId, operatorId: input.operatorId ?? null });
   if (input.lineAccountId) {
@@ -247,10 +230,6 @@ export const updateChatBody = z.object(
   { error: 'Invalid body' },
 );
 
-/**
- * `:id`（chats.id か friend.id）の行を引く。friend.id で行が無ければ、最後のメッセージの時刻で
- * `resolved` の行を作る（push だけを受けた友だちもチャットの画面に出すため）。友だちも居なければ null。
- */
 export async function resolveOrCreateChat(id: string): Promise<ChatRow | null> {
   const existing = await getChatById(id);
   if (existing) return existing;
@@ -274,14 +253,11 @@ export async function updateChatState(id: string, input: z.infer<typeof updateCh
   return { id: updated.friendId, friendId: updated.friendId, operatorId: updated.operatorId, status: updated.status, notes: updated.notes };
 }
 
-// ─── 入力中の表示と送信 ───────────────────────────────────────────────────
-
 export function clampLoadingSeconds(value: unknown): number {
   const n = typeof value === 'number' && Number.isFinite(value) ? Math.floor(value) : 5;
   return Math.min(60, Math.max(5, n));
 }
 
-/** LINE に「入力中」を出す。送信元は友だちのアカウント（割り当て済みのアカウントが使えなければ止める） */
 export async function startChatLoading(id: string, loadingSeconds: number) {
   const chat = await resolveOrCreateChat(id);
   if (!chat) throw new ApiError(404, 'Chat not found');
@@ -301,7 +277,6 @@ export const sendChatBody = z.object(
   { error: 'content is required' },
 );
 
-/** 管理画面の個別送信。送った本文（計測リンクに変えた後）を messages_log に `manual` で残し、チャットを `in_progress` にする */
 export async function sendChatMessage(id: string, body: z.infer<typeof sendChatBody>, requestOrigin: string) {
   const chat = await resolveOrCreateChat(id);
   if (!chat) throw new ApiError(404, 'Chat not found');
@@ -316,7 +291,6 @@ export async function sendChatMessage(id: string, body: z.infer<typeof sendChatB
   if (body.trackLinks !== false) {
     tracked = await autoTrackContent(messageType, body.content, workerUrl, { lineAccountId: sender.lineAccountId });
   }
-  // 計測を止めても、既にある /t リンクにはこの1人の印を付ける。画像の URL は触らない
   if (tracked.messageType !== 'image') {
     tracked = { ...tracked, content: await appendFriendToTrackedLinks(tracked.content, workerUrl, friend.id) };
   }

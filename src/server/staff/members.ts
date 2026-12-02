@@ -1,5 +1,3 @@
-// スタッフ（staff_members）の読み書き。
-// API キーは staff_members.api_key に平文で持ち、cookie `lh_admin_session` の値にもなる（auth/session.ts）。
 import { staffMembers } from '@schema';
 import { and, asc, count, db, eq } from 'void/db';
 import type { AuthenticatedStaff, Role } from '../auth/types';
@@ -14,7 +12,6 @@ export const STAFF_ROLES = ['owner', 'admin', 'staff'] as const satisfies readon
 export const STAFF_NOT_FOUND = 'Staff member not found';
 export const LAST_OWNER_MESSAGE = 'オーナーは最低1人必要です';
 
-/** 応答の形。apiKey は既定で `lh_****<末尾4字>` に伏せる */
 export interface SerializedStaff {
   id: string;
   name: string;
@@ -43,7 +40,6 @@ export function serializeStaff(row: StaffMemberRow, masked = true): SerializedSt
   };
 }
 
-/** `lh_` + 16 バイトの16進 */
 export function generateApiKey(): string {
   const bytes = new Uint8Array(16);
   crypto.getRandomValues(bytes);
@@ -59,7 +55,6 @@ export async function getStaffMember(id: string): Promise<StaffMemberRow | null>
   return row ?? null;
 }
 
-/** `GET /api/staff/me` の中身。env の API キーで入った owner は DB に行が無い */
 export async function getMe(current: AuthenticatedStaff): Promise<{ id: string; name: string; role: Role; email: string | null }> {
   if (current.id === ENV_OWNER.id) return { id: ENV_OWNER.id, name: ENV_OWNER.name, role: 'owner', email: null };
   const member = await getStaffMember(current.id);
@@ -100,7 +95,6 @@ export interface UpdateStaffInput {
   isActive?: boolean;
 }
 
-/** 最後の有効な owner を降格・無効化しようとしたら 400 */
 export async function updateStaffMember(id: string, input: UpdateStaffInput): Promise<StaffMemberRow> {
   const target = await getStaffMember(id);
   if (!target) throw new ApiError(404, STAFF_NOT_FOUND);
@@ -120,7 +114,6 @@ export async function updateStaffMember(id: string, input: UpdateStaffInput): Pr
   return row;
 }
 
-/** 物理削除。自分自身と、最後の有効な owner は消せない */
 export async function deleteStaffMember(id: string, current: AuthenticatedStaff): Promise<void> {
   if (id === current.id) throw new ApiError(400, '自分自身は削除できません');
   const target = await getStaffMember(id);
@@ -131,7 +124,6 @@ export async function deleteStaffMember(id: string, current: AuthenticatedStaff)
   await db.delete(staffMembers).where(eq(staffMembers.id, id));
 }
 
-/** API キーを作り直す。古いキーで張った cookie はこの時点で無効になる */
 export async function regenerateStaffApiKey(id: string): Promise<string> {
   const apiKey = generateApiKey();
   const [row] = await db

@@ -1,5 +1,3 @@
-// /admin/emergency。予約済みの一斉配信、シナリオ、オートメーション、自動返信、リマインダをまとめて止める。
-// 実行は owner と admin。結果は種類ごとに出し、1つでも失敗したら失敗と表示する。
 import '../../../src/styles/pages/settings.css';
 import { useState } from 'react';
 import {

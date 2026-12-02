@@ -1,4 +1,3 @@
-// /admin/webinars の3画面。loader と action（認証、役割、入力の誤り、DB への反映、動画のアップロード）と、主な表示。
 import '../happy';
 import { webinarComments, webinarCtas, webinars } from '@schema';
 import { eq } from 'void/db';

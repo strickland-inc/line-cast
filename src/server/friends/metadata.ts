@@ -1,21 +1,12 @@
-// friends.metadata（JSON の文字列）の読み書き。
 import { friends } from '@schema';
 import { and, db, desc, eq, isNotNull, ne } from 'void/db';
 import { jstNow } from '../time';
 import { getFriendById, parseMetadata, type FriendRow } from './friends';
 
 export interface MergeMetadataOptions {
-  /**
-   * true なら値が null の項目を消す（`PUT /api/friends/:id/metadata`）。
-   * false なら null も値として残す（オートメーションの `set_metadata`）
-   */
   nullDeletes?: boolean;
 }
 
-/**
- * metadata に浅くマージして保存する。友だちが居なければ null。
- * `{ ...existing, ...patch }` なので、入れ子は上書きになる。
- */
 export async function mergeFriendMetadata(
   friendId: string,
   patch: Record<string, unknown>,
@@ -33,10 +24,6 @@ export async function mergeFriendMetadata(
   return { ...friend, metadata, updatedAt: now };
 }
 
-/**
- * 同じ users.id に結ばれた全アカウントの行の metadata をまとめる。
- * 更新の新しい行を優先し、空文字と null は値として扱わない。
- */
 export async function getMergedMetadataByUserId(userId: string): Promise<Record<string, unknown>> {
   const rows = await db
     .select({ metadata: friends.metadata })
@@ -59,7 +46,6 @@ export async function getMergedMetadataByUserId(userId: string): Promise<Record<
   return merged;
 }
 
-/** 変数展開と条件分岐に使う metadata。user_id があれば結ばれた行をまとめ、無ければ自分の行 */
 export async function resolveFriendMetadata(
   friend: Pick<FriendRow, 'userId' | 'metadata'>,
 ): Promise<Record<string, unknown>> {

@@ -1,6 +1,3 @@
-// `?page=affiliate`。マイルの残高と履歴、紹介リンク（1人 20 本まで）、案件への参加。
-// 友だちの確認は FriendGate が済ませている。認証は LINE のアクセストークン（ID トークンではない）。
-// GET は query、POST は body にトークンを載せる（サーバーが Authorization ヘッダを読まないため。URL に載るので、ログに残る危険がある）。
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button, EmptyState, Notification } from '../../index';
 import type { LiffPageContext } from '../session';
@@ -65,7 +62,6 @@ function AffiliateBody({ token }: { token: string }) {
     void load();
   }, [load]);
 
-  // 参加すると案件のカードは「参加できる案件」から「参加中の案件」へ移って作り直される。移った先の見出しへフォーカスを渡す
   useEffect(() => {
     const id = focusAfterEnroll.current;
     if (!id) return;
@@ -84,7 +80,6 @@ function AffiliateBody({ token }: { token: string }) {
       setState((prev) => (prev.phase === 'unregistered' ? { phase: 'registered', wallet: prev.wallet, links: data.links, offers } : prev));
       setFlash('登録しました。紹介リンクを使えます');
     } catch (err) {
-      // 画面全体のエラーにせず、ボタンのすぐ上に出して、そのまま押し直せるようにする
       setRegisterError(describeError(err, '登録できませんでした。'));
     } finally {
       registerSending.current = false;
@@ -137,7 +132,6 @@ function AffiliateBody({ token }: { token: string }) {
 
   const { wallet, links, offers } = state;
   const atLimit = links.length >= MAX_SELF_LINKS;
-  // API は新しい順。発行した順に読めるよう、古い方を先に並べる
   const ordered = [...links].reverse();
   const byOffer = new Map<string, AffiliateLinkData[]>();
   const generic: AffiliateLinkData[] = [];
@@ -176,7 +170,6 @@ function AffiliateBody({ token }: { token: string }) {
       <header className="lc-liff-header">
         <h1>マイルと紹介</h1>
       </header>
-      {/* 常に置く。あとから文が入ると読み上げられる */}
       <p role="status" className="lc-aff-flash">
         {flash}
       </p>
@@ -229,7 +222,6 @@ function AffiliateBody({ token }: { token: string }) {
         </section>
       )}
 
-      {/* 案件に結び付かない昔の汎用リンクだけ。新しく発行する入口は無い */}
       {generic.length > 0 && (
         <section className="lc-liff-section" aria-labelledby="aff-generic">
           <h2 id="aff-generic" className="lc-liff-section__title">

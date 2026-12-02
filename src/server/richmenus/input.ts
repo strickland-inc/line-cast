@@ -1,5 +1,3 @@
-// リッチメニューグループの入力の検査。
-// 条件ごとに違う文を返す必要があるので zod ではなく手で読む。失敗は ApiError(400) を投げる。
 import { ApiError } from '../http';
 
 export type ActionType = 'uri' | 'message' | 'postback' | 'richmenuswitch';
@@ -14,7 +12,6 @@ export interface AreaInput {
 }
 
 export interface PageInput {
-  /** PATCH で既存のページを残すときだけ使う。作成では新しい UUID に置き換える */
   id?: string;
   name: string;
   orderIndex: number;
@@ -37,7 +34,6 @@ export interface GroupMetaPatch {
   selected?: boolean;
 }
 
-/** LINE の上限。1 ページのタップ領域は 20 個まで */
 export const MAX_AREAS_PER_PAGE = 20;
 const ACTION_TYPES: readonly ActionType[] = ['uri', 'message', 'postback', 'richmenuswitch'];
 
@@ -98,10 +94,8 @@ function parsePage(raw: unknown): PageInput {
 export function parsePages(raw: unknown): PageInput[] {
   if (!Array.isArray(raw) || raw.length === 0) bad('pages must be a non-empty array');
   const pages = raw.map(parsePage);
-  // orderIndex は 0..N-1 で重複なし
   const orders = pages.map((p) => p.orderIndex).sort((a, b) => a - b);
   if (orders.some((order, i) => order !== i)) bad('page.orderIndex must be 0..N-1 with no duplicates');
-  // 同じ page.id が2回あると、PATCH で同じ行を2回残そうとして主キーが衝突する
   const seen = new Set<string>();
   for (const page of pages) {
     if (page.id === undefined) continue;
@@ -119,7 +113,6 @@ export function parseCreateGroup(raw: unknown): CreateGroupInput {
   if (raw.size !== 'large' && raw.size !== 'compact') bad('size must be large or compact');
   if (raw.selected !== undefined && typeof raw.selected !== 'boolean') bad('selected must be boolean');
   const pages = parsePages(raw.pages);
-  // 作成ではページの id を新しくするので、タブ切替の行き先を解決できない。作ってから PATCH で足す
   if (pages.some((page) => page.areas.some((area) => area.actionType === 'richmenuswitch'))) {
     bad(
       'create payload may not include richmenuswitch actions; create the group first, then PATCH with switcher actions',
@@ -157,7 +150,6 @@ export function parsePatchGroup(raw: unknown): { meta: GroupMetaPatch; pages?: P
   return { meta, pages: raw.pages === undefined ? undefined : parsePages(raw.pages) };
 }
 
-/** JSON の本文を読む。読めなければ 400 `invalid JSON body` */
 export async function readJsonBody(req: { json(): Promise<unknown> }): Promise<unknown> {
   try {
     return await req.json();
@@ -166,10 +158,6 @@ export async function readJsonBody(req: { json(): Promise<unknown> }): Promise<u
   }
 }
 
-/**
- * LINE のリッチメニュー ID の形（英数字と `-`）だけを通す。URL へ埋め込むので、
- * `..%2Fmessage%2F<id>` のような値で別の API（受信メッセージの中身）に届かせない。
- */
 export const RICH_MENU_ID_PATTERN = /^[A-Za-z0-9-]{1,100}$/;
 
 export function assertRichMenuId(value: string | undefined): string {

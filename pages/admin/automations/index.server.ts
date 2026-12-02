@@ -1,5 +1,3 @@
-// /admin/automations。選択中のアカウントのルールと全アカウント共通のルールの一覧、有効と無効の切替、削除。
-// 作成・変更・削除は owner・admin だけ。staff には操作を出さず、action でも拒む。
 import { defineHandler, defineHead, type InferProps } from 'void';
 import { z } from 'zod';
 import { readSelectedAccount } from '../../../src/server/admin-shell';

@@ -1,6 +1,3 @@
-// /admin/scoring（サイドバーの名前は「マイル」）。マイルの付与ルールの調整と、同じ人をまとめた保有マイルのランキング。
-// 対象のアカウントはサイドバーで選んだアカウントに従う。
-// ルールの変更（有効・無効、付与マイル）は owner・admin だけ。
 import { defineHandler, defineHead, type InferProps } from 'void';
 import { z } from 'zod';
 import { readSelectedAccount } from '../../../src/server/admin-shell';
@@ -72,7 +69,6 @@ const ruleBody = z
   });
 
 export const actions = {
-  /** ルールの有効・無効と付与マイルを変える（owner・admin） */
   updateRule: defineHandler(
     pageGuard('owner', 'admin'),
     defineHandler.withValidator({ body: ruleBody })(async (_c, { body }) => {

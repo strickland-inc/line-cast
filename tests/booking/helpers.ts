@@ -1,10 +1,6 @@
-// 予約・イベント・ウェビナー・Meet のテストの道具。
-// - LIFF の ID トークン: lineApi の POST /oauth2/v2.1/verify を、トークン → sub の表で答える
-// - Google: oauth2.googleapis.com と www.googleapis.com への fetch を、決めた応答で返す（それ以外は lineApi へ）
 import { vi } from 'vite-plus/test';
 import { lineApi } from '../helpers';
 
-/** ID トークン → LINE の userId。表に無いトークンは 400 */
 export function mockLiffTokens(tokens: Record<string, string>): void {
   lineApi.on('POST', '/oauth2/v2.1/verify', (req) => {
     const sub = tokens[req.form().get('id_token') ?? ''];
@@ -30,7 +26,6 @@ export class GoogleMock {
   readonly requests: GoogleRequest[] = [];
   private routes: GoogleRoute[] = [];
 
-  /** 後に足したものが先に当たる。path は pathname と比べる（文字列なら完全一致、RegExp なら test） */
   on(method: string, path: string | RegExp, reply: GoogleReply | ((req: GoogleRequest) => GoogleReply | Promise<GoogleReply>)): this {
     const match = (url: URL) => (typeof path === 'string' ? url.pathname === path : path.test(url.pathname));
     this.routes.unshift({ method: method.toUpperCase(), match, reply: typeof reply === 'function' ? reply : () => reply });
@@ -43,7 +38,6 @@ export class GoogleMock {
     );
   }
 
-  /** よく使う応答: トークンの更新、FreeBusy（予定なし）、events.list（空） */
   calendarDefaults(): this {
     this.on('POST', '/token', { json: { access_token: 'google-access-token', expires_in: 3600 } });
     this.on('POST', '/calendar/v3/freeBusy', (req) => {
@@ -83,12 +77,10 @@ export class GoogleMock {
   }
 }
 
-/** テストごとに作り、install() する */
 export function mockGoogle(): GoogleMock {
   const mock = new GoogleMock();
   mock.install();
   return mock;
 }
 
-/** 32 バイトの鍵（base64url）。テスト用の作り物 */
 export const TEST_TOKEN_KEY = 'AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8';

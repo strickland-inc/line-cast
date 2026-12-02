@@ -1,5 +1,3 @@
-// /admin/notifications: 認証（全員）、全アカウント横断、絞り込みと50件ごとのページ、プレビューの形、
-// 自動更新（30秒、5分で止まる、再開）、画面の主要な表示。
 import { autoReplies, chats, messagesLog } from '@schema';
 import { act } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
@@ -224,7 +222,6 @@ describe('自動更新', () => {
     expect(router.refresh).toHaveBeenCalledTimes(1);
     await act(async () => vi.advanceTimersByTimeAsync(30_000));
     expect(router.refresh).toHaveBeenCalledTimes(2);
-    // 操作が無いまま5分を過ぎる
     await act(async () => vi.advanceTimersByTimeAsync(5 * 60_000));
     expect(container.textContent).toContain('自動更新を一時停止中');
     const stopped = router.refresh.mock.calls.length;

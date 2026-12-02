@@ -1,15 +1,3 @@
-// ウェビナーの自動追客（5 分ごと）。
-// webinar_followup_configs.is_active = 1 のウェビナーだけ。enabled_at（段階系は stage_enabled_at を優先）より前のリードは対象外。
-// 各候補は 50 件まで。
-//
-// | 種類 | 表 | 再試行 |
-// | after_30m / after_24h | webinar_followups | failed は毎回選び直す（回数の上限なし） |
-// | picker_no_registration、registered_no_show、submitted_no_booking_30m / _24h | webinar_journey_followups | 同じ種類の行があれば対象外（失敗は再試行しない） |
-//
-// 送信は pushToFriend（sendAndLog）で直接。retry key は行の retry_key。
-// 行を取らずに送ると、cron が重なったときに2本とも送りうる（LINE の retry key で弾かれても2回記録される）。
-// そのため last_error に `claimed:<ミリ秒>` を条件付き UPDATE で書いて行を取る。
-// 取ったまま落ちた行は CLAIM_LEASE_MS の後に取り直せる。
 import { db, sql } from 'void/db';
 import type { JobContext } from '../jobs/context';
 import { jstNow } from '../time';
@@ -24,9 +12,6 @@ export type JourneyFollowupKind =
   | 'submitted_no_booking_30m'
   | 'submitted_no_booking_24h';
 
-// ─── 文面 ──────────────────────────────────────────────────────────────────
-// 直書きの文面（line-harness-oss と同じ。特定の商材向け。「AI導入診断」「21分・カメラ／マイクOFF」「15分枠」）。
-// 動作を同じにするため一字一句そのまま持つ。設定に出すなら、ここだけを差し替える。
 export const WEBINAR_FOLLOWUP_TEXTS = {
   after_30m: (url: string) =>
     `ライブをご覧いただきありがとうございます🙌\n\n御社にAIを導入するなら、どの業務から始めると効果が出るかを15分で整理します。\n\n年商・予算感・AIで改善したいことの3項目だけです。送信後、空いている15分枠を選べます👇\n${url}\n\n※15分・無料／オンライン`,
@@ -71,8 +56,6 @@ const formUrl = (liffId: string, formId: string) =>
   `https://liff.line.me/${liffId}/?page=form&id=${encodeURIComponent(formId)}&liffId=${liffId}`;
 const pickerUrl = (liffId: string, slug: string) =>
   `https://liff.line.me/${liffId}/?page=webinar&slug=${encodeURIComponent(slug)}&liffId=${liffId}`;
-
-// ─── 候補 ──────────────────────────────────────────────────────────────────
 
 interface CtaCandidate {
   webinar_id: string;
@@ -203,8 +186,6 @@ async function journeyCandidates(kind: JourneyFollowupKind, cutoff: string): Pro
      LIMIT 50`);
 }
 
-// ─── 行の用意と取り合い ────────────────────────────────────────────────────
-
 type Table = 'webinar_followups' | 'webinar_journey_followups';
 interface FollowupRow {
   id: string;
@@ -222,7 +203,6 @@ async function getOrCreateRow(table: Table, webinarId: string, friendId: string,
     SELECT id, retry_key, status FROM ${t} WHERE webinar_id = ${webinarId} AND friend_id = ${friendId} AND kind = ${kind}`))!;
 }
 
-/** last_error に印を書いて行を取る。取れなければ（ほかの cron が送っている）false */
 async function claimRow(table: Table, id: string, nowMs: number): Promise<boolean> {
   const t = sql.raw(table);
   const result = await db.run(sql`
@@ -265,7 +245,6 @@ async function deliver(
     const friend = await db.get<FriendTarget>(sql`
       SELECT id, line_user_id, line_account_id, is_following FROM friends WHERE id = ${candidate.friend_id}`);
     if (!friend?.is_following) {
-      // 候補を選んでから送るまでにブロックされた。CTA の追客は failed（フォローし直せば選び直す）、段階系は skipped
       await finishRow(table, row.id, notFollowingStatus, 'not_following');
       return 'skip';
     }
@@ -290,7 +269,6 @@ export async function processWebinarFollowups(ctx: JobContext): Promise<{ sent: 
     if (result === 'sent') sent++;
     if (result === 'failed') failed++;
   };
-  // 送る前に全部の候補を選ぶ（24h が同じ回で送った 30m を見ないように）
   const ctaKinds = ['after_30m', 'after_24h'] as const;
   const journeyKinds = ['picker_no_registration', 'registered_no_show', 'submitted_no_booking_30m', 'submitted_no_booking_24h'] as const;
   const ctaDue = await Promise.all(ctaKinds.map(async (kind) => ({ kind, list: await ctaCandidates(kind, cutoff) })));

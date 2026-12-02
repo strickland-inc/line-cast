@@ -1,6 +1,5 @@
 import { EmptyState } from '../feedback';
 
-/** The page filters by the account chosen in the sidebar, and none is chosen. */
 export function NoAccountState({ what }: { what?: string }) {
   return (
     <EmptyState

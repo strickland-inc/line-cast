@@ -1,11 +1,3 @@
-// `?page=form` の偽の API。`id=` で場面を選ぶ（それ以外の id は全項目のアンケート）。
-//   mock-gate         X のゲート付き（2 ページ）。mock-gate-fail は送信時に webhookPassed:false
-//   mock-consult      回答のあとに個別相談の予約。mock-consult-nocal は予約カレンダーの案内だけ
-//   mock-simple       名前、メール、電話だけ（完了の画面まで）
-//   mock-inactive     受付停止   mock-notfound  404   mock-reject  送信が 400
-// X Harness は別の origin なので、この偽物の fetch は横取りできない。ゲートの webhookOrigin を同じ origin の
-// 明らかに偽のパス（/liff-mock-x-harness）にして、その下に repliers と verify を置く。
-// 本物では webhookOrigin は origin だけだが、画面は `${webhookOrigin}/api/engagement-gates/...` と連結するだけなので同じに動く。
 import { fail, ok, type MockRoute } from '../types';
 
 const XH_PREFIX = '/liff-mock-x-harness';

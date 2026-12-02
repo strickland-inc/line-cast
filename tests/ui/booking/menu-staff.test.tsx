@@ -1,5 +1,3 @@
-// /admin/booking/menus/staff の loader と action、描画。
-// 保存の約束: スタッフごとに全行を取り直してからこのメニューの行だけ差し替える。取り直しに失敗したら何も書かない。
 import '../happy';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
@@ -11,7 +9,6 @@ import { insertMenu, insertSalonStaff, offerMenu, rows } from '../../booking/sal
 import { headingOrderOk, headings, ssrPage } from '../analytics/render';
 import { callPage, loadProps } from './page-app';
 
-// 管理 API の2つを、そのまま呼びつつ、呼び出しの数と失敗を差し込めるようにする
 vi.mock('../../../src/server/booking/salon-admin', async (importOriginal) => {
   const real = await importOriginal<typeof import('../../../src/server/booking/salon-admin')>();
   return { ...real, getStaffMenus: vi.fn(real.getStaffMenus), putStaffMenus: vi.fn(real.putStaffMenus) };
@@ -98,7 +95,6 @@ describe('save', () => {
       expect(res.status, role).toBeLessThan(300);
       expect(await menuRow(w.a, w.menu)).toEqual({ is_offered: 1, override_duration_minutes: 45, override_price: 4500 });
       expect(await menuRow(w.b, w.menu)).toEqual({ is_offered: 1, override_duration_minutes: null, override_price: null });
-      // メニュー2の提供は残る
       expect(await menuRow(w.a, w.menu2)).toMatchObject({ is_offered: 1 });
       expect(await menuRow(w.b, w.menu2)).toMatchObject({ is_offered: 1 });
     }
@@ -121,7 +117,6 @@ describe('save', () => {
     expect(res.status).toBeLessThan(300);
     expect(vi.mocked(getStaffMenus)).toHaveBeenCalledTimes(2);
     expect(vi.mocked(putStaffMenus)).not.toHaveBeenCalled();
-    // 1人だけ変えると、その1人だけ書く
     await save(w, [
       { staff_id: w.a, is_offered: true, override_duration_minutes: '50', override_price: '' },
       { staff_id: w.b, is_offered: false, override_duration_minutes: '', override_price: '' },
@@ -178,7 +173,6 @@ describe('save', () => {
 
   it('1人でも取り直しに失敗したら、保存を止める。古い行で上書きしない', async () => {
     const w = await world();
-    // 2人目の取り直しだけ失敗させる
     let n = 0;
     vi.mocked(getStaffMenus).mockImplementation(async (c) => (++n === 2 ? failing() : real.getStaffMenus(c)));
     const res = await save(w, [

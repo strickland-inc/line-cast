@@ -1,4 +1,3 @@
-// オペレーター（chats.operator_id の参照先。staff_members とは別の表）。`/api/operators`。
 import { operators } from '@schema';
 import { db, desc, eq } from 'void/db';
 import { z } from 'zod';
@@ -57,7 +56,6 @@ export async function createOperator(input: z.infer<typeof createOperatorBody>):
   return row!;
 }
 
-/** 送られた項目だけを書く。行が無ければ null */
 export async function updateOperator(id: string, input: z.infer<typeof updateOperatorBody>): Promise<OperatorRow | null> {
   const set: Partial<typeof operators.$inferInsert> = {};
   if (input.name !== undefined) set.name = input.name;
@@ -70,7 +68,6 @@ export async function updateOperator(id: string, input: z.infer<typeof updateOpe
   return getOperator(id);
 }
 
-/** 無くても成功 */
 export async function deleteOperator(id: string): Promise<void> {
   await db.delete(operators).where(eq(operators.id, id));
 }

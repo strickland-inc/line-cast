@@ -1,6 +1,3 @@
-// /admin/booking/menus/staff?menu_id= のサーバー側。1つのメニューを、どのスタッフが提供するかと、所要時間・料金の上書きをまとめて編集する。
-// 読み書きは src/server/booking/staff-views.ts。保存はスタッフごとに全メニューの行を取り直し、このメニューの行だけ差し替えて書く。
-// 役割は全員。選択中のアカウントのメニューとスタッフだけを扱い、別のアカウントの ID を指定しても開けない。
 import { defineHandler, defineHead, type InferProps } from 'void';
 import { z } from 'zod';
 import { requirePageStaff } from '../../../../src/server/auth/page';

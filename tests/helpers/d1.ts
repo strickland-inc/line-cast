@@ -1,5 +1,3 @@
-// D1Database の代わり。Node 24 の node:sqlite の上に、D1 の prepare・bind・all・first・run・raw・batch を載せる。
-// Drizzle の D1 ドライバ（drizzle-orm/d1）はこれをそのまま使えるので、本番と同じ SQL がテストで走る。
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync, type StatementSync } from 'node:sqlite';
@@ -9,7 +7,6 @@ type Value = null | number | bigint | string | Uint8Array;
 const MIGRATIONS_DIR = fileURLToPath(new URL('../../db/migrations/', import.meta.url));
 let migrationsSql: string | null = null;
 
-/** db/migrations の SQL を名前の順（baseline、その後に足した分）につなげる。本番の `void db migrate` と同じ順 */
 function readMigrations(): string {
   return readdirSync(MIGRATIONS_DIR)
     .filter((name) => name.endsWith('.sql'))
@@ -46,7 +43,6 @@ export class TestD1PreparedStatement {
     return this.sqlite.prepare(this.sql);
   }
 
-  /** 行を返す文なら all、返さない文なら run と同じ結果を返す（batch 用） */
   execute() {
     const stmt = this.statement();
     if (stmt.columns().length > 0) {
@@ -89,11 +85,9 @@ export class TestD1Database {
 
   constructor() {
     this.sqlite = new DatabaseSync(':memory:');
-    // D1 は外部キーを既定で検査する
     this.sqlite.exec('PRAGMA foreign_keys = ON;');
   }
 
-  /** db/migrations の全部（0000_baseline.sql と、足した migration）を当てる */
   applyBaseline(): this {
     migrationsSql ??= readMigrations();
     this.sqlite.exec(migrationsSql);
@@ -104,7 +98,6 @@ export class TestD1Database {
     return new TestD1PreparedStatement(this.sqlite, sql);
   }
 
-  /** D1 と同じく、全部を1つのトランザクションで流す。1つでも失敗すれば全部を戻す */
   async batch(statements: TestD1PreparedStatement[]) {
     this.sqlite.exec('BEGIN');
     try {
@@ -122,7 +115,6 @@ export class TestD1Database {
     return { count: 0, duration: 0 };
   }
 
-  /** createDb() が呼ぶ。セッションは持たないので自分を返す */
   withSession() {
     return Object.assign(this, { getBookmark: () => null });
   }

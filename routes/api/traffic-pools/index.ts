@@ -1,4 +1,3 @@
-// GET /api/traffic-pools（一覧、staff）と POST /api/traffic-pools（作成、owner・admin）
 import { defineHandler } from 'void';
 import { z } from 'zod';
 import { createTrafficPool, listTrafficPools, serializeTrafficPool } from '../../../src/server/acquisition';

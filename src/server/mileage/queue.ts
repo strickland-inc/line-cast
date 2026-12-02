@@ -1,5 +1,3 @@
-// マイルのキューの処理。5 分ごとの cron から呼ぶ。
-// 1件ずつ `pending/failed → processing` の条件付き UPDATE で取るので、cron が重なっても二重に処理しない。
 import { db } from 'void/db';
 import type { JobContext } from '../jobs/context';
 import { toJstString } from '../time';
@@ -15,20 +13,12 @@ export interface MileageQueueResult {
 }
 
 export interface ProcessMileageOptions {
-  /** 1回に処理する上限。1〜250、既定 100 */
   limit?: number;
 }
 
-/** 移行の保留行に入っている available_at。古い処理からは見えないようにする印 */
 const LEGACY_MILEAGE_HOLD = '9999-12-31T23:59:59';
 const LEGACY_CLAIMS_TABLE = '_line_harness_legacy_mileage_claims';
 
-/**
- * 待っている行動を台帳に反映する。
- * - 10分以上 `processing` の行は `pending` に戻す
- * - `pending`・`failed` で試行が5回未満、`available_at` が来た行を古い順に最大 limit 件
- * - 失敗したら `failed` にし、`attempts×5` 分（上限60分）あとに回す
- */
 export async function processPendingMileageEvents(
   ctx: Pick<JobContext, 'now' | 'logger'>,
   options: ProcessMileageOptions = {},

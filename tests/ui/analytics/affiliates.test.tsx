@@ -1,4 +1,3 @@
-// /admin/affiliates: 認証、タブごとの読み込み、詳細とジャーニー、作成・編集・削除、成果承認の役割、画面の主要な表示。
 import { affiliateLinks, affiliateOffers, affiliates, conversionEvents, conversionPoints, refTracking } from '@schema';
 import { describe, expect, it } from 'vite-plus/test';
 import { eq } from 'void/db';

@@ -1,9 +1,3 @@
-// シナリオとステップの作成・変更・削除。
-//
-// - POST /api/scenarios は line_account_id と is_active を同じ INSERT で書き、保存した行を返す
-//   （UPDATE の前の行を返すと、応答の lineAccountId が null のままになる）
-// - ステップの PUT・DELETE は `:id`（scenario_id）でも絞る（別のシナリオのステップを変えさせない）
-// - triggerType・messageType の不正と stepOrder の重複は 400・409（D1 の CHECK・UNIQUE の 500 にしない）
 import { scenarioSteps, scenarios, tags, templates } from '@schema';
 import { and, count, db, desc, eq, isNull, or } from 'void/db';
 import { ApiError } from '../http';
@@ -24,10 +18,6 @@ import {
 
 export type ScenarioWithStepCount = ScenarioRow & { stepCount: number };
 
-/**
- * 一覧（新しい順）。lineAccountId を渡すと、そのアカウントの行と全アカウント共通（NULL）の行
- * （webhook と LIFF がどのアカウントでも登録する分）を返す。
- */
 export async function listScenariosWithStepCount(lineAccountId?: string): Promise<ScenarioWithStepCount[]> {
   const rows = await db
     .select({ scenario: scenarios, stepCount: count(scenarioSteps.id) })
@@ -76,7 +66,6 @@ export async function createScenarioFromBody(body: Record<string, unknown>): Pro
   return row!;
 }
 
-/** name・description・triggerType・triggerTagId・isActive だけを変える。deliveryMode と lineAccountId は変えない */
 export async function updateScenarioFromBody(id: string, body: Record<string, unknown>): Promise<ScenarioRow> {
   if (body.deliveryMode !== undefined) throw new ApiError(400, 'deliveryMode cannot be changed after creation');
   const patch: Partial<typeof scenarios.$inferInsert> = {};
@@ -101,7 +90,6 @@ export async function updateScenarioFromBody(id: string, body: Record<string, un
   return requireScenario(id);
 }
 
-/** 存在しなくても成功。ステップと登録は ON DELETE CASCADE で消える */
 export async function deleteScenario(id: string): Promise<void> {
   await db.delete(scenarios).where(eq(scenarios.id, id));
 }
@@ -185,10 +173,6 @@ async function getStepOfScenario(scenarioId: string, stepId: string): Promise<Sc
   return row ?? null;
 }
 
-/**
- * ステップの部分更新。条件と日時は、触った項目だけを既存の値と合わせて検査する。
- * templateId を指定すると、テンプレートの型（carousel は flex）と本文で本文を上書きする。
- */
 export async function updateStepFromBody(scenarioId: string, stepId: string, body: Record<string, unknown>): Promise<ScenarioStepRow> {
   if (body.conditionType !== undefined || body.conditionValue !== undefined) {
     const existing = await getStepOfScenario(scenarioId, stepId);
@@ -207,7 +191,6 @@ export async function updateStepFromBody(scenarioId: string, stepId: string, bod
     const scenario = await requireScenario(scenarioId);
     const existing = await getStepOfScenario(scenarioId, stepId);
     if (!existing) throw new ApiError(404, 'Step not found');
-    // 違う方式の項目は送られた値で弾き、同じ方式の片方だけの更新は既存の値で埋める
     const merged = scheduleOf(body);
     if (scenario.deliveryMode === 'relative') {
       merged.delayMinutes ??= existing.delayMinutes;
@@ -268,15 +251,10 @@ export async function updateStepFromBody(scenarioId: string, stepId: string, bod
   return updated;
 }
 
-/** 存在しなくても成功。ほかのシナリオのステップは消さない */
 export async function deleteStep(scenarioId: string, stepId: string): Promise<void> {
   await db.delete(scenarioSteps).where(and(eq(scenarioSteps.id, stepId), eq(scenarioSteps.scenarioId, scenarioId)));
 }
 
-/**
- * 並べ替え。UNIQUE(scenario_id, step_order) にぶつからないよう、負の数を経由して2段階で書く。
- * 分岐先（next_step_on_false）も、動かしたステップの旧→新の番号で書き換える。全部を1つの batch で流す。
- */
 export async function reorderSteps(scenarioId: string, body: Record<string, unknown>): Promise<void> {
   const orders = body.orders;
   if (!Array.isArray(orders) || orders.length === 0) throw new ApiError(400, 'orders must be a non-empty array');

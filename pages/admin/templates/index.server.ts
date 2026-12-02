@@ -1,5 +1,3 @@
-// /admin/templates。メッセージテンプレートの一覧、作成、編集、削除。
-// テンプレートは LINE アカウントで絞らない。権限は API（routes/api/templates）と同じ。見るのは全員、作成・変更・削除・画像の置き場は owner・admin（loader は viewer.canManage を返し、画面は権限の無い人にボタンを出さない）。
 import { defineHandler, defineHead, type InferProps } from 'void';
 import type { Href } from 'void/routes';
 import { requirePageStaff } from '../../../src/server/auth/page';
@@ -51,7 +49,6 @@ export const loader = defineHandler(async (c) => {
 });
 
 const MAX_NAME = 100;
-/** 削除を断る文に名前で挙げるオートメーションの数。それより多いときは「ほか N 件」 */
 const MAX_LISTED_NAMES = 5;
 
 function readName(body: Record<string, unknown>): string {
@@ -84,7 +81,6 @@ export const actions = {
     return c.redirect(templatesHref(filterOf(body), created.id) as Href, 303);
   }),
 
-  /** 変えた項目（name、messageContent）だけを受け取って更新する */
   update: defineHandler(async (c) => {
     await requirePageStaff(c, ...MANAGER_ROLES);
     const body = await readActionBody(c);

@@ -1,4 +1,3 @@
-// QR コードを PNG（8 ビットのグレースケール）にする。圧縮は Workers と Node の CompressionStream('deflate')（zlib 形式）。
 import type { QrCode } from './encoder';
 
 const CRC_TABLE = (() => {
@@ -32,11 +31,6 @@ async function deflate(data: Uint8Array): Promise<Uint8Array> {
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 
-/**
- * 1 辺 `pixels` の正方形の PNG を作る。周りに 4 モジュールの余白（規格の quiet zone）を取り、
- * モジュールの大きさは整数のピクセルにして、余りは四辺に白で振り分ける。
- * `pixels` がモジュール数より小さければ、1 モジュール 1 ピクセルの大きさにする。
- */
 export async function qrToPng(qr: QrCode, pixels: number): Promise<Uint8Array> {
   const modulesWithMargin = qr.size + 8;
   const scale = Math.max(1, Math.floor(pixels / modulesWithMargin));
@@ -46,7 +40,7 @@ export async function qrToPng(qr: QrCode, pixels: number): Promise<Uint8Array> {
   const raw = new Uint8Array(side * (side + 1));
   raw.fill(0xff);
   for (let y = 0; y < side; y++) {
-    raw[y * (side + 1)] = 0; // フィルタなし
+    raw[y * (side + 1)] = 0;
     const my = Math.floor((y - offset) / scale);
     if (y < offset || my >= qr.size) continue;
     const row = qr.modules[my]!;
@@ -59,8 +53,8 @@ export async function qrToPng(qr: QrCode, pixels: number): Promise<Uint8Array> {
   const view = new DataView(ihdr.buffer);
   view.setUint32(0, side);
   view.setUint32(4, side);
-  ihdr[8] = 8; // ビット深度
-  ihdr[9] = 0; // グレースケール
+  ihdr[8] = 8;
+  ihdr[9] = 0;
   const parts = [
     new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
     chunk('IHDR', ihdr),

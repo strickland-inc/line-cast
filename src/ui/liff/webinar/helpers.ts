@@ -1,5 +1,3 @@
-// ウェビナーの画面の、DOM に依らない判定と整形。時刻の権威はサーバーなので、
-// 期待位置 = サーバーが返した offsetSeconds + 受け取ってからの経過秒、で全部を決める。
 import type {
   ChatItem,
   ConsultationSlot,
@@ -10,11 +8,9 @@ import type {
   SakuraComment,
 } from './types';
 
-/** 動画の位置が期待位置からこの秒数以上ずれたら、期待位置へ強制シークする */
 export const DRIFT_TOLERANCE = 5;
 export const HEARTBEAT_MS = 30_000;
 export const PREVIEW_RATES = [1, 1.25, 1.5, 2] as const;
-/** 48 枠を最初から見せず、直近 6 枠から段階的に開く */
 export const SESSION_PAGE_SIZE = 6;
 export const CHAT_LIMIT = 200;
 export const COMMENT_MAX_LENGTH = 500;
@@ -29,12 +25,10 @@ export interface DriftInput {
   expected: number;
 }
 
-/** metadata が読めてから補正する。iOS で初期シークが 0 に巻き戻されても、毎秒ここで戻す */
 export function needsDriftCorrection({ readyState, currentTime, expected }: DriftInput): boolean {
   return readyState >= 1 && Math.abs(currentTime - expected) >= DRIFT_TOLERANCE;
 }
 
-/** 巻き戻されたか。コメントを頭から作り直す合図 */
 export function didRewind(position: number, lastPosition: number): boolean {
   return position < lastPosition - 1;
 }
@@ -46,22 +40,16 @@ export interface PlaylistInput {
   expected: number;
 }
 
-/**
- * 途中参加の位置はプレイリスト側の `#EXT-X-START` で宣言する（`?at=`）。
- * プレビューは頭から、見逃し再生は at=0
- */
 export function buildPlaylistUrl({ playlistUrl, preview, replay, expected }: PlaylistInput): string {
   if (preview) return playlistUrl;
   const at = replay ? 0 : Math.max(0, Math.floor(expected));
   return `${playlistUrl}?at=${at}`;
 }
 
-/** 入場できるのはプレビューか、この回を予約した本人だけ。開始直後の未予約を通す例外は作らない */
 export function isAdmitted(preview: boolean, registeredForThisSession: boolean | undefined): boolean {
   return preview || registeredForThisSession === true;
 }
 
-/** 位置を動画の再生時間に任せるか（プレビューと見逃し再生。ライブは時計に従う） */
 export function followsVideoClock(preview: boolean, replay: boolean): boolean {
   return preview || replay;
 }
@@ -76,7 +64,6 @@ export interface AdvanceInput {
   ctas: CtaCard[];
   cursor: FeedCursor;
   position: number;
-  /** 待機ルームは CTA を持たない */
   keyPrefix: string;
 }
 
@@ -86,7 +73,6 @@ export interface AdvanceResult {
   newCards: CtaCard[];
 }
 
-/** 位置に達した台本のコメントと CTA カードを、時刻順の chat item にして返す */
 export function advanceFeed({ comments, ctas, cursor, position, keyPrefix }: AdvanceInput): AdvanceResult {
   const items: ChatItem[] = [];
   const newCards: CtaCard[] = [];
@@ -116,7 +102,6 @@ export interface FunnelGate {
   sessionStartAt: number | null;
 }
 
-/** ファネルの記録はライブの本番視聴だけ（プレビューで分析を汚さない） */
 export function shouldTrackFunnel({ preview, live, sessionStartAt }: FunnelGate): boolean {
   return !preview && live && sessionStartAt !== null;
 }
@@ -133,14 +118,12 @@ export function funnelBody(sessionStartAt: number, eventType: FunnelEventType, c
   return { sessionStartAt, eventType, ctaId: card.id, formId: card.formId, fieldName };
 }
 
-/** ハートビートの位置。配信の長さを超えて送らない */
 export function heartbeatPosition(position: number, durationSeconds: number): number {
   return Math.min(Math.floor(position), durationSeconds);
 }
 
 const JST = 'Asia/Tokyo';
 
-/** サーバーのスケジュールは JST なので、端末の時差に依らず JST で見せる */
 export function formatSession(epochSeconds: number): string {
   return new Date(epochSeconds * 1000).toLocaleString('ja-JP', {
     timeZone: JST,
@@ -160,7 +143,6 @@ export function formatCountdown(remainSeconds: number): string {
   return h > 0 ? `${h}時間${String(m).padStart(2, '0')}分` : `${m}分${String(s).padStart(2, '0')}秒`;
 }
 
-/** 開始までの秒数から、見せる文字列を作る。nextSessionAt が無ければ null */
 export function countdownText(nextSessionAt: number | null, nowMs: number): string {
   if (nextSessionAt === null) return '';
   return formatCountdown(nextSessionAt - Math.floor(nowMs / 1000));
@@ -174,7 +156,6 @@ export function nextVisibleCount(current: number, total: number): number {
   return Math.min(current + SESSION_PAGE_SIZE, total);
 }
 
-/** 読み込みの失敗を、利用者に分かる文にする */
 export function loadErrorMessage(status: number | null): string {
   if (status === 403) return 'この配信は友だち追加後にご覧いただけます。';
   if (status === 404) return 'この配信は見つかりませんでした。';
@@ -217,17 +198,13 @@ export function formatSlotDate(date: string): string {
   });
 }
 
-/** 管理画面の設定が https? 以外の URL を持っていても、開かない */
 export function isHttpUrl(value: string | null | undefined): value is string {
   return typeof value === 'string' && /^https?:\/\//i.test(value);
 }
 
-/** 完了メッセージの本文に入っている最初の URL（予約カレンダーへの案内） */
 export function firstUrl(text: string | null | undefined): string | null {
   return text?.match(/https?:\/\/[^\s]+/)?.[0] ?? null;
 }
-
-// ─── 埋め込みフォーム ─────────────────────────────
 
 export function hasValue(value: FormValue | undefined): boolean {
   return Array.isArray(value) ? value.length > 0 : typeof value === 'string' && value.trim() !== '';
@@ -245,7 +222,6 @@ export function requiredProgress(fields: FormFieldDef[], values: Record<string, 
   return { total: required.length, done, remaining: required.length - done };
 }
 
-/** 必須で空の欄を、欄の名前ごとの文にする */
 export function missingRequired(fields: FormFieldDef[], values: Record<string, FormValue>): Record<string, string> {
   const errors: Record<string, string> = {};
   for (const field of fields) {
@@ -258,7 +234,6 @@ export type FieldLayout =
   | { kind: 'single'; field: FormFieldDef }
   | { kind: 'meeting'; order: string; date: FormFieldDef; time: FormFieldDef };
 
-/** `meeting_date_N` と `meeting_time_N` が揃っていれば、「第N希望」の1組にまとめる */
 export function layoutFields(fields: FormFieldDef[]): FieldLayout[] {
   const layout: FieldLayout[] = [];
   for (const field of fields) {
@@ -277,8 +252,6 @@ export function layoutFields(fields: FormFieldDef[]): FieldLayout[] {
   return layout;
 }
 
-// ─── 面談希望日の候補 ─────────────────────────────
-
 const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
 
 export interface MeetingDateOption {
@@ -286,7 +259,6 @@ export interface MeetingDateOption {
   label: string;
 }
 
-/** iOS と LINE 内ブラウザでも空欄に見えない、日付プルダウン用の候補（今日から days 日分） */
 export function buildMeetingDateOptions(todayJst: string, days = 31): MeetingDateOption[] {
   return Array.from({ length: days }, (_, offset) => {
     const date = new Date(`${todayJst}T00:00:00+09:00`);

@@ -1,4 +1,3 @@
-// `GET /api/qr` の QR 画像。Worker の中で作り、外部の QR サービスへ URL を渡さない。
 import { encodeQrText, QrDataTooLongError } from './encoder';
 import { qrToPng } from './png';
 
@@ -9,7 +8,6 @@ export const DEFAULT_QR_SIZE = '240x240';
 const MIN_PIXELS = 50;
 const MAX_PIXELS = 1000;
 
-/** `240x240` か `240` を読む。縦横が違えば小さい方。読めなければ 240、範囲の外は端に寄せる */
 export function parseQrSize(raw: string | undefined): number {
   const match = (raw ?? DEFAULT_QR_SIZE).match(/^\s*(\d{1,5})(?:\s*x\s*(\d{1,5}))?\s*$/i);
   const w = match ? Number(match[1]) : 240;

@@ -1,4 +1,3 @@
-// /api/automations の入力。必須の欠けの文は `name, eventType, actions are required`。
 import { z } from 'zod';
 
 const REQUIRED = 'name, eventType, actions are required';

@@ -1,6 +1,3 @@
-// /admin/select-account。枠の LINE アカウント切り替えの送信先（accountId、returnTo）。
-// 有効なアカウントだけを cookie lc_account に入れ、returnTo（/admin の下だけ）へ 303。無いか停止中なら 400。
-// GET では何もせず友だち管理（/admin/friends）へ戻す。
 import { HTTPException } from 'hono/http-exception';
 import { defineHandler } from 'void/handler';
 import type { Href } from 'void/routes';

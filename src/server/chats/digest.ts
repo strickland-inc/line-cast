@@ -1,5 +1,3 @@
-// `GET /api/inbox/activity-digest`。
-// 直近 N 時間の新しい友だち、受信、フォームの回答、予約、イベント予約と、未返信のまとめ。
 import { db, sql } from 'void/db';
 import { computeUnansweredInbox } from './unanswered';
 
@@ -7,7 +5,6 @@ export const DEFAULT_DIGEST_HOURS = 3;
 export const MAX_DIGEST_HOURS = 24 * 7;
 const CATEGORY_LIMIT = 500;
 
-/** query の hours を読む。無ければ 3、整数の 1〜168 でなければ null */
 export function parseDigestHours(value: string | undefined): number | null {
   if (value === undefined || value === '') return DEFAULT_DIGEST_HOURS;
   if (!/^\d+$/.test(value)) return null;
@@ -15,18 +12,12 @@ export function parseDigestHours(value: string | undefined): number | null {
   return Number.isSafeInteger(hours) && hours >= 1 && hours <= MAX_DIGEST_HOURS ? hours : null;
 }
 
-/**
- * JST の列を UTC の julianday にする SQL。時差の付いた値（アプリが書く `…+09:00`）はそのまま、
- * 付いていない値（DB の既定の JST の素の文字列）は `+09:00` を足して読む。
- * 素の文字列のまま比べると、`+09:00` 付きの受信とフォームの回答が 9 時間ずれて数えられない。
- */
 function jstColumnAsUtc(column: string) {
   return sql.raw(
     `julianday(CASE WHEN ${column} LIKE '%Z' OR ${column} GLOB '*[+-][0-9][0-9]:[0-9][0-9]' THEN ${column} ELSE ${column} || '+09:00' END)`,
   );
 }
 
-/** JST で書かれた時刻を UTC の ISO にする。時差の無い文字列は JST とみなす */
 function normalizeJst(value: string): string {
   const parsed = /Z$|[+-]\d{2}:\d{2}$/.test(value) ? new Date(value) : new Date(`${value.replace(' ', 'T')}+09:00`);
   return Number.isNaN(parsed.getTime()) ? value : parsed.toISOString();

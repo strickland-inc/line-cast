@@ -1,4 +1,3 @@
-// アフィリエイターの管理。
 import { affiliateClicks, affiliateLinks, affiliates, conversionEvents, friends } from '@schema';
 import { db, desc, eq } from 'void/db';
 import { env } from 'void/env';
@@ -21,7 +20,6 @@ export function serializeAffiliate(row: AffiliateRow) {
 
 export type SerializedAffiliate = ReturnType<typeof serializeAffiliate>;
 
-/** UNIQUE 違反の文言（D1 は cause に入れることがある） */
 export function uniqueViolation(error: unknown, column: string): boolean {
   const text = error instanceof Error ? `${error.message} ${String((error as { cause?: unknown }).cause ?? '')}` : String(error);
   return /UNIQUE constraint failed/i.test(text) && text.includes(column);
@@ -52,10 +50,6 @@ export async function insertAffiliate(input: { name: string; code: string; commi
   return row!;
 }
 
-/**
- * 推測されにくいコードで作る。コードが重なったときだけ作り直す（3 回までは 6 文字、それ以降は 8 文字）。
- * friend_id の UNIQUE（友だちが既にアフィリエイター）は投げ直す。
- */
 export async function insertAffiliateWithRandomCode(input: { name: string; commissionRate?: number; friendId?: string | null }): Promise<AffiliateRow> {
   for (let attempt = 1; ; attempt++) {
     try {
@@ -77,11 +71,6 @@ export interface CreateAffiliateBody {
   issueInitialLink?: boolean;
 }
 
-/**
- * 管理画面から作る。形は2つ。
- * - `code` あり・`friendId` なし: 旧来の形。応答に link を付けない
- * - それ以外: コードを作る。`friendId` があれば表示名を既定の name にし、初回リンクを既定で発行する
- */
 export async function createAffiliateFromAdmin(
   body: CreateAffiliateBody,
 ): Promise<{ affiliate: AffiliateRow; link?: { refCode: string; url: string } | null }> {
@@ -114,7 +103,6 @@ export async function createAffiliateFromAdmin(
   try {
     affiliate = await insertAffiliateWithRandomCode({ name: resolvedName || 'Affiliate', commissionRate, friendId: friendId || null });
   } catch (error) {
-    // 同時に作られた
     if (friendId && (await getAffiliateByFriendId(friendId))) throw new ApiError(409, 'この友だちは既にアフィリエイターです');
     throw error;
   }
@@ -138,10 +126,6 @@ export async function updateAffiliate(
   return getAffiliateById(id);
 }
 
-/**
- * 消す。無い id でも成功。
- * D1 は外部キーを検査するので、リンクとクリックを消し、CV は行を残して affiliate_id だけを外す（attributed_ref_code は残る）。
- */
 export async function deleteAffiliate(id: string): Promise<void> {
   await db.batch([
     db.update(conversionEvents).set({ affiliateId: null }).where(eq(conversionEvents.affiliateId, id)),
@@ -151,7 +135,6 @@ export async function deleteAffiliate(id: string): Promise<void> {
   ]);
 }
 
-/** `POST /api/affiliates/click`。コードが合わなければ 404 */
 export async function recordAffiliateClick(input: { code: string; url?: string | null; ipAddress: string | null }): Promise<void> {
   const affiliate = await getAffiliateByCode(input.code);
   if (!affiliate) throw new ApiError(404, 'Affiliate not found');

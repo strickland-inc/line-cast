@@ -1,5 +1,3 @@
-// account_settings のキー値。
-// 値は JSON の文字列で入る。全体の設定は line_account_id を `__global__` にして持つ。
 import { accountSettings, friends } from '@schema';
 import { and, db, eq, inArray } from 'void/db';
 import { ApiError } from '../http';
@@ -12,7 +10,6 @@ export const TRACKED_LINK_BASE_URL_KEY = 'tracked_link_base_url';
 
 export type UrlSettingKey = typeof LINK_BASE_URL_KEY | typeof TRACKED_LINK_BASE_URL_KEY;
 
-/** 生の値（JSON の文字列）。無ければ null */
 export async function getAccountSetting(lineAccountId: string, key: string): Promise<string | null> {
   const [row] = await db
     .select({ value: accountSettings.value })
@@ -22,7 +19,6 @@ export async function getAccountSetting(lineAccountId: string, key: string): Pro
   return row?.value ?? null;
 }
 
-/** 生の値を UPSERT する（UNIQUE(line_account_id, key)） */
 export async function setAccountSetting(lineAccountId: string, key: string, value: string): Promise<void> {
   const now = jstNow();
   await db
@@ -40,9 +36,6 @@ export async function deleteAccountSetting(lineAccountId: string, key: string): 
     .where(and(eq(accountSettings.lineAccountId, lineAccountId), eq(accountSettings.key, key)));
 }
 
-// ─── URL の設定（短縮リンクと計測リンクのベース URL） ────────────────────────
-
-/** 保存した URL（末尾の `/` なし）。無いか読めなければ null */
 export async function getUrlSetting(key: UrlSettingKey, lineAccountId = GLOBAL_ACCOUNT_ID): Promise<string | null> {
   const raw = await getAccountSetting(lineAccountId, key);
   if (!raw) return null;
@@ -54,10 +47,6 @@ export async function getUrlSetting(key: UrlSettingKey, lineAccountId = GLOBAL_A
   }
 }
 
-/**
- * URL の設定を保存する。空文字なら消す。`https://` で始まらなければ 400。
- * 末尾の `/` は1つだけ外す。
- */
 export async function setUrlSetting(key: UrlSettingKey, value: string, lineAccountId = GLOBAL_ACCOUNT_ID): Promise<void> {
   const trimmed = value.trim();
   if (trimmed === '') {
@@ -68,10 +57,6 @@ export async function setUrlSetting(key: UrlSettingKey, value: string, lineAccou
   await setAccountSetting(lineAccountId, key, JSON.stringify(trimmed.replace(/\/$/, '')));
 }
 
-/**
- * アフィリエイトのリンクのベース URL。設定が無ければ `<WORKER_URL>/r`。
- * WORKER_URL も無ければ投げる（壊れた URL を配らない）。
- */
 export async function resolveLinkBaseUrl(workerUrl: string | undefined): Promise<string> {
   const stored = await getUrlSetting(LINK_BASE_URL_KEY);
   if (stored) return stored;
@@ -80,12 +65,9 @@ export async function resolveLinkBaseUrl(workerUrl: string | undefined): Promise
   return `${base.replace(/\/$/, '')}/r`;
 }
 
-/** 計測リンク `/t/<code>` のベース URL。設定が無ければ fallback（Worker の URL） */
 export async function resolveTrackedLinkBaseUrl(fallback: string): Promise<string> {
   return (await getUrlSetting(TRACKED_LINK_BASE_URL_KEY)) ?? fallback.replace(/\/$/, '');
 }
-
-// ─── テスト送信先 ───────────────────────────────────────────────────────────
 
 export interface TestRecipient {
   id: string;
@@ -93,7 +75,6 @@ export interface TestRecipient {
   pictureUrl: string | null;
 }
 
-/** 保存した friendId の配列。壊れた値は空として扱う */
 export async function getTestRecipientIds(lineAccountId: string): Promise<string[]> {
   const raw = await getAccountSetting(lineAccountId, TEST_RECIPIENTS_KEY);
   if (!raw) return [];
@@ -109,7 +90,6 @@ export async function listTestRecipients(lineAccountId: string): Promise<TestRec
   const ids = await getTestRecipientIds(lineAccountId);
   if (ids.length === 0) return [];
   const rows: TestRecipient[] = [];
-  // D1 の bind は 1 文 100 個まで
   for (let i = 0; i < ids.length; i += 90) {
     rows.push(
       ...(await db

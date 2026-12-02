@@ -8,7 +8,6 @@ import {
 import { cx, idList } from './cx';
 import { Icon } from './Icon';
 
-/** Props a FormField hands to its control. Spread them onto the input. */
 export interface FieldControlProps {
   id: string;
   'aria-describedby'?: string;
@@ -17,18 +16,13 @@ export interface FieldControlProps {
 }
 
 interface FieldTextProps {
-  /** Visible label. Always required: there is no placeholder-only field. */
   label: ReactNode;
-  /** Shows the text 「必須」 next to the label and sets `aria-required`. */
   required?: boolean;
-  /** Help text under the label, linked with `aria-describedby`. */
   hint?: ReactNode;
-  /** Error message under the field, linked with `aria-describedby`. */
   error?: ReactNode;
 }
 
 export interface FormFieldProps extends FieldTextProps {
-  /** Use your own id for the control; otherwise one is generated. */
   id?: string;
   className?: string;
   children: (control: FieldControlProps) => ReactNode;
@@ -48,11 +42,6 @@ function ErrorText({ id, children }: { id: string; children: ReactNode }) {
   );
 }
 
-/**
- * Label, 「必須」, hint, control and error message in DADS order
- * (label → hint → field → error). The error and hint are announced with the
- * control through `aria-describedby`.
- */
 export function FormField({ id, label, required, hint, error, className, children }: FormFieldProps) {
   const autoId = useId();
   const controlId = id ?? `f${autoId}`;
@@ -86,7 +75,6 @@ export type ControlSize = 'sm' | 'md' | 'lg';
 export interface TextFieldProps
   extends FieldTextProps, Omit<InputHTMLAttributes<HTMLInputElement>, 'size' | 'required'> {
   size?: ControlSize;
-  /** Width hint in characters; the field never grows past its container. */
   width?: 'full' | number;
 }
 
@@ -138,7 +126,6 @@ export interface SelectOption {
 export interface SelectProps
   extends FieldTextProps, Omit<SelectHTMLAttributes<HTMLSelectElement>, 'size' | 'required'> {
   options: SelectOption[];
-  /** First option with an empty value, e.g. 「選択してください」. */
   placeholder?: string;
   size?: ControlSize;
 }
@@ -180,7 +167,6 @@ export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement
   error?: ReactNode;
 }
 
-/** A single checkbox with its label to the right. */
 export function Checkbox({ label, hint, error, id, className, ...rest }: CheckboxProps) {
   const autoId = useId();
   const controlId = id ?? `c${autoId}`;
@@ -214,16 +200,10 @@ export function Checkbox({ label, hint, error, id, className, ...rest }: Checkbo
 export interface FieldsetProps extends FieldTextProps {
   children: ReactNode;
   className?: string;
-  /** Lay the children out in a row when there is room. */
   inline?: boolean;
-  /** `radiogroup` lets the group carry `aria-required`. */
   role?: 'radiogroup' | 'group';
 }
 
-/**
- * Groups related controls under a `<legend>`. Use it for radio groups,
- * checkbox lists and fields that only make sense together (date + time).
- */
 export function Fieldset({ label, required, hint, error, children, className, inline, role }: FieldsetProps) {
   const autoId = useId();
   const hintId = hint ? `g${autoId}-hint` : undefined;
@@ -268,7 +248,6 @@ export interface RadioGroupProps extends FieldTextProps {
   className?: string;
 }
 
-/** Native radio buttons in a fieldset: arrow keys move the selection. */
 export function RadioGroup({
   label,
   required,
@@ -333,16 +312,11 @@ export interface SwitchProps {
   checked: boolean;
   onChange: (checked: boolean) => void;
   disabled?: boolean;
-  /** Text shown next to the track for each state. Defaults to オン / オフ. */
   onText?: string;
   offText?: string;
   id?: string;
 }
 
-/**
- * On/off toggle that applies at once (e.g. 「有効」 on a scenario).
- * Renders `role="switch"` with the state also written as text.
- */
 export function Switch({ label, checked, onChange, disabled, onText = 'オン', offText = 'オフ', id }: SwitchProps) {
   const autoId = useId();
   const labelId = `s${autoId}-label`;

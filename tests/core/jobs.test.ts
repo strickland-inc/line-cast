@@ -16,7 +16,6 @@ describe('createJobContext', () => {
 
     await ctx.defaultLineClient.getBotInfo();
     expect(lineApi.last()!.headers.authorization).toBe('Bearer test-env-channel-token');
-    // 無効なアカウントでも行があれば、そのトークンで作る
     await jobClientForAccount(ctx, inactive).getBotInfo();
     expect(lineApi.last()!.headers.authorization).toBe(`Bearer ${inactive.channelAccessToken}`);
   });

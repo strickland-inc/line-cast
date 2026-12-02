@@ -1,4 +1,3 @@
-// GET /api/forms/:id/submissions（回答一覧。新しい順、ページングなし）
 import { defineHandler } from 'void';
 import { getFormById, listFormSubmissions } from '../../../../src/server/forms';
 import { fail, ok } from '../../../../src/server/http';

@@ -1,8 +1,3 @@
-// LINE プランの月間上限の検知と通知。
-// 自前の上限（quota.ts）とは別物。残量不足で一斉配信が全滅しても誰も気づけない事態を防ぐ。
-//
-// 検知するところ: 定期のヘルスチェック（health.ts）、内部の一斉配信の送信前、プロキシの一斉送信（line-proxy.ts）。
-// どれも notifyQuotaAlert に合流し、notifications に行を作り、quota_alert を購読する送信 Webhook へ POST する。
 import { friends, lineAccounts, notificationRules, notifications, outgoingWebhooks } from '@schema';
 import { and, count, db, eq, gte, isNull, like, or, sql } from 'void/db';
 import { LINE_MONTHLY_LIMIT_MESSAGE } from '../line/errors';
@@ -23,13 +18,11 @@ export interface PlanQuotaShortfall extends PlanQuotaSnapshot {
   audience: number;
 }
 
-/** getMessageQuota と getMessageQuotaConsumption だけを使う（LineClient がそのまま当てはまる） */
 export interface PlanQuotaClient {
   getMessageQuota(): Promise<{ type: string; value?: number }>;
   getMessageQuotaConsumption(): Promise<{ totalUsage: number }>;
 }
 
-/** 送信前の検査が残量不足で送信を止めたことを表す */
 export class LinePlanQuotaError extends Error {
   constructor(readonly shortfall: PlanQuotaShortfall) {
     super(`line_plan_quota_insufficient: remaining=${shortfall.remaining} audience=${shortfall.audience}`);
@@ -37,21 +30,14 @@ export class LinePlanQuotaError extends Error {
   }
 }
 
-// 残量の読み取りの短いキャッシュ。プロキシの multicast は 500 人ずつ呼ばれるので、毎回 quota API を
-// 2 回叩かないようにする。consumption は LINE 側でも反映が遅れるので、30 秒の古さは判定を変えない。
 const SNAPSHOT_TTL_MS = 30_000;
 const SNAPSHOT_CACHE_MAX = 200;
 const snapshotCache = new Map<string, { expires: number; value: PlanQuotaSnapshot | null }>();
 
-/** テスト用。残量のキャッシュを消す */
 export function clearPlanQuotaCache(): void {
   snapshotCache.clear();
 }
 
-/**
- * プランの上限・消費・残量。上限なしのプラン（type が limited でない）は null。
- * API の失敗は投げる（通すか止めるかは呼び出し側が決める）。cacheKey を渡すと 30 秒キャッシュする。
- */
 export async function readPlanQuotaSnapshot(client: PlanQuotaClient, cacheKey?: string): Promise<PlanQuotaSnapshot | null> {
   if (cacheKey) {
     const cached = snapshotCache.get(cacheKey);
@@ -79,11 +65,6 @@ async function resolveAudience(audience: Audience): Promise<number> {
   return typeof audience === 'function' ? audience() : audience;
 }
 
-/**
- * 残量が audience 人への一斉送信に足りなければ不足の中身を返す。足りる、上限なし、確認の失敗は null（fail-open）。
- * 確認 API の一時障害を全配信の停止に変えないため。ただし残量 0 は人数に関係なく不足が確定するので、
- * 人数の数え上げが失敗しても止める（人数は表示用に 0 で埋める）。
- */
 export async function getLinePlanQuotaShortfall(
   client: PlanQuotaClient,
   audience: Audience,
@@ -117,11 +98,6 @@ export async function getLinePlanQuotaShortfall(
   }
 }
 
-/**
- * 全員配信 1 回分の需要（配信できる友だちの数）。line_account_id が NULL の古い行は、
- * 1 アカウントの運用では友だちの本体なので含め、複数アカウントでは含めない
- * （共有の NULL 行で全アカウントの需要が水増しされ、送れる配信を誤って止めるため）。
- */
 export async function countDeliverableAudience(lineAccountId: string | null, includeLegacyNullRows: boolean): Promise<number> {
   const scope = lineAccountId
     ? includeLegacyNullRows
@@ -132,16 +108,11 @@ export async function countDeliverableAudience(lineAccountId: string | null, inc
   return row?.n ?? 0;
 }
 
-/** 有効なアカウントが 1 つ以下の運用か */
 export async function isSingleAccountInstall(): Promise<boolean> {
   const [row] = await db.select({ n: count() }).from(lineAccounts).where(eq(lineAccounts.isActive, 1));
   return (row?.n ?? 0) <= 1;
 }
 
-/**
- * 全員配信の検査に使う人数（遅延）。内部の一斉配信とプロキシが同じ定義を使う。
- * knownSingleInstall を渡すと有効なアカウントの数え直しを省く。
- */
 export function allTargetGuardAudience(accountId: string | null, knownSingleInstall?: boolean): () => Promise<number> {
   return async () => {
     if (!accountId) return countDeliverableAudience(null, true);
@@ -153,7 +124,6 @@ export function allTargetGuardAudience(accountId: string | null, knownSingleInst
 export type QuotaAlertSource = 'health-check' | 'pre-send' | 'upstream-429' | 'proxy-pre-send' | 'proxy-upstream-429';
 
 export interface QuotaAlertInput {
-  /** アカウントが分からない（env のトークン）ときは 'default' */
   lineAccountId: string;
   accountName?: string | null;
   shortfall: PlanQuotaShortfall;
@@ -162,12 +132,6 @@ export interface QuotaAlertInput {
   broadcastTitle?: string;
 }
 
-/**
- * source ごとの重複の抑え方。null は毎回通知する。
- * - health-check: 同じアカウントで JST の月に 1 回（LINE の上限は月初に戻る）
- * - pre-send・upstream-429: 毎回（配信を実際に止めた事象なので、握りつぶすと、止まったことに誰も気づけない）
- * - proxy-*: 同種（metadata.source が proxy- で始まる）の通知に対して 1 時間に 1 回。外部のクライアントは 429 を機械的に再試行するため
- */
 const DEDUP: Record<QuotaAlertSource, { since: () => string; sourcePrefix?: string } | null> = {
   'health-check': { since: () => monthStartJst() },
   'pre-send': null,
@@ -186,10 +150,8 @@ const TITLES: Record<QuotaAlertSource, (name: string) => string> = {
 
 function alertBody(input: QuotaAlertInput): string {
   const { shortfall } = input;
-  // audience 0 は「人数を数えていない」の印。0 人と書かず、人数の節を省く
   const audienceClause =
     shortfall.audience > 0 ? `配信対象 約${shortfall.audience}人に足りず、一括配信が失敗します。` : '一括配信が失敗します。';
-  // limit 0 は「超過の事実だけ分かり、残量は取れなかった」。0 通 / 0 通 と誤解させない
   const detail =
     shortfall.limit > 0
       ? `残り${shortfall.remaining}通 / 上限${shortfall.limit}通 (消費${shortfall.consumption}通)。${audienceClause}` +
@@ -230,7 +192,6 @@ async function hmacHex(secret: string, body: string): Promise<string> {
   return Array.from(mac, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-/** event_types に quota_alert か `*` を持つ、有効な送信 Webhook */
 async function quotaAlertSubscribers(): Promise<Array<typeof outgoingWebhooks.$inferSelect>> {
   const rows = await db.select().from(outgoingWebhooks).where(eq(outgoingWebhooks.isActive, 1));
   return rows.filter((row) => {
@@ -243,10 +204,6 @@ async function quotaAlertSubscribers(): Promise<Array<typeof outgoingWebhooks.$i
   });
 }
 
-/**
- * 送信 Webhook へ POST する（形は line-harness-oss の送信 Webhook と同じ: `{event,timestamp,data}`、
- * secret があれば本文の HMAC-SHA256 の16進を `X-Webhook-Signature` に付ける）。2xx で受けた数を返す。
- */
 async function deliverToSubscribers(
   subscribers: Array<typeof outgoingWebhooks.$inferSelect>,
   eventData: Record<string, unknown>,
@@ -268,12 +225,6 @@ async function deliverToSubscribers(
   return delivered;
 }
 
-/**
- * 残量不足を運用者に知らせる。通知したら true、重複で抑えたか失敗したら false。
- * notifications には dashboard の行（status sent）を必ず作り、有効な quota_alert ルールのチャネルごとにも行を作る。
- * webhook チャネルは 1 件以上届いたときだけ sent、届かなければ failed。ほかの未実装のチャネルは pending。
- * 呼び出し側（ヘルスチェックや送信）を壊さないよう、例外は投げない。
- */
 export async function notifyQuotaAlert(input: QuotaAlertInput): Promise<boolean> {
   try {
     if (await alreadyNotified(input)) return false;

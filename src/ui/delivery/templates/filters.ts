@@ -1,5 +1,3 @@
-// テンプレート一覧の絞り込み。URL の `?filter=` に入れる値と、その絞り方。
-
 export const TEMPLATE_FILTERS = ['all', 'text', 'flex', 'image', 'unused'] as const;
 export type TemplateFilter = (typeof TEMPLATE_FILTERS)[number];
 
@@ -15,7 +13,6 @@ export function parseTemplateFilter(value: string | undefined | null): TemplateF
   return (TEMPLATE_FILTERS as readonly string[]).includes(value ?? '') ? (value as TemplateFilter) : 'all';
 }
 
-/** 「Flex」にはカルーセル（Flex の一種）も含める */
 export function matchesTemplateFilter(filter: TemplateFilter, row: { messageType: string; usageCount: number }): boolean {
   switch (filter) {
     case 'all':

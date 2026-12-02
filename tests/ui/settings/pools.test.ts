@@ -1,4 +1,3 @@
-// /admin/pools の loader と action（見るのは全員、変えるのは owner と admin）。
 import { poolAccounts, trafficPools } from '@schema';
 import { eq } from 'drizzle-orm';
 import { describe, expect, it } from 'vite-plus/test';

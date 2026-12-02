@@ -1,4 +1,3 @@
-// /admin/webinars。オートウェビナーの一覧。カードにタイトル、状態、開催スケジュールの要約、/slug を出す。
 import '../../../src/styles/pages/delivery.css';
 import { Link } from '@void/react';
 import { useState } from 'react';

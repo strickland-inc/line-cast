@@ -1,8 +1,3 @@
-// シナリオのステップ配信。5 分ごとの cron から呼ぶ。
-//
-// push に `X-Line-Retry-Key` を付ける。
-// key は (登録, ステップ, 予定時刻) で決まるので、送ったあと進める前に落ちて 5 分後に送り直しても
-// LINE が 409 で受け流し、二重に届かない（LINE が key を覚える 24 時間のうち）。
 import { lineAccounts } from '@schema';
 import { db, eq } from 'void/db';
 import { getFriendById, type FriendRow } from '../friends/friends';
@@ -30,9 +25,7 @@ import {
 } from './repo';
 import { computeNextDeliveryAt, shiftedFromJstString, shiftedToJstString, toShiftedJst, type DeliveryMode, type StepSchedule } from './schedule';
 
-/** Cloudflare の無料プランのサブリクエスト 50 に余裕を残す */
 export const MAX_SENDS_PER_CRON = 40;
-/** 条件で飛ばす分と失敗も D1 と CPU を使うので数える */
 export const MAX_ATTEMPTS_PER_CRON = 40;
 
 export interface StepDeliveryResult {
@@ -45,13 +38,6 @@ export interface StepDeliveryResult {
 
 export type SingleDeliveryOutcome = 'sent' | 'skipped' | 'advanced' | 'completed' | 'paused';
 
-/**
- * 時刻の来た登録を古い順に1件ずつ送る。
- * 1. 5 分止まった `delivering` を戻す
- * 2. 自前の上限（env の QUOTA_*）を超えていれば何もしない。月間上限があれば残りの数までに絞る
- * 3. 1件ごとに 50〜250ms 空ける。送信は最大 40 件、試行も最大 40 件
- * 4. LINE の確定した 4xx は登録を `paused` にする。ほかの失敗は `delivering` のまま残し、5 分後に送り直す
- */
 export async function processStepDeliveries(ctx: JobContext): Promise<StepDeliveryResult> {
   const result: StepDeliveryResult = { recovered: 0, attempted: 0, sent: 0, paused: 0, failed: 0 };
   result.recovered = await recoverStuckDeliveries(ctx);
@@ -86,7 +72,6 @@ export async function processStepDeliveries(ctx: JobContext): Promise<StepDelive
         result.paused++;
         continue;
       }
-      // 月間上限に達したら、この回の残りは試さない（今月は通らない。登録は 5 分後に戻る）
       if (error instanceof LineMonthlyLimitError) {
         ctx.logger.warn(`[step-delivery] stopped this tick: ${error.reason}`);
         break;
@@ -111,10 +96,6 @@ async function liffIdForAccount(accountId: string | null): Promise<string | null
   return (await resolveDefaultLineAccount())?.liffId ?? null;
 }
 
-/**
- * 登録1件の次のステップを送る。claim が取れなければ 'skipped'（別の cron か即時の送信が取った）。
- * LINE の失敗は投げる（呼び出し側が paused にするか、delivering のまま残す）。
- */
 export async function deliverFriendScenario(ctx: JobContext, fs: FriendScenarioRow): Promise<SingleDeliveryOutcome> {
   if (!(await claimFriendScenario(fs.id, fs.currentStepOrder))) return 'skipped';
 
@@ -178,8 +159,6 @@ export async function deliverFriendScenario(ctx: JobContext, fs: FriendScenarioR
   if (next) await advanceFriendScenario(fs.id, step.stepOrder, scheduleOf(next));
   else await completeFriendScenario(fs.id);
 
-  // 進めたあとに付ける（送り直しが起きてもタグには響かない）。tag_added のシナリオも
-  // オートメーションも起こさない
   if (step.onReachTagId) {
     try {
       await addTagToFriend(friend.id, step.onReachTagId);
@@ -190,7 +169,6 @@ export async function deliverFriendScenario(ctx: JobContext, fs: FriendScenarioR
   return 'sent';
 }
 
-/** 条件に合わないステップを送らずに飛ばす。`next_step_on_false` があればそこへ、無ければ次へ */
 async function skipStep(
   fs: FriendScenarioRow,
   steps: ScenarioStepRow[],
@@ -200,7 +178,6 @@ async function skipStep(
   if (step.nextStepOnFalse !== null && step.nextStepOnFalse !== undefined) {
     const jump = steps.find((s) => s.stepOrder === step.nextStepOnFalse);
     if (jump) {
-      // 飛び先の1つ手前にする。次の回の find(step_order > current) が飛び先そのものを選ぶ
       await advanceFriendScenario(fs.id, jump.stepOrder - 1, scheduleOf(jump));
       return 'advanced';
     }

@@ -1,5 +1,3 @@
-// /admin/automations/edit?id=。オートメーションの編集（owner・admin）。
-// 名前・説明・イベント・アクション・条件・優先度・有効を変えられる。対象のアカウントは変えない（updateAutomation と同じ）。
 import { HTTPException } from 'hono/http-exception';
 import { defineHandler, defineHead, type InferProps } from 'void';
 import { z } from 'zod';

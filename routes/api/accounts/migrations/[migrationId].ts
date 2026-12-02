@@ -1,4 +1,3 @@
-// GET /api/accounts/migrations/:migrationId。移行 1 件
 import { defineHandler } from 'void';
 import { fail, ok } from '../../../../src/server/http';
 import { getMigration } from '../../../../src/server/platform/health';

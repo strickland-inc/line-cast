@@ -1,5 +1,3 @@
-// `?` の位置に値を当てた SQL を Drizzle の SQL にする。マイルの条件つき INSERT は
-// 述語を組み合わせて作るので、テンプレートリテラルより読みやすい。文字列リテラルの中に `?` を書かない。
 import { sql, type SQL } from 'void/db';
 
 export function rawSql(text: string, values: readonly unknown[] = []): SQL {

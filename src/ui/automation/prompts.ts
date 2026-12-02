@@ -1,5 +1,3 @@
-// /admin/webhooks の「CC に依頼」の見本。
-// 本物のシークレットや URL は書かない。依頼文は Claude Code に貼って使う。
 import type { PromptTemplate } from '../analytics/PromptTemplates';
 
 export const WEBHOOK_PROMPTS: PromptTemplate[] = [

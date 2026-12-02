@@ -1,4 +1,3 @@
-// フォームのテストのデータと、LIFF の ID トークンと外部 webhook の代わり。
 import { forms } from '@schema';
 import { vi } from 'vite-plus/test';
 import { lineApi, testDb } from '../helpers';
@@ -14,10 +13,6 @@ export async function createForm(values: Partial<typeof forms.$inferInsert> = {}
   return row!;
 }
 
-/**
- * `POST /oauth2/v2.1/verify` を、トークン → LINE のユーザー ID の表で答える。
- * `channels` を渡すと、その client_id のときだけ通す
- */
 export function mockIdTokens(tokens: Record<string, string>, channels?: string[]): void {
   lineApi.on('POST', '/oauth2/v2.1/verify', (req) => {
     const form = req.form();
@@ -36,7 +31,6 @@ export interface HookCall {
   body: string;
 }
 
-/** 外部 webhook のホストだけ答え、それ以外は LINE の代わりに回す */
 export function mockExternalHook(host: string, reply: (call: HookCall) => Response | Promise<Response>): HookCall[] {
   const calls: HookCall[] = [];
   vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {

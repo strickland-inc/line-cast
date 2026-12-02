@@ -1,5 +1,3 @@
-// スタッフの Google カレンダーの接続（OAuth とサービスアカウント）。
-// トークンは calendar/connections.ts の upsertStaffConnection が暗号化して保存する。
 import type { Context } from 'hono';
 import { db, sql } from 'void/db';
 import { env } from 'void/env';
@@ -30,10 +28,6 @@ function redirectUri(requestUrl: string): string {
   return new URL(GOOGLE_OAUTH_CALLBACK_PATH, requestUrl).toString();
 }
 
-/**
- * 接続のあとに戻る管理画面の URL。
- * ADMIN_PUBLIC_URL はパス（basePath）を持つことがあるので、同じ origin ならそちらを使う。
- */
 export function adminCalendarReturnUrl(staffId: string | null, result: 'connected' | 'denied' | 'error', adminOrigin?: string): string {
   let publicUrl: URL | undefined;
   try {
@@ -47,7 +41,6 @@ export function adminCalendarReturnUrl(staffId: string | null, result: 'connecte
       : (adminOrigin ?? env.ADMIN_PUBLIC_URL ?? FALLBACK_ADMIN_URL);
   const baseUrl = new URL(base);
   const basePath = baseUrl.pathname === '/' ? '' : baseUrl.pathname.replace(/\/+$/, '');
-  // 画面は /admin の下にある。ADMIN_PUBLIC_URL が /admin で終わっていなければ足す（足さないと戻り先が 404 になる）
   const adminPath = basePath.endsWith('/admin') ? basePath : `${basePath}/admin`;
   const url = new URL(`${adminPath}/booking/staff/shifts`, baseUrl.origin);
   if (staffId) url.searchParams.set('staff_id', staffId);
@@ -55,11 +48,9 @@ export function adminCalendarReturnUrl(staffId: string | null, result: 'connecte
   return url.toString();
 }
 
-/** OAuth の認可 URL を作る（コールバックが暗号化の鍵の無さで落ちると google=error に戻る）。state は env API_KEY で署名し、10 分で切れる。adminOrigin は CORS が許す Origin だけ */
 export const oauthStart = salonStaffAdmin(async (c, accountId, staffId) => {
   const credentials = googleCredentialsFromEnv();
   if (!googleOAuthConfigured(credentials)) return c.json({ error: 'google_oauth_not_configured' }, 503);
-  // refresh token を平文で置かないため、暗号化の鍵が無ければ接続を始めさせない
   if (!env.TOKEN_ENCRYPTION_KEY?.trim()) return c.json({ error: 'token_encryption_not_configured' }, 503);
   const origin = c.req.header('Origin');
   const adminOrigin =
@@ -73,10 +64,6 @@ export const oauthStart = salonStaffAdmin(async (c, accountId, staffId) => {
   });
 });
 
-/**
- * Google からの戻り（公開。guard.ts の GET だけの例外）。署名と期限つきの state でスタッフとアカウントに結ぶ。
- * code を交換し、primary に FreeBusy を試してから接続を保存する。どの失敗も google=error で管理画面へ戻す。
- */
 export async function oauthCallback(c: Context): Promise<Response> {
   let staffId: string | null = null;
   let adminOrigin: string | undefined;
@@ -129,7 +116,6 @@ export const getStaffCalendar = salonStaffAdmin(async (c, accountId, staffId) =>
   });
 });
 
-/** サービスアカウント方式で接続する。先に FreeBusy で読めることを確かめる */
 export const putStaffCalendar = salonStaffAdmin(async (c, accountId, staffId) => {
   const body = (await readJsonBody(c)) ?? {};
   const calendarId = typeof body.calendar_id === 'string' ? body.calendar_id.trim() : '';
@@ -164,7 +150,6 @@ export const putStaffCalendar = salonStaffAdmin(async (c, accountId, staffId) =>
   return c.json({ ok: true, calendar_id: calendarId, last_verified_at: now });
 });
 
-/** 接続を解除する。OAuth ならトークンを失効させる（失敗はログだけ）。行は消さず is_active=0 にしてトークンを消す */
 export const deleteStaffCalendar = salonStaffAdmin(async (c, accountId, staffId) => {
   const row = await getStaffConnectionRow(accountId, staffId);
   if (row?.authType === 'oauth') {

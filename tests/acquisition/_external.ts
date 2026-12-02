@@ -1,4 +1,3 @@
-// LINE 以外のホストへの fetch を記録して決めた応答を返す（acquisition のテスト用）。LINE のホストは lineApi へ回す。
 import { vi } from 'vite-plus/test';
 import { lineApi } from '../helpers';
 

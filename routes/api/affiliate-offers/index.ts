@@ -1,5 +1,3 @@
-// GET /api/affiliate-offers（?activeOnly=true で有効なものだけ）
-// POST /api/affiliate-offers（作成）
 import { defineHandler } from 'void';
 import { createAffiliateOffer, listAffiliateOffers, readJsonObject, serializeOffer } from '../../../src/server/affiliates';
 import { ok } from '../../../src/server/http';

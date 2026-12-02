@@ -55,14 +55,13 @@ describe('enrollFriendInScenario', () => {
 });
 
 describe('computeNextDeliveryAt', () => {
-  const enrolledAt = new Date('2026-03-10T10:00:00.000Z'); // シフト済み = JST 10:00
+  const enrolledAt = new Date('2026-03-10T10:00:00.000Z');
   const step = { delayMinutes: 15, offsetDays: 1, offsetMinutes: 30, deliveryTime: '09:30' };
   it('relative・elapsed・absolute_time', () => {
     const ctx = { enrolledAt, previousDeliveredAt: new Date('2026-03-11T00:00:00.000Z'), now: enrolledAt };
     expect(shiftedToJstString(computeNextDeliveryAt('relative', step, ctx))).toBe('2026-03-11T00:15:00.000+09:00');
     expect(shiftedToJstString(computeNextDeliveryAt('elapsed', step, ctx))).toBe('2026-03-11T10:30:00.000+09:00');
     expect(shiftedToJstString(computeNextDeliveryAt('absolute_time', step, ctx))).toBe('2026-03-11T09:30:00.000+09:00');
-    // 過去の時刻は今に寄せる
     const late = { ...ctx, now: new Date('2026-03-12T00:00:00.000Z') };
     expect(computeNextDeliveryAt('absolute_time', step, late)).toEqual(late.now);
   });
@@ -101,7 +100,6 @@ describe('processStepDeliveries', () => {
     expect(next).toBeGreaterThanOrEqual(now.getTime() + minutes(55));
     expect(next).toBeLessThanOrEqual(now.getTime() + minutes(64));
 
-    // まだ時刻が来ていない
     await processStepDeliveries(await jobContext(now));
     expect(lineApi.calls('POST', PUSH)).toHaveLength(1);
 
@@ -142,7 +140,6 @@ describe('processStepDeliveries', () => {
     expect(first).toMatchObject({ sent: 0, failed: 1 });
     expect(await getEnrollment(fs.id)).toMatchObject({ status: 'delivering' });
 
-    // 5 分たっていなければ戻さない
     expect(await recoverStuckDeliveries({ now: new Date() })).toBe(0);
 
     lineApi.once('POST', PUSH, { status: 409, json: { message: 'accepted' }, headers: { 'x-line-accepted-request-id': 'prev' } });
@@ -342,7 +339,6 @@ describe('pushImmediateFirstStep', () => {
     expect(await pushImmediateFirstStep(friend.id, scenario.id, {}, { mode: 'every-click' })).toBe(true);
     expect(await pushImmediateFirstStep(friend.id, scenario.id, {}, { mode: 'every-click' })).toBe(false);
     expect(await enrollmentsOf(friend.id)).toHaveLength(1);
-    // 61 秒後の再クリックは送る（登録は進んだまま）
     const later = new Date(Date.now() + 61_000);
     expect(await pushImmediateFirstStep(friend.id, scenario.id, {}, { mode: 'every-click', now: later })).toBe(true);
     expect(lineApi.calls('POST', PUSH)).toHaveLength(2);

@@ -1,6 +1,3 @@
-// 未対応の一覧の自動更新。30秒ごとに loader を動かし直す（router.refresh）。
-// 画面が隠れると止め（hidden）、5分間操作が無いと止める（idle）。
-// 前の更新が終わるまで次を出さない。止まっている間は画面に「自動更新を一時停止中」と「再開」を出す。
 import { useRouter } from '@void/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -9,7 +6,6 @@ export const INBOX_IDLE_MS = 5 * 60_000;
 
 export type InboxPollingState = 'running' | 'hidden' | 'idle';
 
-/** 入力として数えるもの。スクロールは数えない */
 const ACTIVITY_EVENTS = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'focus'] as const;
 
 export function useInboxPolling(intervalMs: number = INBOX_POLL_INTERVAL_MS, idleMs: number = INBOX_IDLE_MS) {
@@ -26,7 +22,6 @@ export function useInboxPolling(intervalMs: number = INBOX_POLL_INTERVAL_MS, idl
     try {
       await router.refresh({ preserveScroll: true } as never);
     } catch {
-      // 失敗は loader が loadFailed で画面に出す。次の周期でもう一度試す
     } finally {
       inFlight.current = false;
     }
@@ -50,7 +45,6 @@ export function useInboxPolling(intervalMs: number = INBOX_POLL_INTERVAL_MS, idl
       }
       lastActivity.current = Date.now();
       if (current.current === 'hidden') {
-        // 戻ってきたら、すぐ最新にする
         setState('running');
         void refresh();
       }

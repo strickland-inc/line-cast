@@ -1,4 +1,3 @@
-// GET /api/staff（一覧、API キーは伏せる）と POST /api/staff（作成、API キーをこの応答でだけ伏せずに返す）。owner だけ
 import { defineHandler } from 'void';
 import { z } from 'zod';
 import { requireRole } from '../../../src/server/auth/roles';

@@ -1,5 +1,3 @@
-// 友だち追加の入口が返す HTML（`/auth/line`、`/r/:ref`、`/r/:ref/help`、`/o`、`/auth/callback`）。
-// 本文は 16px 以上、コントラストは 4.5:1 以上。値はすべて escapeHtml を通す（完了画面の pictureUrl を含む）。
 import { escapeHtml } from '../acquisition/og';
 
 const LINE_ICON =
@@ -37,7 +35,6 @@ ${body}
 </html>`;
 }
 
-/** PC 向け。LIFF の URL の QR を `/api/qr`（Worker の中で作る）で出す */
 export function qrPage(liffTarget: string): string {
   return page(
     'LINE で開く',
@@ -50,7 +47,6 @@ export function qrPage(liffTarget: string): string {
   );
 }
 
-/** Android の intent URL。LINE が無ければ同じ URL をブラウザで開く */
 export function androidIntentUrl(liffTarget: string): string {
   const path = liffTarget.replace(/^https:\/\//, '');
   return `intent://${path}#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=jp.naver.line.android;S.browser_fallback_url=${encodeURIComponent(liffTarget)};end`;
@@ -71,7 +67,6 @@ export function detectDevice(userAgent: string | undefined): DeviceKind {
   };
 }
 
-/** スマートフォン向けの「LINEで開く」ボタン。iOS は長押しの案内を出す */
 export function openInLinePage(input: { liffTarget: string; device: DeviceKind; message: string; helpUrl?: string }): string {
   const href = input.device.isAndroid ? androidIntentUrl(input.liffTarget) : input.liffTarget;
   const hint = input.device.isIOS ? '<p class="hint" style="font-size:14px;margin-top:10px">※開かない場合はボタンを<strong>長押し</strong>して「LINEで開く」を選択</p>' : '';
@@ -88,7 +83,6 @@ ${help}
   );
 }
 
-/** `/r/:ref/help`。iOS は長押し、どの端末にも URL のコピーを案内する */
 export function helpPage(displayUrl: string, device: DeviceKind): string {
   const browser = device.isIOS ? 'Safari' : device.isAndroid ? 'Chrome' : 'ブラウザ（iPhoneは Safari／Androidは Chrome）';
   const url = escapeHtml(displayUrl);
@@ -127,7 +121,6 @@ h2{font-size:16px;font-weight:700;margin-bottom:6px}p{font-size:16px;color:#333}
   );
 }
 
-/** `/auth/callback` の完了画面 */
 export function completionPage(displayName: string, pictureUrl: string | null, ref: string): string {
   const picture = pictureUrl && /^https:\/\//.test(pictureUrl) ? `<img src="${escapeHtml(pictureUrl)}" alt="" width="48" height="48" style="border-radius:50%">` : '';
   return page(
@@ -142,15 +135,12 @@ ${ref ? `<p class="footer">${escapeHtml(ref)}</p>` : ''}
   );
 }
 
-/** `/auth/callback` の失敗。200 で返す */
 export function errorPage(message: string): string {
   return page('エラー', `<main class="card" style="max-width:400px"><h1 style="color:#c00">エラー</h1><p class="hint">${escapeHtml(message)}</p></main>`);
 }
 
-// 外部の手引きでなく、この Worker の導入ガイド（/setup）へ案内する。配備ごとに Webhook の URL まで正しく出せるため
 export const LOGIN_SETUP_DOCS_URL = '/setup';
 
-/** LINE ログインか LIFF が未設定のときの案内（503） */
 export function loginUnconfiguredPage(): string {
   return page(
     'LINE ログインが未設定です',

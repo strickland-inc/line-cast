@@ -10,7 +10,6 @@ import type { MyBooking } from './types';
 export interface BookingDetailScreenProps {
   ctx: LiffPageContext;
   bookingId: string;
-  /** 履歴へ戻る。キャンセルしたときは知らせの文を渡す */
   onBack: (notice?: string) => void;
 }
 

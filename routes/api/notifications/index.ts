@@ -1,4 +1,3 @@
-// GET /api/notifications（`?status=&limit=&lineAccountId=`、既定 100 件）
 import { defineHandler } from 'void';
 import { ok } from '../../../src/server/http';
 import { listNotifications } from '../../../src/server/notifications';

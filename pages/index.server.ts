@@ -1,7 +1,3 @@
-// `/` は LINE に登録した LIFF のエンドポイント。`?page=` で画面を選ぶ（src/ui/liff/LiffApp.tsx）。
-// どのルートにも当たらない要求も void.config.ts の routing.fallbacks でここに来る（SPA のフォールバック）。
-// 来たのが HTML を求める GET のときだけ LIFF を返し、
-// 欠けたスクリプトや画像、`/webhook`・`/docs`・`/openapi.json` は 404 にする。
 import { defineHandler, defineHead, type InferProps } from 'void';
 import { liffEntryHead, liffEntryProps, type LiffEntryProps } from '../src/ui/liff/entry.server';
 

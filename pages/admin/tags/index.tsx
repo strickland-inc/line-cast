@@ -1,4 +1,3 @@
-// /admin/tags（タグ管理）。一覧、作成、マイルの設定、削除。データと action は index.server.ts。
 import '../../../src/styles/pages/crm.css';
 import { useState } from 'react';
 import {

@@ -1,4 +1,3 @@
-// /admin/events のサーバー側。選択中のアカウントのイベントの一覧（横断のイベントも含む）。役割は全員。
 import { defineHandler, defineHead, type InferProps } from 'void';
 import { requirePageStaff } from '../../../src/server/auth/page';
 import { invokeAdminHandler, selectedAccountSummary } from '../../../src/server/booking/admin-views';

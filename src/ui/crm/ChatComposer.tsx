@@ -1,7 +1,3 @@
-// 個別チャットの送信欄。文字と画像（ファイルか URL）を送る。送信先は /admin/chats の action `send`。
-// Enter で送るか Shift+Enter で送るかを選べ、選択はこのブラウザに保存する。
-// IME の変換を確定する Enter では送らない。入力中の表示（LINE の「入力中」）は既定で切り、オンにしたときだけ
-// POST /api/chats/:id/loading を4秒に1回まで送る（CSRF の二重送信トークンを付ける）。
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { Button } from '../Button';
 import { Notification } from '../feedback';
@@ -27,7 +23,6 @@ function writeStorage(key: string, value: string): void {
   try {
     window.localStorage.setItem(key, value);
   } catch {
-    // 保存できなくても送信はできる
   }
 }
 
@@ -39,7 +34,6 @@ function readCsrfCookie(): string | null {
 export interface ChatComposerProps {
   friendId: string;
   friendName: string;
-  /** Called after a successful send, e.g. to scroll the thread. */
   onSent?: () => void;
   autoFocus?: boolean;
 }
@@ -65,7 +59,6 @@ export function ChatComposer({ friendId, friendName, onSent, autoFocus }: ChatCo
     if (seconds && /^\d+$/.test(seconds)) setLoadingSeconds(seconds);
   }, []);
 
-  // 会話を替えたら下書きと結果を消す。デスクトップでは入力欄にフォーカスする
   useEffect(() => {
     setText('');
     setImageUrl('');
@@ -89,7 +82,6 @@ export function ChatComposer({ friendId, friendName, onSent, autoFocus }: ChatCo
       headers: { 'Content-Type': 'application/json', ...(token ? { 'X-CSRF-Token': token } : {}) },
       body: JSON.stringify({ loadingSeconds: Number(loadingSeconds) }),
     }).catch(() => {
-      // 入力中の表示は失敗しても画面に出さない
     });
   };
 

@@ -1,6 +1,3 @@
-// アフィリエイター本人の LIFF API。
-// 認証は LINE ログインのアクセストークンだけ。affiliate_id はクライアントから受けず、確かめた友だちから引く。
-// 応答は `{ success, data }` で包まない（line-harness-oss の LIFF が読む形）。失敗だけ `{ success:false, error }`。
 import { affiliateLinks } from '@schema';
 import { count, db, eq } from 'void/db';
 import { env } from 'void/env';
@@ -13,13 +10,8 @@ import { createAffiliateLink, generateRefSlug, getAffiliateByFriendId, type Affi
 import { enrollAffiliateInOffer, getActiveAffiliateOffer, listAffiliateOffers, loadOfferNames } from './offers';
 import { getAffiliateLinkStats, type AffiliateLinkStat } from './report';
 
-/** 1人が自分で発行できるリンクの数 */
 export const MAX_SELF_LINKS = 20;
 
-/**
- * トークンを確かめ、友だちを引く。トークンが無ければ 400、通らなければ 401、友だちが居なければ 404。
- * friends は line_user_id だけで引く（アカウントで絞らない）。
- */
 export async function resolveFriendFromLineToken(token: string | null | undefined): Promise<FriendRow> {
   if (!token) throw new ApiError(400, 'lineAccessToken is required');
   const verified = await verifyLineAccessToken(token);
@@ -65,7 +57,6 @@ async function affiliateWithLinks(affiliate: AffiliateRow) {
   return { affiliate: serializeSelfAffiliate(affiliate), links: links.map((l) => serializeSelfLink(l, baseUrl, stats, offerNames)) };
 }
 
-/** 自分で登録する。既に登録済みならその内容を返す。初回は汎用リンクを1本発行する */
 export async function registerSelfAffiliate(friend: FriendRow) {
   const existing = await getAffiliateByFriendId(friend.id);
   if (existing) return affiliateWithLinks(existing);
@@ -73,7 +64,6 @@ export async function registerSelfAffiliate(friend: FriendRow) {
   try {
     affiliate = await insertAffiliate({ name: friend.displayName || 'Affiliate', code: generateRefSlug(), friendId: friend.id });
   } catch (error) {
-    // 同時に2回登録された。friend_id の UNIQUE で負けた側は勝った側を返す
     const raced = await getAffiliateByFriendId(friend.id);
     if (!raced) throw error;
     return affiliateWithLinks(raced);
@@ -87,7 +77,6 @@ export async function getSelfAffiliate(friend: FriendRow) {
   return affiliateWithLinks(await requireSelfAffiliate(friend));
 }
 
-/** リンクを足す。offerId があれば、有効で参加済みの案件に限る */
 export async function issueSelfLink(friend: FriendRow, input: { label?: unknown; offerId?: unknown }) {
   const affiliate = await requireSelfAffiliate(friend);
   const [row] = await db.select({ n: count() }).from(affiliateLinks).where(eq(affiliateLinks.affiliateId, affiliate.id));
@@ -112,7 +101,6 @@ export async function issueSelfLink(friend: FriendRow, input: { label?: unknown;
   return { link: serializeSelfLink(link, baseUrl, undefined, offerId ? await loadOfferNames() : undefined) };
 }
 
-/** 有効な案件と参加状況。参加済みなら、いちばん古い案件用リンクを返す */
 export async function listSelfOffers(friend: FriendRow) {
   const affiliate = await requireSelfAffiliate(friend);
   const [offers, links, baseUrl] = await Promise.all([
@@ -121,7 +109,6 @@ export async function listSelfOffers(friend: FriendRow) {
     resolveLinkBaseUrl(env.WORKER_URL),
   ]);
   const byOffer = new Map<string, AffiliateLinkRow>();
-  // links は新しい順。後ろから入れて、いちばん古いものを残す
   for (const link of [...links].reverse()) if (link.offerId && !byOffer.has(link.offerId)) byOffer.set(link.offerId, link);
   return {
     offers: offers.map((o) => {
@@ -140,7 +127,6 @@ export async function listSelfOffers(friend: FriendRow) {
   };
 }
 
-/** 案件に参加する。無効か無い案件は 404。20 本の上限は見ない */
 export async function enrollSelfInOffer(friend: FriendRow, offerId: string) {
   const affiliate = await requireSelfAffiliate(friend);
   const offer = await getActiveAffiliateOffer(offerId);

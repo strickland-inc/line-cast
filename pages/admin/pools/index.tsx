@@ -1,4 +1,3 @@
-// /admin/pools。プールの一覧、作成、削除、公開 URL のコピーと、所属アカウントの追加・一時停止・外す。
 import '../../../src/styles/pages/settings.css';
 import { useForm } from '@void/react';
 import { useState } from 'react';

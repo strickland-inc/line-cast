@@ -1,5 +1,3 @@
-// 定期実行の配線。順序、1つの失敗で他を止めないこと、月間上限があるときの直列、
-// 6 時間ごとの起動の範囲、空の DB で既定のジョブが落ちないこと。
 import { lineWebhookEvents } from '@schema';
 import { describe, expect, it } from 'vite-plus/test';
 import tick, { cron as tickCron } from '../../crons/tick';
@@ -24,7 +22,6 @@ async function context(now = new Date('2026-11-26T03:05:00Z')): Promise<JobConte
   return createJobContext({ now, logger: quietLogger, sleep: async () => {} });
 }
 
-/** 呼ばれた順に start:<名前>・end:<名前> を残す偽のジョブ。待ちを入れて並列と直列の違いを見る */
 function recorder<K extends string>(names: readonly K[], options: { fail?: K[]; delayMs?: Partial<Record<K, number>> } = {}) {
   const events: string[] = [];
   const jobs = Object.fromEntries(
@@ -59,7 +56,6 @@ describe('runTick（*/5）', () => {
     expect(runs.map((r) => r.name).sort()).toEqual([...TICK_NAMES].sort());
 
     const at = (e: string) => events.indexOf(e);
-    // 1: 両方が始まってから次へ
     expect(at('start:recoverStalledBroadcasts')).toBeLessThan(at('end:recoverStuckDeliveries'));
     expect(at('start:recoverStuckDeliveries')).toBeLessThan(at('end:recoverStalledBroadcasts'));
     const serial = [
@@ -72,7 +68,6 @@ describe('runTick（*/5）', () => {
     ];
     expect(at(`start:${serial[0]}`)).toBeGreaterThan(Math.max(at('end:recoverStalledBroadcasts'), at('end:recoverStuckDeliveries')));
     for (let i = 1; i < serial.length; i++) expect(at(`start:${serial[i]}`)).toBe(at(`end:${serial[i - 1]}`) + 1);
-    // 8〜11: 全部が始まってから、どれかが終わる（上限なしは並列）
     const parallel = [
       'processQueuedBroadcasts',
       'processScheduledBroadcasts',
@@ -86,7 +81,6 @@ describe('runTick（*/5）', () => {
       expect(at(`start:${n}`)).toBeGreaterThan(at('end:processWebinarFollowups'));
       expect(at(`start:${n}`)).toBeLessThan(firstEnd);
     }
-    // 13: 8〜11 が全部終わってから
     expect(at('start:processInsightFetch')).toBeGreaterThan(Math.max(...parallel.map((n) => at(`end:${n}`))));
     expect(events.at(-1)).toBe('end:processInsightFetch');
   });
@@ -110,9 +104,7 @@ describe('runTick（*/5）', () => {
     const at = (e: string) => events.indexOf(e);
     expect(at('start:processScheduledBroadcasts')).toBeGreaterThan(at('end:processQueuedBroadcasts'));
     expect(at('start:processStepDeliveries')).toBeGreaterThan(at('end:processScheduledBroadcasts'));
-    // 直列でも 9〜11 は並べて走る
     expect(at('start:processReminderDeliveries')).toBeLessThan(at('end:processQueuedBroadcasts'));
-    // 先頭が失敗しても後ろの2つは走る
     expect(runs.find((r) => r.name === 'processStepDeliveries')?.ok).toBe(true);
   });
 

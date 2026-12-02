@@ -1,5 +1,3 @@
-// GET /api/liff/mileage/me?lineAccessToken=（LIFF。アフィリエイター登録は要らない）
-// 応答は `{ success:true, mileage, history, insights, opportunities }`（data で包まない）
 import { defineHandler } from 'void';
 import { getMileageWallet, resolveFriendFromLineToken } from '../../../../src/server/affiliates';
 

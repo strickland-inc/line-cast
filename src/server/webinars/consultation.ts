@@ -1,11 +1,3 @@
-// ウェビナーの CTA からの個別相談の予約。
-// 1. 相談のメニューは webinar_followup_configs.booking_menu_id だけで決まる（URL や body で選ばせない）。
-//    そのウェビナーの CTA フォームを本人が送っていなければ 403
-// 2. スタッフはそのメニューを提供する先頭の1人。Google の連携が無ければ 503
-// 3. 同じメニューの未来の予約があれば、confirmed で Meet の URL があればそれを返し、無ければ 409
-// 4. 空き枠を計算し直し、confirmed で入れる（スタッフの重なりと、同じ友だち・メニューの未来の予約が無いときだけ）
-// 5. Google に Meet つきの予定を作り、Meet のリマインダを登録する。失敗したら予約を cancelled に戻し、予定も消す
-// 6. 確定の LINE を送る（retry key は予約 ID）。失敗しても予約は残す
 import { db, sql } from 'void/db';
 import { getAvailability } from '../booking/availability';
 import {
@@ -122,7 +114,6 @@ async function findExistingBooking(friendId: string, menuId: string, now: Date) 
   return row ? { bookingId: row.id, status: row.status, startsAt: row.starts_at, meetUrl: row.meet_url } : null;
 }
 
-/** 今日から 14 日分（JST） */
 function jstDateRange(now: Date): { from: string; to: string } {
   const from = new Date(now.getTime() + JST_OFFSET_MS).toISOString().slice(0, 10);
   const end = new Date(`${from}T00:00:00Z`);
@@ -254,7 +245,6 @@ export async function bookConsultation(input: ConsultationInput & { webinarTitle
     throw new WebinarConsultationError('calendar_provisioning_failed', 503);
   }
 
-  // LINE の失敗で確定済みの予定を取り消さない
   try {
     const friend = await db.get<{ id: string; line_user_id: string; line_account_id: string | null; is_following: number }>(sql`
       SELECT f.id, f.line_user_id, f.line_account_id, f.is_following FROM friends f
@@ -278,10 +268,6 @@ export async function bookConsultation(input: ConsultationInput & { webinarTitle
   };
 }
 
-/**
- * 作りかけを片付ける。「予定はできたが Meet の URL が無い」ときも Google に予定を残さないよう、
- * 予定の ID（予約 UUID のハイフン抜き）で直接消しにいく。
- */
 async function cleanupFailedProvisioning(
   accountId: string,
   staffId: string,
@@ -302,6 +288,5 @@ async function cleanupFailedProvisioning(
     const client = await clientForConnection(connection, credentials);
     await client.deleteEvent(externalEventId ?? bookingId.replace(/-/g, '').toLowerCase());
   } catch {
-    // 予定が作られていなければ 404 になる。片付けの失敗は予約の取り消しを止めない
   }
 }

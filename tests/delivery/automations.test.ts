@@ -25,8 +25,6 @@ function event(values: Partial<FiredEvent> & { friendId: string | null }): Fired
   return { type: 'message_received', lineAccountId: null, eventData: {}, ...values };
 }
 
-// ─── ルート ───────────────────────────────────────────────────────────────────
-
 describe('POST /api/automations', () => {
   it('owner は 201 で作り、lineAccountId を同じ INSERT で保存して返す', async () => {
     const account = await createLineAccount();
@@ -149,8 +147,6 @@ describe('/api/automations/:id', () => {
     expect((await call('GET', `/api/automations/${rule.id}/logs`)).status).toBe(401);
   });
 });
-
-// ─── 実行 ─────────────────────────────────────────────────────────────────────
 
 describe('processAutomations の条件とアカウント', () => {
   it('keyword は message_received で NFKC の部分一致、keyword_exact は完全一致', async () => {

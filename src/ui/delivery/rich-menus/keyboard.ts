@@ -1,7 +1,3 @@
-// 選んだ領域へのキー操作を、長方形の変更に直す。画面の部品から切り離した純粋な関数。
-//   矢印 = 動かす（10px）、Shift + 矢印 = 大きく動かす（50px）
-//   Alt + 矢印 = 大きさを変える（右と下で広げ、左と上で狭める。左上は動かさない）、Shift を足すと大きく
-//   Delete と Backspace = 削除、Escape = 選択を外す
 import { clampRect, KEY_STEP, KEY_STEP_LARGE, moveRect, type Dimensions, type Rect } from './geometry';
 
 export interface KeyInput {
@@ -24,7 +20,6 @@ const ARROWS: Record<string, [number, number]> = {
   ArrowDown: [0, 1],
 };
 
-/** 対応するキーでなければ null（ブラウザの既定の動きを止めない） */
 export function areaKeyCommand(input: KeyInput, rect: Rect, bounds: Dimensions): AreaCommand | null {
   if (input.ctrlKey || input.metaKey) return null;
   if (input.key === 'Delete' || input.key === 'Backspace') return { type: 'delete' };

@@ -1,5 +1,3 @@
-// LINE 上にある管理画面の外のリッチメニュー（一覧、画像、削除、取り込み）。
-// richMenuId は必ず assertRichMenuId を通してから使う（`..%2F` で別の API に届かせない）。
 import { ApiError } from '../http';
 import { LineApiError, getLineAccount, clientForAccount, type LineClient, type RichMenuResponse } from '../line';
 import { sizeFromDimensions } from './image';
@@ -16,7 +14,6 @@ async function clientFor(accountId: string | undefined): Promise<LineClient> {
   return clientForAccount(account);
 }
 
-/** LINE 上のメニュー画像を中継する（管理画面の `<img>` 用。cookie の staff 認証で呼ぶ） */
 export async function fetchExternalImage(accountId: string | undefined, rawRichMenuId: string | undefined): Promise<Response> {
   const richMenuId = assertRichMenuId(rawRichMenuId);
   const client = await clientFor(accountId);
@@ -37,10 +34,8 @@ export async function fetchExternalImage(accountId: string | undefined, rawRichM
   });
 }
 
-/** LINE 上の全メニューと、管理画面で管理しているかどうか */
 export async function listExternalMenus(accountId: string | undefined) {
   const client = await clientFor(accountId);
-  // 一覧と全体の既定を並べて聞く。既定の取得の失敗は null にして画面を止めない
   const [list, currentDefault] = await Promise.all([
     client.getRichMenuList().catch((err: unknown) => {
       const status = err instanceof LineApiError ? err.status : 0;
@@ -70,7 +65,6 @@ export async function listExternalMenus(accountId: string | undefined) {
   };
 }
 
-/** 管理画面の外のメニューを LINE から消す。管理しているメニューは 409（公開の解除から消す） */
 export async function deleteExternalMenu(accountId: string | undefined, rawRichMenuId: string | undefined): Promise<void> {
   const richMenuId = assertRichMenuId(rawRichMenuId);
   const client = await clientFor(accountId);
@@ -90,7 +84,6 @@ export async function deleteExternalMenu(accountId: string | undefined, rawRichM
   }
 }
 
-/** LINE の action を管理画面の形に直す。取り込めないものは 400 */
 function convertAreas(menu: RichMenuResponse): AreaInput[] {
   return (menu.areas ?? []).map(({ bounds, action }) => {
     const base = { boundsX: bounds.x, boundsY: bounds.y, boundsWidth: bounds.width, boundsHeight: bounds.height };
@@ -116,10 +109,6 @@ function convertAreas(menu: RichMenuResponse): AreaInput[] {
   });
 }
 
-/**
- * LINE 上の管理外のメニューを D1 に取り込み、公開済みのグループ（1 ページ、名前は「ページ 1」）にする。
- * 画像は LINE から取って R2 に置く。alias は取り直し、作成の失敗はログに残して成功として返す。
- */
 export async function importExternalMenu(bucket: ImageBucket, accountId: string | undefined, rawRichMenuId: string | undefined) {
   if (!accountId || !rawRichMenuId) throw new ApiError(400, 'accountId and richMenuId query params required');
   const richMenuId = assertRichMenuId(rawRichMenuId);
@@ -154,7 +143,6 @@ export async function importExternalMenu(bucket: ImageBucket, accountId: string 
   const contentType = image.headers.get('content-type') ?? 'image/png';
   const bytes = new Uint8Array(await image.arrayBuffer());
 
-  // ID を先に決め、画像を R2 に置いてから、公開済みのグループを1回で作る
   const groupId = crypto.randomUUID();
   const pageId = crypto.randomUUID();
   const key = richMenuImageKey(accountId, groupId, pageId, contentType);
@@ -173,7 +161,6 @@ export async function importExternalMenu(bucket: ImageBucket, accountId: string 
   try {
     await client.deleteRichMenuAlias(aliasId);
   } catch {
-    // 無い alias の 404 などは無視
   }
   try {
     await client.createRichMenuAlias(aliasId, richMenuId);
@@ -183,7 +170,6 @@ export async function importExternalMenu(bucket: ImageBucket, accountId: string 
   return { id: created.id, name: created.name };
 }
 
-/** エディタの `<img>` 用に R2 の画像を返す。`rich-menus/` の下だけ（ほかの用途の物を出さない） */
 export async function readEditorImage(bucket: Pick<R2Bucket, 'get'>, key: string): Promise<Response | null> {
   if (!key.startsWith('rich-menus/')) return null;
   const object = await bucket.get(key);

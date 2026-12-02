@@ -1,4 +1,3 @@
-// GET /api/inbox/unanswered（未返信の友だち。page 既定 1、pageSize 既定 50・上限 2000）
 import { defineHandler } from 'void';
 import { computeUnansweredInbox } from '../../../../src/server/chats';
 import { ok } from '../../../../src/server/http';

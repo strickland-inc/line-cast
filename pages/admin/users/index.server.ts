@@ -1,6 +1,3 @@
-// /admin/users のサーバー側。アカウントをまたいだ同じ人を1行にまとめた一覧（読み取り専用）。owner と admin だけ
-// （/api/users-grouped と同じ。staff には画面が見えるが取得は断る）。
-// サイドバーの選択では絞らず、全アカウントを見る画面。絞り込みは画面の中の「LINE アカウント」で行う。
 import { lineAccounts } from '@schema';
 import { defineHandler, defineHead, type InferProps } from 'void';
 import { asc, db, eq } from 'void/db';
@@ -55,7 +52,6 @@ export const loader = defineHandler(async (c) => {
 });
 
 export const actions = {
-  /** 集計をメモリの控えを使わずに取り直す（refresh=1） */
   recalculate: defineHandler(async (c) => {
     await requirePageStaff(c, 'owner', 'admin');
     await Promise.all([computeDuplicatesStats({ forceRefresh: true }), computeUsersGrouped({ forceRefresh: true, pageSize: 1 })]);

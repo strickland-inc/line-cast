@@ -1,4 +1,3 @@
-// /admin/auto-replies: 認証と役割、選択中のアカウントでの絞り込み、返信方法ごとの保存と誤りの文、画面の主要な表示。
 import { autoReplies, templates } from '@schema';
 import { describe, expect, it } from 'vite-plus/test';
 import { eq } from 'void/db';
@@ -31,7 +30,6 @@ describe('loader', () => {
   it('選択中のアカウントのルールと共通のルール、適用アカウント、テンプレートを出す', async () => {
     const { a1 } = await seed();
     const res = await callPage<Props>(loader, { accountId: a1.id });
-    // baseline が入れる組み込みのルール（builtin-…）は除いて比べる
     expect(res.props.rules.map((r) => r.id).filter((id) => id.startsWith('ar-'))).toEqual(['ar-common', 'ar-1']);
     expect(res.props.rules.some((r) => r.id === 'ar-2')).toBe(false);
     const own = res.props.rules.find((r) => r.id === 'ar-1')!;

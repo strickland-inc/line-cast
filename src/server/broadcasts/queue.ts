@@ -1,9 +1,3 @@
-// queue の一斉配信。
-// 5 分ごとの cron と、`/send` の waitUntil から呼ぶ。行ごとに batch_offset の条件付き UPDATE（-1 がロック）で取り合うので、
-// 重なって走っても1つの実行だけが送る。
-//
-// 送信の途中で LINE の月間上限の 429 が返ったら、次の tick で送り直さず、
-// 1通も送っていなければ draft、送っていれば sent にして理由を残す（上限は待っても回復しない）。
 import { broadcasts, messagesLog } from '@schema';
 import { and, count, db, eq, ne, or, isNull, sql } from 'void/db';
 import type { JobContext } from '../jobs/context';
@@ -49,7 +43,6 @@ export interface QueueResult {
   failed: number;
 }
 
-/** queue の全行を作成順に進める。1 行の失敗は last_error に残して次へ */
 export async function processQueuedBroadcasts(ctx: JobContext): Promise<QueueResult> {
   const result: QueueResult = { processed: 0, failed: 0 };
   for (const broadcast of await listQueuedBroadcasts()) {
@@ -64,7 +57,6 @@ export async function processQueuedBroadcasts(ctx: JobContext): Promise<QueueRes
         try {
           await setBroadcastLastError(broadcast.id, QUEUE_CONTINUE_ERROR);
         } catch {
-          // 記録できなくても次の行へ
         }
       }
     }
@@ -72,7 +64,6 @@ export async function processQueuedBroadcasts(ctx: JobContext): Promise<QueueRes
   return result;
 }
 
-/** 送った（test を除く）記録の数。個人宛ての進み具合の正本 */
 async function loggedSendCount(broadcastId: string): Promise<number> {
   const [row] = await db
     .select({ n: count() })
@@ -110,7 +101,6 @@ async function unlockAt(broadcastId: string, offset: number, successCount?: numb
     .where(eq(broadcasts.id, broadcastId));
 }
 
-/** 月間上限の 429 で止める。送っていなければ draft、送っていれば sent（自動で送り直さない） */
 async function stopOnMonthlyLimit(client: LineClient, broadcast: BroadcastRow, sent: number, total: number): Promise<void> {
   if (sent === 0) {
     await db.update(broadcasts).set({ status: 'draft', batchOffset: 0, batchLockAt: null }).where(eq(broadcasts.id, broadcast.id));
@@ -121,7 +111,6 @@ async function stopOnMonthlyLimit(client: LineClient, broadcast: BroadcastRow, s
   await recordUpstreamQuota429(client, broadcast, { kind: 'partial', successCount: sent, totalCount: total });
 }
 
-/** LINE プランの残りが足りなければ draft に戻して true（理由は last_error と通知に残る） */
 async function revertOnPlanShortfall(client: LineClient, broadcast: BroadcastRow, audience: number | (() => Promise<number>)): Promise<boolean> {
   try {
     await assertLinePlanQuota(client, broadcast, audience);
@@ -137,13 +126,11 @@ async function processQueuedBroadcastBatches(ctx: JobContext, client: LineClient
   const batchOffset = broadcast.batchOffset || 0;
   const isDedupContinuation = broadcast.targetType === 'multi-account-dedup' && !!broadcast.dedupProgress;
 
-  // 上限を超えている間は、まだ何も送っていない行だけを取らずに残す（計測リンクを作り直さないため）
   if (batchOffset === 0 && !isDedupContinuation && (await isQuotaExceeded(ctx.now))) return;
   if (!(await claimQueuedBroadcast(broadcast.id, batchOffset, ctx.now))) return;
 
   let finalType: string = broadcast.messageType;
   let finalContent = broadcast.messageContent;
-  // 計測リンクは初回だけ作り、変えた本文を保存する（次のバッチと再開で同じリンクを使う）
   if (ctx.workerUrl && batchOffset === 0 && !isDedupContinuation && broadcast.trackLinks !== 0) {
     const tracked = await autoTrackContent(finalType, finalContent, ctx.workerUrl, { lineAccountId: broadcast.lineAccountId });
     finalType = tracked.messageType;
@@ -182,7 +169,6 @@ async function processQueuedBroadcastBatches(ctx: JobContext, client: LineClient
   } else if (broadcast.targetTagId) {
     recipients = (await tagRecipients(broadcast)).map((f) => ({ id: f.id, line_user_id: f.lineUserId, display_name: f.displayName }));
   } else {
-    // 全員配信は queue に入らないが、紛れたときは broadcast で一度に送る
     const followers = await countAllTargetFollowers(broadcast.lineAccountId);
     if (await revertOnPlanShortfall(client, broadcast, allTargetGuardAudience(broadcast.lineAccountId))) return;
     const retryKey = await createBroadcastRetryKey(broadcast.id, 'queued-broadcast', finalType, finalContent);
@@ -224,7 +210,6 @@ async function processQueuedBroadcastBatches(ctx: JobContext, client: LineClient
   let currentOffset = batchOffset;
 
   while (currentOffset < recipients.length) {
-    // バッチの間でも自前の上限を見る。超えたら位置を保存して次の tick に回す
     if (await isQuotaExceeded(ctx.now)) {
       await saveBatchProgress(broadcast.id, currentOffset, 0);
       return;
@@ -254,7 +239,6 @@ async function processQueuedBroadcastBatches(ctx: JobContext, client: LineClient
             { source: 'broadcast', broadcastId: broadcast.id, lineAccountId: broadcast.lineAccountId },
           );
           if (result.logError) {
-            // 届いたが記録できなかった。同じ retry key で送り直せば LINE が受け流す
             recordingError = BROADCAST_RECORDING_ERROR;
             await setBroadcastLastError(broadcast.id, recordingError);
             await unlockAt(broadcast.id, currentOffset, await loggedSendCount(broadcast.id));
@@ -273,7 +257,6 @@ async function processQueuedBroadcastBatches(ctx: JobContext, client: LineClient
           return;
         }
       }
-      // 10 人ごとに進み具合を保存してロックを外す。残りは次の tick
       await unlockAt(broadcast.id, currentOffset, await loggedSendCount(broadcast.id));
       if (currentOffset < recipients.length) return;
       break;
@@ -306,7 +289,6 @@ async function processQueuedBroadcastBatches(ctx: JobContext, client: LineClient
       }
       ctx.logger.error(`[broadcast-queue] batch ${batchIndex} failed:`, broadcastDeliveryFailure(error));
       await setBroadcastLastError(broadcast.id, [recordingError, broadcastDeliveryFailure(error)].filter(Boolean).join('\n'));
-      // ロックを外して同じバッチから次の tick で再開する（retry key が同じなので LINE が受け流す）
       await saveBatchProgress(broadcast.id, currentOffset, 0);
       return;
     }

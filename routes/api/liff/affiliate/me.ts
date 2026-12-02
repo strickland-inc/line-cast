@@ -1,4 +1,3 @@
-// GET /api/liff/affiliate/me?lineAccessToken=（LIFF。自分の affiliate とリンク）
 import { defineHandler } from 'void';
 import { getSelfAffiliate, resolveFriendFromLineToken } from '../../../../src/server/affiliates';
 

@@ -9,10 +9,6 @@ export interface ReorderItem {
   name: string;
 }
 
-/**
- * アカウントの並び替え。行ごとの「上へ」「下へ」で動かす（キーボードだけで操作できる）。
- * 動かした行のボタンにフォーカスを残し、新しい位置を読み上げる。保存でサイドバーの順にも反映する。
- */
 export function ReorderDialog({ items, onClose }: { items: ReorderItem[]; onClose: () => void }) {
   const [order, setOrder] = useState(items);
   const [announce, setAnnounce] = useState('');
@@ -28,7 +24,6 @@ export function ReorderDialog({ items, onClose }: { items: ReorderItem[]; onClos
     next.splice(target, 0, item!);
     setOrder(next);
     setAnnounce(`${item!.name}を${target + 1}番目に動かしました`);
-    // 端に着いてボタンが消えるときは、反対向きのボタンへ
     const atEdge = target === 0 || target === next.length - 1;
     const key = `${item!.id}:${atEdge ? (target === 0 ? 'down' : 'up') : delta < 0 ? 'up' : 'down'}`;
     window.requestAnimationFrame(() => buttons.current.get(key)?.focus());

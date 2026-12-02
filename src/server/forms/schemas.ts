@@ -1,5 +1,3 @@
-// フォームの管理ルートの入力検査。失敗の文は line-harness-oss と同じ（`name is required`。クライアントが読む）。
-// 型の検査の文は英語の短い文にそろえた。
 import { z } from 'zod';
 
 const nullableString = (name: string) => z.string({ error: `${name} must be a string` }).nullable().optional();

@@ -1,11 +1,3 @@
-// サロン予約の空き枠。
-// 1. メニュー（スタッフ別の所要時間の上書きを反映）
-// 2. スタッフ（指定が無ければ「指名なし可」を先に、sort_order 順）
-// 3. 日ごとの勤務時間 = その日の staff_shifts、無ければ staff_availability_rules の曜日の行
-// 4. 予定 = D1 の requested・confirmed（starts_at〜block_ends_at）と Google の FreeBusy
-// 5. 30 分刻みで、所要時間 + 後バッファが収まり、now + リードタイムより後の開始時刻
-// 6. Google の接続があるスタッフで FreeBusy が失敗したら、そのスタッフの枠を空にする（fail closed）
-// 時刻は JST（+09:00 固定）で計算する。bookings の時刻は UTC の ISO（Z）。
 import { db, sql } from 'void/db';
 import { getStaffGoogleBusy, type GoogleCredentials } from '../calendar';
 import { rawSql } from '../mileage/raw';
@@ -17,13 +9,13 @@ const JST_OFFSET_MS = 9 * 60 * 60_000;
 const DAY_MS = 24 * 60 * 60_000;
 
 export interface Interval {
-  start: string; // HH:MM
-  end: string; // HH:MM
+  start: string;
+  end: string;
 }
 
 export interface AvailabilitySlot {
-  date: string; // YYYY-MM-DD JST
-  start: string; // HH:MM JST
+  date: string;
+  start: string;
   end: string;
 }
 
@@ -31,7 +23,6 @@ export interface AvailabilityByStaff {
   staff_id: string;
   display_name: string;
   slots: AvailabilitySlot[];
-  /** 勤務時間が1つでもあるか（「未設定」と「満席」を見分ける） */
   has_working_hours: boolean;
 }
 
@@ -51,7 +42,7 @@ export interface GetAvailabilityParams {
   lineAccountId: string;
   menuId: string;
   staffId?: string;
-  from: string; // YYYY-MM-DD JST
+  from: string;
   to: string;
   now: Date;
   minLeadTimeMinutes: number;
@@ -86,7 +77,6 @@ export function eachDate(from: string, to: string): string[] {
   return out;
 }
 
-/** 勤務時間から予定を引き、刻みごとの開始時刻を返す（純粋な関数） */
 export function computeSlots(input: {
   working: Interval[];
   busy: Interval[];
@@ -121,7 +111,6 @@ function weekdayOf(date: string): number {
   return new Date(`${date}T00:00:00Z`).getUTCDay();
 }
 
-/** Google の予定（ISO）を、JST のその日の HH:MM の区間に切り出す */
 function googleBusyForDate(intervals: Array<{ start: string; end: string }>, date: string): Interval[] {
   const dayStart = new Date(`${date}T00:00:00+09:00`).getTime();
   const dayEnd = dayStart + DAY_MS;
@@ -166,7 +155,6 @@ export async function getAvailability(params: GetAvailabilityParams): Promise<Av
   const rules = await db.all<{ staff_id: string; weekday: number; start_time: string; end_time: string }>(
     rawSql(`SELECT staff_id, weekday, start_time, end_time FROM staff_availability_rules WHERE staff_id IN (${marks}) AND is_active = 1`, staffIds),
   );
-  // 粗い範囲: from の前日 00:00Z から to の翌日 00:00Z まで
   const rangeStart = new Date(`${params.from}T00:00:00Z`);
   rangeStart.setUTCDate(rangeStart.getUTCDate() - 1);
   const rangeEnd = new Date(`${params.to}T00:00:00Z`);
@@ -201,7 +189,6 @@ export async function getAvailability(params: GetAvailabilityParams): Promise<Av
       googleBusy.set(s.id, busy);
       calendarSync.push({ staff_id: s.id, configured: busy !== null, ok: true });
     } catch (error) {
-      // 接続があるのに Google が読めないときは枠を出さない。出すと二重予約になりうる
       console.error(`[booking] Google Calendar availability failed for staff=${s.id}`, error);
       googleBusy.set(s.id, []);
       calendarSync.push({ staff_id: s.id, configured: true, ok: false, error: 'unavailable' });
@@ -243,7 +230,6 @@ export async function getAvailability(params: GetAvailabilityParams): Promise<Av
   return { by_staff: byStaff, calendar_sync: calendarSync };
 }
 
-/** 空き枠の中に、その開始時刻（UTC の ISO）があるか */
 export function slotMatches(result: AvailabilityResult, staffId: string, startsAtIso: string): boolean {
   const start = new Date(startsAtIso);
   const date = jstDate(start);

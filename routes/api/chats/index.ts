@@ -1,5 +1,3 @@
-// GET /api/chats（メッセージの履歴か chats の行がある友だち。配列だけを返し、カーソルは beforeAt・beforeId）
-// POST /api/chats（1 友だち 1 行。既存があればそれを返す）
 import { defineHandler } from 'void';
 import { createChatBody, createChatForFriend, listChats, readChatListLimit } from '../../../src/server/chats';
 import { ok } from '../../../src/server/http';

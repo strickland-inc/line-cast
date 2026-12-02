@@ -1,4 +1,3 @@
-// 流入の集計（`GET /api/analytics/ref-summary`、`GET /api/analytics/ref/:refCode`）と `POST /api/links/wrap`。
 import { entryRoutes } from '@schema';
 import { db, eq, sql } from 'void/db';
 import { env } from 'void/env';
@@ -11,10 +10,6 @@ export interface RefSummary {
   friendsWithoutRef: number;
 }
 
-/**
- * ref ごとの友だち数とクリック数。friends を起点にするので entry_routes に無い ref も出る。
- * clickCount はその ref で友だちになった人の ref_tracking の行数。
- */
 export async function refSummary(lineAccountId: string | undefined): Promise<RefSummary> {
   const accountFilter = lineAccountId ? sql`AND f.line_account_id = ${lineAccountId}` : sql``;
   const rows = await db.all<{ ref_code: string; name: string | null; friend_count: number; click_count: number; latest_at: string | null }>(sql`
@@ -40,10 +35,6 @@ export async function refSummary(lineAccountId: string | undefined): Promise<Ref
   };
 }
 
-/**
- * 1つの ref の友だち。未登録の ref でも 404 にしない（name が null）。
- * ref_tracking を LEFT JOIN するので、同じ友だちがクリックの回数だけ並ぶ。
- */
 export async function refDetail(
   refCode: string,
   lineAccountId: string | undefined,
@@ -62,7 +53,6 @@ export async function refDetail(
   };
 }
 
-/** `<LIFF_URL>?redirect=<url>&ref=<ref>`。url の中身は検査しない（LIFF の側で safeRedirectTarget を通す） */
 export function wrapLink(url: string, ref: string | undefined): string {
   const liffUrl = env.LIFF_URL;
   if (!liffUrl) throw new ApiError(500, 'LIFF_URL not configured');

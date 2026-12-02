@@ -23,33 +23,18 @@ function focusables(root: HTMLElement): HTMLElement[] {
 
 export interface DialogProps {
   open: boolean;
-  /** Called on Esc, on the close button and from your own cancel buttons. */
   onClose: () => void;
-  /** Heading of the dialog; becomes its accessible name. */
   title: ReactNode;
-  /** One-line explanation, linked with `aria-describedby`. */
   description?: ReactNode;
   children?: ReactNode;
-  /** Buttons at the bottom (primary action last). */
   actions?: ReactNode;
-  /** Element to focus when the dialog opens. Defaults to the first field or button. */
   initialFocusRef?: RefObject<HTMLElement | null>;
   size?: 'sm' | 'md' | 'lg';
-  /** `alertdialog` for confirmations that interrupt the user. */
   role?: 'dialog' | 'alertdialog';
-  /** Hide the 「閉じる」 button in the header (keep Esc and a cancel button). */
   hideCloseButton?: boolean;
   className?: string;
 }
 
-/**
- * Modal dialog on the native `<dialog>` element.
- * - `showModal()` makes the rest of the page inert; Tab and Shift+Tab also
- *   wrap inside the dialog, so focus never leaves it.
- * - Esc calls `onClose`.
- * - Focus returns to the element that was focused before it opened.
- * - Named by its heading (`aria-labelledby`).
- */
 export function Dialog({
   open,
   onClose,
@@ -159,22 +144,15 @@ export function Dialog({
 export interface ConfirmDialogProps {
   open: boolean;
   title: ReactNode;
-  /** What will happen, in plain words (e.g. 「この操作は取り消せません。」). */
   children: ReactNode;
   confirmLabel: string;
   cancelLabel?: string;
   onConfirm: () => void;
   onCancel: () => void;
-  /** Red confirm button for deletions and other destructive actions. */
   danger?: boolean;
-  /** The confirm action is running: shows a spinner on the confirm button. */
   pending?: boolean;
 }
 
-/**
- * Confirmation (`role="alertdialog"`). Focus starts on the cancel button so
- * pressing Enter by habit does not run a destructive action.
- */
 export function ConfirmDialog({
   open,
   title,

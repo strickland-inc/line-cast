@@ -1,4 +1,3 @@
-// 流入経路。
 import { entryRoutes, refTracking } from '@schema';
 import { and, db, desc, eq, isNull, sql } from 'void/db';
 import { z } from 'zod';
@@ -9,7 +8,6 @@ export type EntryRouteRow = typeof entryRoutes.$inferSelect;
 
 export const ENTRY_ROUTE_NOT_FOUND = 'Not found';
 
-/** 製品が配る ref（管理画面の友だち追加リンクが `/r/dashboard?account=` を使う）。流入経路には使わせない */
 export const RESERVED_REF_CODES: ReadonlySet<string> = new Set(['dashboard']);
 
 export function isReservedRef(ref: string): boolean {
@@ -46,7 +44,6 @@ export async function getEntryRouteById(id: string): Promise<EntryRouteRow | nul
   return row ?? null;
 }
 
-/** `/r/:ref`・`/auth/line`・applyRefAttribution が引く、有効な流入経路 */
 export async function getActiveEntryRouteByRefCode(refCode: string): Promise<EntryRouteRow | null> {
   const [row] = await db
     .select()
@@ -58,7 +55,6 @@ export async function getActiveEntryRouteByRefCode(refCode: string): Promise<Ent
 
 const nullableText = z.string().nullish();
 
-/** POST と PATCH が共通で受ける欄（zod）。必須の refCode・name はルートが確かめる */
 export const entryRouteFields = {
   tagId: nullableText,
   scenarioId: nullableText,
@@ -86,13 +82,8 @@ function isUniqueRefCode(error: unknown): boolean {
   return /UNIQUE.*ref_code/i.test(message);
 }
 
-/** UNIQUE の違反は 500 にせず 409 で返す */
 export const ENTRY_ROUTE_REF_CONFLICT = 'このrefCodeは既に使われています';
 
-/**
- * 作る。同じ ref_code で entry_route_id が NULL の過去の ref_tracking に、新しい id を埋める
- * （登録前に流入した分もファネルに数えるため）。
- */
 export async function createEntryRoute(input: EntryRouteInput): Promise<EntryRouteRow> {
   const id = crypto.randomUUID();
   const now = jstNow();
@@ -122,7 +113,6 @@ export async function createEntryRoute(input: EntryRouteInput): Promise<EntryRou
   return (await getEntryRouteById(id))!;
 }
 
-/** 渡した欄だけ変える。refCode を変えても ref_tracking の過去の行は埋め直さない。無ければ null */
 export async function updateEntryRoute(id: string, input: Partial<EntryRouteInput>): Promise<EntryRouteRow | null> {
   const set: Partial<typeof entryRoutes.$inferInsert> = { updatedAt: jstNow() };
   for (const key of ['refCode', 'name', 'tagId', 'scenarioId', 'redirectUrl', 'poolId', 'introTemplateId'] as const) {
@@ -150,12 +140,6 @@ export interface EntryRouteFunnel {
   cv_count: number;
 }
 
-/**
- * 経路ごとの到達数。
- * - click_count: その経路の ref_tracking の行数（OAuth・LIFF まで進んだもの）
- * - friend_add_count: friends.ref_code が経路の ref_code の友だち（最初の流入）
- * - form_submission_count・cv_count: その友だちのフォーム送信と CV の件数
- */
 export async function getEntryRouteFunnel(entryRouteId: string): Promise<EntryRouteFunnel> {
   const row = await db.get<EntryRouteFunnel>(sql`
     WITH first_touch AS (

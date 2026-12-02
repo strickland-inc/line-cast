@@ -1,5 +1,3 @@
-// GET /api/scenarios（一覧。?lineAccountId= でそのアカウントと全アカウント共通の行）
-// POST /api/scenarios（owner・admin。作成）
 import { defineHandler } from 'void';
 import { requireRole } from '../../../src/server/auth';
 import { ok } from '../../../src/server/http';

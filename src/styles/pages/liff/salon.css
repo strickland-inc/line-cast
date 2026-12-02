@@ -1,5 +1,3 @@
-/* `?page=salon-book`（src/ui/liff/salon/）。共通のクラスは src/styles/pages/liff.css */
-
 .lc-salon-title:focus-visible {
   outline-offset: var(--lc-space-4);
 }
@@ -29,7 +27,6 @@
   line-height: var(--lc-line-height-h4);
 }
 
-/* メニュー・担当者の 1 件。全体が 1 つのボタン */
 .lc-salon-choice {
   inline-size: 100%;
   min-block-size: var(--lc-size-target);
@@ -95,7 +92,6 @@
   object-fit: cover;
 }
 
-/* 週の切り替え */
 .lc-salon-week {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -118,7 +114,6 @@
   text-align: center;
 }
 
-/* 7 日を 1 行に並べる。375px で 1 つが 44px を切らないよう、すき間は取らず枠線を重ねる */
 .lc-salon-days {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -189,7 +184,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 時刻は 3 列 */
 .lc-salon-times {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   list-style: none;
@@ -197,7 +191,6 @@
   padding: 0;
 }
 
-/* 空き状況の確認モード。選んだ時間から予約へ進むボタンを、画面の下に残す */
 .lc-salon-peek {
   position: sticky;
   inset-block-end: 0;

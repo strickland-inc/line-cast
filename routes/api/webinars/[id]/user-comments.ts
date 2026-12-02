@@ -1,4 +1,3 @@
-// GET /api/webinars/:id/user-comments（視聴者のコメント。新しい順）
 import { defineHandler } from 'void';
 import { ok } from '../../../../src/server/http';
 import { listUserComments, requireWebinar } from '../../../../src/server/webinars';

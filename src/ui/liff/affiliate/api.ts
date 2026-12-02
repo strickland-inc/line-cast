@@ -1,6 +1,3 @@
-// アフィリエイト本人用の API（routes/api/liff/affiliate/*、routes/api/liff/mileage/me.ts）。
-// 応答は `{ success, data }` で包まれていない（line-harness-oss と同じ形）ので、requestJson は使わない。
-// 認証は LINE のアクセストークン。サーバーは Authorization ヘッダを読まず、GET は query、POST は body だけを受ける。
 import { apiCall, LiffApiError } from '../api';
 
 export interface AffiliateData {
@@ -109,7 +106,6 @@ function postWithToken<T>(path: string, token: string, extra: Record<string, unk
   return apiCall(path, { method: 'POST', body: JSON.stringify({ lineAccessToken: token, ...extra }) }).then((res) => readJson<T>(res));
 }
 
-/** 未登録（404）は null。ほかの失敗は投げる */
 export async function fetchMe(token: string): Promise<SelfAffiliate | null> {
   try {
     return await getWithToken<SelfAffiliate>('/api/liff/affiliate/me', token);
@@ -119,7 +115,6 @@ export async function fetchMe(token: string): Promise<SelfAffiliate | null> {
   }
 }
 
-/** 案件の一覧が取れなくても、登録済みの画面は止めないので、失敗は空にする */
 export async function fetchOffers(token: string): Promise<OfferData[]> {
   try {
     return (await getWithToken<{ offers: OfferData[] }>('/api/liff/affiliate/offers', token)).offers;
@@ -148,7 +143,6 @@ export async function postAddLink(token: string, label: string | null, offerId: 
 
 const JAPANESE = /[\u3040-\u30ff\u4e00-\u9fff]/;
 
-/** サーバーの英語の error 文を、利用者に分かる日本語にする。日本語の文（「先に案件に参加してください」）はそのまま出す */
 export function describeError(err: unknown, fallback: string): string {
   if (!(err instanceof LiffApiError)) return `${fallback}通信の状態をご確認のうえ、もう一度お試しください。`;
   if (JAPANESE.test(err.message)) return err.message;

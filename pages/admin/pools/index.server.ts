@@ -1,6 +1,3 @@
-// /admin/pools のサーバー側。友だち追加の流入を複数アカウントへ振り分けるプール。全アカウント共通の画面。
-// 見るのは全員、作成・削除・所属の追加と外す・一時停止は owner と admin。
-// 処理は src/server/acquisition/traffic-pools.ts（/api/traffic-pools と同じ関数）。
 import { defineHandler, defineHead, type InferProps } from 'void';
 import { z } from 'zod';
 import {
@@ -25,7 +22,6 @@ export type Props = InferProps<typeof loader>;
 export const loader = defineHandler(async (c) => {
   const staff = await requirePageStaff(c);
   const [pools, accounts] = await Promise.all([listTrafficPools(), listLineAccountRows()]);
-  // main を先頭に固定し、あとは名前順
   pools.sort((a, b) => (a.slug === 'main' ? -1 : b.slug === 'main' ? 1 : a.name.localeCompare(b.name, 'ja')));
   const withAccounts = await Promise.all(
     pools.map(async (pool) => ({

@@ -1,5 +1,3 @@
-// `GET /api/liff/mileage/me` の読み取り。残高と履歴は src/server/mileage の getFriendMileage。
-// 財布は friends.user_id で束ねる。結び付いていない友だちは、その行だけの財布。
 import { db, sql } from 'void/db';
 import { signCrossAccountToken } from '../liff';
 import {
@@ -72,7 +70,6 @@ export interface MileageEarningOpportunity {
 
 const WEBINAR_EVENTS = ['webinar_watch_5m', 'webinar_watch_15m', 'webinar_completed', 'webinar_cta_clicked'] as const;
 
-/** マイルを増やせる機会（友だち追加と、まだ取り切っていないウェビナー）。最大 10 件 */
 export async function getMileageEarningOpportunitiesForFriend(friendId: string, now = jstNow()): Promise<MileageEarningOpportunity[]> {
   const [rules, webinarRows, accounts, bps] = await Promise.all([
     db.all<{ event_type: string; source: string | null; amount: number; conditions: string | null }>(sql`
@@ -227,10 +224,6 @@ export async function getMileageEarningOpportunitiesForFriend(friendId: string, 
     .map(({ secondsToNext: _skip, ...rest }) => rest);
 }
 
-/**
- * `GET /api/liff/mileage/me` の中身。未達成の友だち追加の機会には、users に結び付いた友だちだけ
- * `crossAccountToken`（15 分有効）を URL に足す。
- */
 export async function getMileageWallet(friend: { id: string; userId: string | null }, limit: number) {
   const [{ summary: mileage, history }, insights, raw] = await Promise.all([
     getFriendMileage(friend.id, { limit }),

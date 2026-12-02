@@ -1,4 +1,3 @@
-// 起動と友だち追加の流れ、`?page=book` の偽の API
 import { ok, type MockRoute } from '../types';
 
 function slotsFor(date: string, empty: boolean) {

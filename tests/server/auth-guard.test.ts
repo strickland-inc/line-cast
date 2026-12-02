@@ -22,7 +22,6 @@ describe('apiAccessFor: 公開と任意の一覧', () => {
     ['GET', '/api/booking/google-calendar/oauth/callback'],
     ['GET', '/api/qr'],
     ['GET', '/api/health'],
-    // 共有の秘密をルートの中で照合する
     ['POST', '/api/meet-callback'],
   ])('%s %s は公開', (method, path) => {
     expect(apiAccessFor(method, path)).toBe('public');
@@ -35,13 +34,10 @@ describe('apiAccessFor: 公開と任意の一覧', () => {
   });
 
   it.each([
-    // 公開にしないもの
     ['POST', '/api/public/media-inquiries'],
     ['GET', '/api/rich-menu-groups/external/richmenu-abc/image'],
-    // メソッドを限った公開
     ['POST', '/api/booking/google-calendar/oauth/callback'],
     ['GET', '/api/forms/f1/submit'],
-    // 似ているが別のパス
     ['GET', '/api/forms/f1/responses'],
     ['GET', '/api/rich-menu-groups/external/abc/image/extra'],
     ['GET', '/api/auth/session'],

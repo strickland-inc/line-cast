@@ -1,4 +1,3 @@
-// GET /api/tracked-links（一覧）と POST /api/tracked-links（作成）。staff
 import { defineHandler } from 'void';
 import { z } from 'zod';
 import { createTrackedLink, isHttpDestination, listTrackedLinks, serializeTrackedLink, trackedLinkApiBase } from '../../../src/server/acquisition';

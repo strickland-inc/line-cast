@@ -1,4 +1,3 @@
-// イベントバスのハンドラの読み込み。handlers/ の全ファイルが循環なしに読め、段が 1 か 2 であること。
 import { describe, expect, it } from 'vite-plus/test';
 import { loadEventHandlers, type EventHandler } from '../../src/server/events/bus';
 

@@ -1,6 +1,3 @@
-// フォーム画面の、画面に依らない処理。
-// tests/ui/liff/form-logic.test.ts で確かめる。
-
 export type FieldType = 'text' | 'email' | 'tel' | 'number' | 'textarea' | 'select' | 'radio' | 'checkbox' | 'date';
 
 export interface FormField {
@@ -13,7 +10,6 @@ export interface FormField {
   columns?: number;
 }
 
-/** `GET /api/forms/:id` の公開形（routes/api/forms/[id]/index.ts） */
 export interface FormDef {
   id: string;
   name: string;
@@ -28,7 +24,6 @@ export interface FormDef {
   consultationWebinarSlug?: string | null;
 }
 
-/** 入力中の値。checkbox だけ配列、ほかは文字列 */
 export type FormValues = Record<string, string | string[]>;
 
 export const X_USERNAME_FIELD = 'x_username';
@@ -43,7 +38,6 @@ function textOf(value: string | string[] | undefined): string {
   return typeof value === 'string' ? value : '';
 }
 
-/** 必須の欄が空のものを、欄の名前ごとに返す。空なら通る */
 export function validateRequired(fields: FormField[], values: FormValues): Record<string, string> {
   const errors: Record<string, string> = {};
   for (const field of fields) {
@@ -60,7 +54,6 @@ function ordered(field: FormField, value: string | string[] | undefined): string
   return (field.options ?? []).filter((option) => picked.includes(option));
 }
 
-/** `POST /submit` の `data`。値は整えずそのまま。checkbox は選択肢の順の配列、radio の未選択は空文字 */
 export function collectData(fields: FormField[], values: FormValues): Record<string, unknown> {
   const data: Record<string, unknown> = {};
   for (const field of fields) {
@@ -69,7 +62,6 @@ export function collectData(fields: FormField[], values: FormValues): Record<str
   return data;
 }
 
-/** `POST /partial` の `data`。文字は前後の空白を落とす */
 export function collectPartial(fields: FormField[], values: FormValues): Record<string, unknown> {
   const data: Record<string, unknown> = {};
   for (const field of fields) {
@@ -78,7 +70,6 @@ export function collectPartial(fields: FormField[], values: FormValues): Record<
   return data;
 }
 
-/** X のユーザー名の先頭の @ と前後の空白を落とす */
 export function normalizeXUsername(value: string): string {
   return value.trim().replace(/^@/, '');
 }
@@ -91,33 +82,25 @@ function originOf(value: string): string | null {
   }
 }
 
-/**
- * X Harness を呼ぶ先。`?xh=` の origin が、フォームに保存された webhook の origin と一致するときだけ採用し、
- * それ以外は webhookOrigin を使う（任意の origin へ入力した X のユーザー名を送らせないため）
- */
 export function resolveXHarnessBaseUrl(xhParam: string | null, webhookOrigin: string | null): string | null {
   if (!webhookOrigin) return null;
   const requested = xhParam ? (originOf(xhParam) ?? xhParam.replace(/\/$/, '')) : null;
   return requested && requested === webhookOrigin.replace(/\/$/, '') ? requested : webhookOrigin;
 }
 
-/** `?gate=` を優先し、無ければフォームの webhookGateId */
 export function resolveGateId(gateParam: string | null, webhookGateId: string | null): string | null {
   return gateParam || webhookGateId || null;
 }
 
-/** 条件を満たしたときの文。Flex（JSON）のときは本文を出さず、LINE で送った旨にする */
 export function webhookSuccessMessage(raw: string | null | undefined): string {
   const message = raw || '条件をクリアしました！';
   return message.trimStart().startsWith('{') ? '特典をLINEでお送りしました！' : message;
 }
 
-/** 本文の改行（実際の改行と、文字としての `\n`）で分ける */
 export function splitLines(text: string): string[] {
   return text.split(/\\n|\n/);
 }
 
-/** サーバーの英語の文を、利用者に分かる文にする。知らない文はそのまま、空なら既定の文 */
 export function submitErrorMessage(status: number, message: string): string {
   if (status === 401) return 'LINE の認証が切れました。LINE アプリでこのフォームを開き直してください。';
   if (message === 'This form is no longer accepting responses') return 'このフォームは現在受付を停止しています';

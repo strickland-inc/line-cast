@@ -1,4 +1,3 @@
-// /admin/automations/edit?id=。オートメーションの編集と、最近の実行ログ。
 import '../../../src/styles/pages/analytics.css';
 import { useState } from 'react';
 import type { Href } from 'void/routes';
